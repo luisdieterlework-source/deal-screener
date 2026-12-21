@@ -51,3 +51,11 @@ def test_summary_is_german_and_complete():
                                    stake=1, capex=1.2), 3.5)
     text = r.summary()
     assert "Ticket 40,9 Mio. €" in text and "7,7x" in text and "IRR" in text
+
+
+def test_inputs_accept_null_for_optional_amounts():
+    inputs = DealInputs.model_validate({
+        "enterprise_value": 44.5, "ebitda": 7.1, "ebitda_history": None, "ebitda_plan": [7.4],
+        "net_debt": None, "stake": 0.7, "new_money": None, "capex": None,
+    })
+    assert inputs.net_debt == 0.0 and inputs.new_money == 0.0 and inputs.ebitda_history == []

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 HOLD_YEARS = 5
 INTEREST_RATE = 0.07       # on acquisition debt
@@ -33,6 +33,17 @@ class DealInputs(BaseModel):
     stake: float | None = None              # share bought, 0-1 (Anteilskauf)
     new_money: float = 0.0                  # capital increase (Kapitalerhöhung)
     capex: float | None = None              # per year
+
+    @field_validator("net_debt", "new_money", mode="before")
+    @classmethod
+    def _none_is_zero(cls, v: object) -> object:
+        # The model writes null for "not in the document"; for these fields that means 0.
+        return 0.0 if v is None else v
+
+    @field_validator("ebitda_history", "ebitda_plan", mode="before")
+    @classmethod
+    def _none_is_empty(cls, v: object) -> object:
+        return [] if v is None else v
 
 
 class ReturnCase(BaseModel):
