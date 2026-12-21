@@ -47,6 +47,20 @@ wenigen Minuten eine Rangliste: welche 2–3 sich lohnen und **warum**. Leitfrag
 Rendite, Risiko und allen verfügbaren Eckdaten?* Die Rangliste soll so sortieren wie ein
 erfahrenes Investment Committee.
 
+**Grundsatz: Ersteinschätzung, keine Investitionsentscheidung**
+- Die Triage beantwortet nur: *Lohnt sich die vertiefte Prüfung?* Ob investiert wird, entscheidet
+  die nächste Ebene (Memo, eigenes Modell, Gespräche). Die Leitfrage oben ist der Maßstab, nicht
+  die Entscheidung.
+- Ein fälschlich aussortierter guter Deal ist verloren, ein fälschlich geprüfter kostet eine
+  Stunde. Darum im Zweifel "Prüfen".
+- "Aussortieren" nur mit klarem Grund: harter Mandatsverstoß (Region, Ticket, Ausschluss) oder
+  klar schwache Qualität (z. B. schrumpfendes Geschäft, unplausibler Plan). Der Grund steht in der
+  Zeile, damit man dem Absender schnell und begründet absagen kann.
+- Ein zu hoher Preis ist ein Verhandlungspunkt: Urteil "Prüfen", nächste Frage nach der
+  Preisgrenze. Nur wenn Preis und Qualität beide nicht passen, wird aussortiert.
+- Gegenrisiko: Steht fast alles auf "Prüfen", filtert die Triage nicht mehr. Anteil der
+  "Prüfen"-Urteile bei echtem Deal-Flow beobachten (Testsatz FO: 5 von 16).
+
 **Eingabe**
 - Pro Anfrage ein Dokument (Teaser, Info-Memorandum, Pitch-Deck, Fonds-Factsheet), optional eine URL.
 - Einmalig das Mandat des Family Office: Ticketgröße, Region, Branchen, Ausschlüsse,
