@@ -13,6 +13,7 @@ from deal_screener.models import Memo
 from deal_screener.parsing import CitationReport, MemoParseError, parse_memo
 from deal_screener.prompts import SYSTEM_PROMPT, build_repair_prompt, build_user_prompt
 from deal_screener.render_md import render_markdown
+from deal_screener.render_pdf import count_pages, render_pdf
 from deal_screener.tools import build_research_server, normalize_url
 
 FETCH_TOOL = "mcp__research__fetch_page"
@@ -47,10 +48,10 @@ ProgressCallback = Callable[[ProgressEvent], None]
 def describe_tool_use(name: str, tool_input: dict[str, Any]) -> ProgressEvent:
     """Human-readable progress line for a tool call."""
     if name == SEARCH_TOOL:
-        return ProgressEvent("search", f"Searching: {tool_input.get('query', '')}")
+        return ProgressEvent("search", f"Suche: {tool_input.get('query', '')}")
     if name == FETCH_TOOL:
-        return ProgressEvent("fetch", f"Reading: {tool_input.get('url', '')}")
-    return ProgressEvent("note", f"Tool: {name}")
+        return ProgressEvent("fetch", f"Lese: {tool_input.get('url', '')}")
+    return ProgressEvent("note", f"Werkzeug: {name}")
 
 
 def build_options(settings: Settings, budget: Budget, emit: ProgressCallback) -> Any:
@@ -61,7 +62,7 @@ def build_options(settings: Settings, budget: Budget, emit: ProgressCallback) ->
         allowed, reason = budget.request_tool()
         if allowed:
             return {}
-        emit(ProgressEvent("blocked", "Tool budget reached, asking the agent to write the memo."))
+        emit(ProgressEvent("blocked", "Recherche-Budget erreicht, der Agent schreibt jetzt das Memo."))
         return {
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
@@ -85,7 +86,9 @@ def build_options(settings: Settings, budget: Budget, emit: ProgressCallback) ->
     )
 
 
-async def _run_turn(client: Any, prompt: str, budget: Budget, emit: ProgressCallback) -> tuple[str, float | None]:
+async def _run_turn(
+    client: Any, prompt: str, budget: Budget, emit: ProgressCallback, log: list[str] | None = None
+) -> tuple[str, float | None]:
     """Send one prompt and stream the response. Returns (final_text, cost_usd)."""
     from claude_agent_sdk import AssistantMessage, ResultMessage, TextBlock, ToolUseBlock
 
@@ -100,7 +103,10 @@ async def _run_turn(client: Any, prompt: str, budget: Budget, emit: ProgressCall
             budget.add_usage(msg.usage, msg.message_id)
             for block in msg.content:
                 if isinstance(block, ToolUseBlock):
-                    emit(describe_tool_use(block.name, block.input))
+                    event = describe_tool_use(block.name, block.input)
+                    if log is not None and event.kind in ("search", "fetch"):
+                        log.append(event.message)
+                    emit(event)
                 elif isinstance(block, TextBlock) and block.text.strip():
                     texts.append(block.text)
             try:
@@ -142,10 +148,13 @@ async def screen(
         client_factory = ClaudeSDKClient
     today_str = (today or dt.date.today()).isoformat()
 
-    emit(ProgressEvent("start", f"Screening {url} with {settings.model}"))
+    emit(ProgressEvent("start", f"Screening {url} mit {settings.model}"))
     total_cost = 0.0
+    research_log: list[str] = []
     async with client_factory(options) as client:
-        text, cost = await _run_turn(client, build_user_prompt(url, company_name, today_str), budget, emit)
+        text, cost = await _run_turn(
+            client, build_user_prompt(url, company_name, today_str), budget, emit, research_log
+        )
         total_cost += cost or 0.0
         try:
             memo, report = parse_memo(text)
@@ -158,9 +167,13 @@ async def screen(
             except MemoParseError as exc2:
                 raise AgentRunError(f"Agent did not return a valid memo: {exc2}") from exc2
 
+    memo.research_log = research_log  # from real tool calls, never from the model
     for warning in report.warnings:
         emit(ProgressEvent("note", warning))
-    emit(ProgressEvent("done", f"Done: {budget.tool_calls} tool calls, ~{budget.tokens:,} tokens"))
+    pages = count_pages(render_pdf(memo))
+    if pages > 2:
+        emit(ProgressEvent("note", f"PDF hat {pages} Seiten (Ziel: max. 2)."))
+    emit(ProgressEvent("done", f"Fertig: {budget.tool_calls} Recherche-Schritte, ~{budget.tokens:,} Tokens"))
     return ScreenResult(
         memo=memo,
         markdown=render_markdown(memo),
