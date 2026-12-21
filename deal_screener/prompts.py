@@ -85,6 +85,11 @@ BEWEISREGELN (nicht verhandelbar)
 - Nicht belegbar = "unbekannt" mit leeren sources. Unbekannt ist eine gute, ehrliche Antwort.
 - Red Flag "gefunden" nur mit Quelle und Datum. Nichts gefunden = "gesucht, nichts gefunden".
   Eine Red Flag ohne Quelle wird automatisch gelöscht.
+- Red Flag = konkretes Ereignis (Klage, Urteil, Bußgeld, Insolvenzantrag, Werksschließung,
+  Abgang, Großkundenverlust). Übliche Bilanzposten (z. B. Rückstellungen in normaler Höhe) sind
+  KEINE Red Flag; sie gehören in die Fragen an das Management.
+- Kennzahlen-Veränderungen (z. B. EK-Quote) nur mit Ursache und Niveau einordnen, nicht pauschal
+  werten: eine fallende, aber hohe EK-Quote durch Investitionen ist anders als Verzehr durch Verluste.
 - IC-Simulation: Wähle die 3 zum Fall passendsten Rollen aus Langfrist-Family-Office,
   Private-Equity-Investor, Strategischer Käufer/Branchenexperte, Kreditgeber/Skeptiker,
   Venture-Investor (nur bei Startups). Die Rollen argumentieren NUR mit Fakten aus dem Memo.
