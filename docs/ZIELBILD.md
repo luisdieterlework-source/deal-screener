@@ -1,0 +1,114 @@
+# Zielbild: Deal Screener für Family Offices (DACH-Mittelstand)
+
+Stand: 2026-12-21. Dieses Dokument legt fest, woraufhin wir bauen und woran wir ein gutes Ergebnis messen.
+
+## 1. Ziel in einem Satz
+
+Ein Investment-Team gibt eine oder viele Opportunities ein (URL, Teaser, Jahresabschluss) und bekommt
+in Minuten ein belastbares, quellengeprüftes Screening, mit dem es entscheiden kann: tiefer prüfen
+oder aussortieren.
+
+## 2. Nutzer und Use Cases
+
+**Hauptnutzer:** Investment-Team eines Family Office (CEO, Investment Manager, Analyst).
+Daneben: Business Angels, Privatinvestoren, M&A-Boutiquen.
+
+| Use Case | Eingabe | Ergebnis |
+|---|---|---|
+| **A. Einzel-Memo** | 1 URL, optional Dokumente | Memo, max. 2 Seiten |
+| **B. Deal-Flow-Triage** (Hauptnutzen) | 10–30 Opportunities, gemischt (Direktbeteiligung, Seed, Wachstum, Fonds) | Rangliste mit Urteil, Fit-Score, Kernzahlen, Red Flags; Top-Kandidaten mit Einzel-Memo |
+| **C. Dokument + Web** | Teaser, Info-Memorandum oder Jahresabschluss als PDF plus URL | Memo, das Dokument und Web-Recherche abgleicht; Widersprüche werden als Red Flag markiert |
+
+## 3. Aufbau des Memos (max. 2 Seiten inkl. Quellen)
+
+0. **Kopf:** Urteil (Aussortieren / Prüfen / Starkes Interesse), 3 Gründe, Scores 1–5
+   (Geschäftsmodell, Marktposition, Finanzen, Management/Nachfolge, Burggraben)
+1. **Kennzahlen-Box:** Umsatz, EBITDA/Ergebnis, Mitarbeiter, Gründung, Sitz, Rechtsform, Eigentümer,
+   letzter verfügbarer Abschluss. Jeder Wert mit Jahr und Quelle oder "unbekannt"
+2. **Geschäftsmodell und Marktposition:** was, für wen, Umsatzlogik, Nische, Marktanteil
+3. **Eigentümer, Management, Nachfolge:** Familie/Gesellschafter, Geschäftsführung, Nachfolgesituation
+4. **Wettbewerb:** Tabelle mit 4–6 Wettbewerbern (Größe, Eigentümer, Unterschied)
+5. **Investment-These und Werttreiber:** was ein Investor beitragen kann (Buy-and-Build,
+   Internationalisierung, Digitalisierung, Professionalisierung)
+6. **Red Flags:** feste Kategorien, jede mit Ergebnis "gefunden (Quelle)" oder "gesucht, nichts gefunden"
+   - Rechtsstreit/Klagen · Insolvenz/Finanzprobleme · Stellenabbau/Werksschließung ·
+     Managementwechsel · Regulierung/ESG/Reputation · Kunden- oder Lieferantenverlust
+7. **IC-Simulation:** 3 zum Fall passende Investoren-Sichten (siehe 5.)
+8. **Fragen an Eigentümer/Management:** firmenspezifisch, keine Standardfragen
+9. **Mögliche Käufer und Co-Investoren:** je mit einer Zeile Begründung
+10. **Quellen und Recherche-Protokoll:** nummerierte Quellen, dazu die tatsächlich gestellten
+    Suchanfragen (Beleg, dass gesucht wurde)
+
+## 4. Investmentkriterien eines typischen Family Office (Standard, anpassbar)
+
+| Kriterium | Standardwert |
+|---|---|
+| Größe | Umsatz 10–250 Mio. €, EBITDA 2–25 Mio. € |
+| Profitabilität | EBITDA-Marge > 10 %, stabile Cashflows, moderater Investitionsbedarf |
+| Geschäftsmodell | Nischen- oder Marktführer, wiederkehrende Umsätze, Preissetzungsmacht |
+| Anlass | ungelöste Nachfolge, Gesellschafterwechsel, Wachstumsfinanzierung, Carve-out |
+| Horizont | langfristig, kein Exit-Zwang (Unterschied zu PE) |
+| Ausschluss | hohe Zyklik ohne Puffer, starke Abhängigkeit von 1–3 Kunden, Reputationsrisiken |
+
+Bei gemischtem Deal-Flow gelten pro Typ eigene Kriterien (Direktbeteiligung, Venture/Seed, Fonds).
+
+## 5. IC-Simulation
+
+Das Tool wählt pro Fall die 3 passendsten aus diesen Rollen:
+
+| Rolle | Denkt vor allem an |
+|---|---|
+| Langfrist-Family-Office | Kapitalerhalt, Ausschüttungen, Fit zur Familie, 10+ Jahre |
+| Private-Equity-Investor | Rendite in 4–6 Jahren, Hebel, Buy-and-Build, Exit |
+| Strategischer Käufer / Branchenexperte | Synergien, Technologie, Marktzugang |
+| Kreditgeber / Skeptiker | Downside, Schuldendienst, was in der Rezession passiert |
+| Venture-Investor (nur bei Startups) | Marktgröße, Wachstum, Team |
+
+Jede Rolle: Urteil, 3 stärkste Argumente, Bedingung für ein Ja. Danach: Wo sind sie sich einig, wo nicht?
+**Regel:** Die Rollen argumentieren nur mit Fakten aus dem Memo, ohne neue Behauptungen.
+
+## 6. Typische Fragen eines Investment Committee (Prüfliste für den Agenten)
+
+1. Warum verkauft oder öffnet sich der Eigentümer gerade jetzt?
+2. Wie stark hängt das Geschäft am Eigentümer? Gibt es eine zweite Führungsebene?
+3. Wie gut sind die Erträge: wiederkehrend oder Projektgeschäft, normalisiertes EBITDA?
+4. Wie konzentriert sind Kunden und Lieferanten, wie lang laufen die Verträge?
+5. Wie viel Cash bleibt nach Investitionen und Working Capital (Cash-Conversion)?
+6. Kann die Firma Preissteigerungen weitergeben?
+7. Wie sicher ist die Marktposition, gibt es Substitutionsrisiken?
+8. Ist die Bewertung im Vergleich zu ähnlichen Transaktionen plausibel?
+9. Was kann der Investor konkret beitragen (Wertsteigerungsplan)?
+10. Was passiert im schlechten Szenario?
+
+## 7. Qualitätsregeln
+
+1. **Keine Halluzinationen:** jede Faktenaussage mit Quelle, sonst "unbekannt".
+2. **Red Flags nur mit Quelle.** Nichts gefunden heißt "gesucht, nichts gefunden".
+3. **Seriöse Quellen zuerst:** Firmenseite, Pressemitteilungen, Register, Fachpresse,
+   große Medien. Aggregator- und Werbeseiten nicht als einzige Quelle.
+4. **Jede Information nur einmal.** Kein Füllstoff, keine Wiederholungen.
+5. **Maximal 2 Seiten inklusive Quellen.**
+6. **Kosten:** Qualität darf kosten, Wiederholung nicht. Richtwert unter 1,50 $ pro Einzel-Memo.
+
+## 8. Datenstrategie
+
+| Stufe | Quelle | Status |
+|---|---|---|
+| 1 | Live-Webrecherche (Firmenseite, Presse, News) | vorhanden, wird vertieft |
+| 2 | Upload: Teaser, Info-Memorandum, Jahresabschluss (PDF) | geplant |
+| 3 | Lizenzierte Registerdaten per Schnittstelle (z. B. North Data) | später, sobald Kunden zahlen |
+
+Keine Captcha-Umgehung bei Bundesanzeiger oder Handelsregister.
+Vertrauliche Dokumente nur in einer privaten, beim Kunden betriebenen Instanz, nicht auf der
+öffentlichen Demo.
+
+## 9. Testfälle
+
+| Firma | Rolle im Test |
+|---|---|
+| Wanzl (Leipheim) | Hauptfall: Wir verbessern das Memo, bis es alle Kriterien erfüllt |
+| Hailo (Haiger) | Schwerer Fall: wenig öffentlich, prüft Ehrlichkeit bei Lücken |
+| Stripe | Gegenprobe: bekannte Firma mit viel Material |
+
+**Abnahme pro Memo:** Alle Abschnitte aus 3. vorhanden, 5 Stichproben aus den Quellen korrekt,
+keine unbelegte Red Flag, max. 2 Seiten, Kosten und Dauer werden angezeigt.

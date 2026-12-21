@@ -23,5 +23,10 @@
 ## Distribution und Use Cases
 - Stärkster Einstieg bei potenziellen Kunden: ein fertiges Memo zu einer Firma aus deren Portfolio
   oder Branche mitschicken. Das zeigt den Nutzen sofort.
+- Kern-Use-Case: Deal-Flow-Triage für Family Offices. Viele gemischte Anfragen (Direktbeteiligung,
+  Seed, Fonds) rein, Rangliste raus; nur die interessanten werden vertieft. Details: docs/ZIELBILD.md.
+- Lizenzierte Registerdaten (z. B. North Data) lohnen sich auch für Target- und Lead-Listen im
+  M&A-Kontext des Nutzers.
+- Repo ist öffentlich: keine Namen von Kunden, Kontakten oder vertrauliche Infos in Dateien schreiben.
 - Zielkunden: Family Offices (Auftragsarbeit: maßgeschneiderte Tools gegen Gebühr), daneben
   Business Angels und Privatinvestoren. VC-Associates eher für Feedback als Käufer.
