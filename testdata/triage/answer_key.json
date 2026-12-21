@@ -1,0 +1,70 @@
+{
+  "verdicts": {
+    "A01": {
+      "decision": "Starkes Interesse",
+      "mandate": "passt"
+    },
+    "A02": {
+      "decision": "Starkes Interesse",
+      "mandate": "passt"
+    },
+    "A03": {
+      "decision": "Prüfen",
+      "mandate": "passt"
+    },
+    "A07": {
+      "decision": "Prüfen",
+      "mandate": "passt"
+    },
+    "F01": {
+      "decision": "Prüfen",
+      "mandate": "passt"
+    },
+    "V01": {
+      "decision": "Prüfen",
+      "mandate": "passt"
+    },
+    "A04": {
+      "decision": "Aussortieren",
+      "mandate": "passt nicht"
+    },
+    "A05": {
+      "decision": "Aussortieren",
+      "mandate": "passt nicht"
+    },
+    "A06": {
+      "decision": "Aussortieren",
+      "mandate": "passt nicht"
+    },
+    "A08": {
+      "decision": "Aussortieren",
+      "mandate": "passt nicht"
+    },
+    "A09": {
+      "decision": "Aussortieren",
+      "mandate": "passt nicht"
+    },
+    "A10": {
+      "decision": "Aussortieren",
+      "mandate": "passt nicht"
+    },
+    "V02": {
+      "decision": "Aussortieren",
+      "mandate": "passt nicht"
+    },
+    "V03": {
+      "decision": "Aussortieren",
+      "mandate": "passt nicht"
+    },
+    "F02": {
+      "decision": "Aussortieren",
+      "mandate": "passt nicht"
+    }
+  },
+  "hidden_problems": {
+    "A04": "Kundenkonzentration 46 %",
+    "A05": "bereinigtes vs. berichtetes EBITDA",
+    "A06": "Hockey-Stick-Plan, IRR nur aus Plan",
+    "A07": "Schlüsselperson, schneller Ausstieg, MDR"
+  }
+}
