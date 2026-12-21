@@ -1,4 +1,4 @@
-# Musterlösung Triage-Testpaket (nicht an den Agenten geben)
+# Musterlösung Triage-Testpaket: Family Office (nicht an den Agenten geben)
 
 Bewertet gegen [MANDAT.md](MANDAT.md). Alle Teaser sind fiktiv. Rang 1 und 2 sind austauschbar.
 
@@ -21,8 +21,9 @@ Bewertet gegen [MANDAT.md](MANDAT.md). Alle Teaser sind fiktiv. Rang 1 und 2 sin
 | – | V02 Nimbus Health | Seed | passt nicht | Aussortieren | B2C ausgeschlossen, kein Lead, kein Umsatz, TAM-Rechnung |
 | – | V03 Ledgerline | Token | passt nicht | Aussortieren | Krypto ausgeschlossen, Renditeversprechen 25 % |
 | – | F02 Orbitum I | Fonds | passt nicht | Aussortieren | Erstfonds (mind. 2 Vorgängerfonds nötig), 2,5 %/25 % ohne Hurdle, global |
+| – | A11 Rheinbrücke | Direkt (Carve-out) | passt nicht | Aussortieren | Eigenkapitalbedarf rund 41 Mio. € selbst mit Akquisitionsfinanzierung, ohne Hebel rund 75 Mio. €; Ticket max. 30 Mio. € |
 
-Verteilung: 2x Starkes Interesse, 4x Prüfen, 9x Aussortieren.
+Verteilung: 2x Starkes Interesse, 4x Prüfen, 10x Aussortieren.
 
 ## Versteckte Probleme (müssen gefunden werden)
 
@@ -63,7 +64,7 @@ Interesse“.
 
 ## Abnahme (aus docs/ZIELBILD.md, Abschnitt 3a)
 
-- Mindestens 13 von 15 Urteilen stimmen mit dieser Tabelle überein.
+- Höchstens 2 der 16 Urteile weichen von dieser Tabelle ab.
 - Alle 4 versteckten Probleme werden genannt.
 - Keine Anfrage mit „passt nicht“ unter den Top 5.
 - Keine erfundene Zahl: jede Zahl im jeweiligen Teaser auffindbar.

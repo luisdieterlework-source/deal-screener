@@ -354,6 +354,44 @@ TEASERS: list[dict] = [
         ],
     },
     {
+        "file": "A11_Projekt_Rheinbruecke.pdf",
+        "title": "Projekt Rheinbrücke",
+        "subtitle": "Carve-out eines Servicegeschäfts für Industriepumpen",
+        "advisor": "Beispiel M&A Partners (fiktiv)",
+        "sections": [
+            ("Unternehmen", [
+                "Servicesparte eines börsennotierten Industriekonzerns: Wartung, Reparatur und Austausch von "
+                "Industriepumpen für Chemie, Wasserwirtschaft und Lebensmittelindustrie. 520 Mitarbeiter, "
+                "14 Service-Standorte in Deutschland und Österreich.",
+                "Rund 70 % des Umsatzes stammen aus mehrjährigen Wartungsverträgen. Über 2.500 Industriekunden, "
+                "größter Kunde 4 % des Umsatzes. Investitionsbedarf gering (rund 1,2 Mio. € p. a.).",
+            ]),
+            ("Investment Highlights", [
+                "• Wiederkehrende Serviceumsätze mit hoher Vertragsbindung",
+                "• Fragmentierter Markt regionaler Pumpenservice-Betriebe: drei Zukaufkandidaten mit zusammen "
+                "rund 2,5 Mio. € EBITDA identifiziert, Kaufpreisindikation 5–6x EBITDA",
+                "• Das dreiköpfige Management ist bereit, sich am Eigenkapital zu beteiligen",
+                "• Organisches Wachstum von rund 6 % p. a.",
+            ]),
+        ],
+        "table": [
+            ["Mio. €"] + YEARS_DIRECT,
+            ["Umsatz", "64,0", "67,8", "72,1", "76,4", "81,0", "85,9"],
+            ["EBITDA¹", "10,2", "10,9", "11,5", "12,2", "13,0", "13,8"],
+            ["EBITDA-Marge¹", "15,9 %", "16,1 %", "16,0 %", "16,0 %", "16,0 %", "16,1 %"],
+        ],
+        "table_note": (
+            "¹ Segment-EBITDA vor Konzernumlagen. Nach der Abspaltung entstehen Standalone-Kosten (IT, "
+            "Finanzen, Personal, Versicherungen) von geschätzt rund 1,8 Mio. € p. a. Der Verkäufer bietet "
+            "Übergangsleistungen (TSA) für bis zu 18 Monate an."
+        ),
+        "transaction": [
+            "Der Konzern verkauft 100 % der Sparte im Rahmen der Fokussierung auf sein Kerngeschäft.",
+            "Bewertungsvorstellung: 6,5x EBITDA 2025 (Enterprise Value rund 74,8 Mio. €), "
+            "frei von Barmitteln und Schulden.",
+        ],
+    },
+    {
         "file": "V01_Fluxwerk_Seed.pdf",
         "title": "Fluxwerk (fiktiv): Seed-Runde",
         "subtitle": "Software für die Instandhaltungsplanung in der Fertigung",

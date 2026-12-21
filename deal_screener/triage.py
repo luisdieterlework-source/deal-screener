@@ -20,6 +20,7 @@ from deal_screener.config import Settings
 from deal_screener.documents import Document, format_documents
 from deal_screener.guardrails import Budget, BudgetExceededError
 from deal_screener.parsing import MemoParseError, extract_json
+from deal_screener.roles import FAMILY_OFFICE, Role
 
 DECISIONS = ("Starkes Interesse", "Prüfen", "Aussortieren")
 MANDATE_FIT = ("passt", "teilweise", "passt nicht")
@@ -67,6 +68,7 @@ class TriageResult:
     tool_calls: int = 0
     cost_usd: float | None = None
     notes: list[str] = field(default_factory=list)
+    role: str = "Family Office"
 
 
 TRIAGE_SCHEMA = """{
@@ -88,22 +90,21 @@ TRIAGE_SCHEMA = """{
   "identity_guess": "nur bei anonymem Teaser und mind. 2 unabhängigen Übereinstimmungen: 'vermutlich X, unbestätigt', sonst leer"
 }"""
 
-TRIAGE_SYSTEM_PROMPT = f"""Du bist Investment Manager eines Family Office und machst die Erstsichtung (Triage) des
-Deal-Flows. Du bekommst das Mandat des Family Office und EIN Dokument (Teaser, Info-Memorandum,
-Pitch-Deck oder Fonds-Unterlage). Leitfrage: Wäre es verantwortungsvoll, hier Kapital der Familie
-anzulegen, gemessen an Rendite, Risiko und allen Eckdaten?
+TRIAGE_SYSTEM_TEMPLATE = """Du bist {persona} und machst die Erstsichtung (Triage) des Deal-Flows.
+Du bekommst das Mandat und EIN Dokument (Teaser, Info-Memorandum, Pitch-Deck oder Fonds-Unterlage).
+Leitfrage: {guiding_question}
 
 VORGEHEN
 1. Typ bestimmen. Dann ZUERST das Mandat prüfen: Region, Größe, Ticket (rechne den
-   Eigenkapitalbedarf aus Bewertung, Schulden und Anteil aus), Branche, Ausschlüsse, Marge.
-   Verletzt ein hartes Kriterium das Mandat: mandate_fit "passt nicht" und decision "Aussortieren".
+   Eigenkapitalbedarf aus Bewertung, Schulden und Anteil aus), Beteiligungsform, Branche,
+   Ausschlüsse, Marge. Verletzt ein hartes Kriterium das Mandat: mandate_fit "passt nicht" und
+   decision "Aussortieren".
 2. Danach die Qualität nach typ-spezifischen Kriterien:
-   - Direkt/Wachstum: Marge (berichtet, nicht bereinigt), Wiederkehr, Kunden, Management, Preis.
-   - Seed/Venture: Team, Traktion, Lead-Investor, Bewertung, Runway.
-   - Fonds: Track Record (TVPI, IRR, DPI der Vorgängerfonds), Gebühren, Team, Strategie-Fit.
+{criteria}
 3. Kritischer Blick. Ein Teaser ist Verkaufsmaterial. Prüfe aktiv und lies auch Fußnoten:
    - Plan steigt steil, Historie flach oder fallend (Hockey-Stick)
-   - "bereinigtes" EBITDA: Wie hoch sind die Bereinigungen, fallen sie jedes Jahr an?
+   - "bereinigtes" oder "pro forma" EBITDA: Wie hoch sind die Bereinigungen, fallen sie jedes Jahr
+     an, fehlen Kosten (z. B. Standalone-Kosten)?
    - Kundenkonzentration (größter Kunde, Top 3), auslaufende Verträge
    - Schlüsselpersonen, Verkäufer will sofort raus, fehlende zweite Führungsebene
    - Regulatorische Hürden, Technologiewandel
@@ -112,17 +113,14 @@ VORGEHEN
    3 kurze Suchen (Existenz, offensichtliche Red Flags). Anonyme Teaser bewertest du nur aus dem
    Dokument. Eine Identitäts-Vermutung fließt NIE in Urteil oder Score ein.
 
-RENDITE AUS SICHT EINES FAMILY OFFICE
-- Ein Family Office muss nicht verkaufen. Prüfe BEIDE Wege, die das Mandat nennt: Rendite bei
-  Exit (IRR/Multiple) UND laufende Ausschüttungsrendite bei dauerhaftem Halten. Erfüllt einer der
-  beiden Wege das Mandat plausibel, ist die Rendite ausreichend. Denke nicht wie ein PE-Fonds.
+{returns}
 
 URTEIL (Triage heißt: Lohnt sich die Zeit für eine vertiefte Prüfung?)
 - "Starkes Interesse": passt zum Mandat, gute Qualität, Preis im Mandatsrahmen, keine schwere
   Warnung. Übliche Due-Diligence-Fragen (Finanzierung, Details zu Zukäufen, Downside) sind normal
   und kein Grund für ein schwächeres Urteil.
 - "Prüfen": passt zum Mandat, aber eine offene KERNFRAGE kann den Deal kippen (Preis klar über dem
-  Rahmen, Schlüsselperson, Track Record, frühe Phase).
+  Rahmen, Schlüsselperson, Track Record, frühe Phase, Verkäufer-Vorbehalte).
 - "Aussortieren": Mandat verletzt oder schwerer Mangel.
 - Score 1-5 bewertet die Attraktivität für DIESES Mandat.
 
@@ -135,13 +133,18 @@ BEWEISREGELN
 STIL: Deutsch, knapp, wie für ein Investment Committee. Jede Information nur einmal.
 
 AUSGABE: Antworte am Ende NUR mit einem ```json Block nach diesem Schema:
-{TRIAGE_SCHEMA}
+{schema}
 """
+
+
+def build_triage_system_prompt(role: Role) -> str:
+    return TRIAGE_SYSTEM_TEMPLATE.format(persona=role.persona, guiding_question=role.guiding_question,
+                                         criteria=role.criteria, returns=role.returns, schema=TRIAGE_SCHEMA)
 
 
 def build_triage_prompt(mandate: str, doc: Document) -> str:
     return (
-        "MANDAT DES FAMILY OFFICE:\n<mandat>\n" + mandate.strip() + "\n</mandat>\n\n"
+        "MANDAT:\n<mandat>\n" + mandate.strip() + "\n</mandat>\n\n"
         "DOKUMENT (die einzige Anfrage, die du bewertest):\n" + format_documents([doc])
     )
 
@@ -208,9 +211,10 @@ async def triage_one(
     settings: Settings,
     emit: ProgressCallback,
     client_factory: Callable[[Any], Any],
+    role: Role = FAMILY_OFFICE,
 ) -> tuple[TriageItem, Budget, float]:
     budget = Budget(max_tool_calls=MAX_TOOL_CALLS_PER_ITEM, max_tokens=MAX_TOKENS_PER_ITEM)
-    options = build_options(settings, budget, emit, system_prompt=TRIAGE_SYSTEM_PROMPT)
+    options = build_options(settings, budget, emit, system_prompt=build_triage_system_prompt(role))
     cost = 0.0
     try:
         async with client_factory(options) as client:
@@ -242,6 +246,7 @@ async def triage(
     on_event: ProgressCallback | None = None,
     client_factory: Callable[[Any], Any] | None = None,
     parallel: int = PARALLEL_RUNS,
+    role: Role = FAMILY_OFFICE,
 ) -> TriageResult:
     """Screen every document against the mandate and return the ranked list."""
     settings = settings or Settings.from_env()
@@ -256,13 +261,13 @@ async def triage(
     notes = [f"{d.name}: kein lesbarer Text (Scan?), übersprungen." for d in documents if d.is_empty]
     for n in notes:
         emit(ProgressEvent("note", n))
-    emit(ProgressEvent("start", f"Triage von {len(docs)} Anfragen mit {settings.model}"))
+    emit(ProgressEvent("start", f"Triage von {len(docs)} Anfragen als {role.label} mit {settings.model}"))
 
     sem = asyncio.Semaphore(max(1, parallel))
 
     async def run(doc: Document):
         async with sem:
-            return await triage_one(doc, mandate, settings, emit, client_factory)
+            return await triage_one(doc, mandate, settings, emit, client_factory, role)
 
     results = await asyncio.gather(*(run(d) for d in docs))
     items = rank_items([r[0] for r in results])
@@ -273,6 +278,7 @@ async def triage(
         tool_calls=sum(r[1].tool_calls for r in results),
         cost_usd=sum(costs) if any(costs) else None,
         notes=notes,
+        role=role.label,
     )
     emit(ProgressEvent("done", f"Fertig: {len(items)} Anfragen, ~{result.tokens:,} Tokens"))
     return result

@@ -45,7 +45,11 @@ class Document:
 
 
 def read_document(name: str, data: bytes) -> Document:
-    """Read a PDF, TXT or MD file from bytes. Scanned PDFs without a text layer come back empty."""
+    """Read PDF, Word, PowerPoint, Excel, TXT, MD or CSV from bytes.
+
+    Scanned PDFs without a text layer come back empty. Old binary formats (.doc, .xls, .ppt) are not
+    supported: save them as .docx/.xlsx/.pptx or PDF first.
+    """
     suffix = Path(name).suffix.lower()
     if suffix == ".pdf":
         try:
@@ -58,9 +62,75 @@ def read_document(name: str, data: bytes) -> Document:
         pages = strip_repeated_lines(pages)
     elif suffix in (".txt", ".md", ".csv"):
         pages = [data.decode("utf-8", errors="replace").strip()]
+    elif suffix in OFFICE_READERS:
+        try:
+            pages = OFFICE_READERS[suffix](data)
+        except Exception as exc:  # the office libraries raise many different error types
+            raise DocumentError(f"{name}: Datei konnte nicht gelesen werden ({exc})") from exc
     else:
-        raise DocumentError(f"{name}: nur PDF, TXT, MD oder CSV werden unterstützt")
+        raise DocumentError(f"{name}: unterstützt werden {', '.join(t.upper() for t in SUPPORTED_TYPES)}")
     return _truncate(Document(name=name, pages=pages), MAX_DOC_CHARS)
+
+
+def _read_xlsx(data: bytes) -> list[str]:
+    """One page per sheet, one line per row. Formulas are read as their last saved values."""
+    from openpyxl import load_workbook
+
+    wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+    pages = []
+    for ws in wb.worksheets:
+        rows = []
+        for row in ws.iter_rows(values_only=True):
+            cells = ["" if v is None else (f"{v:,.2f}".rstrip("0").rstrip(".") if isinstance(v, float) else str(v))
+                     for v in row]
+            if any(c.strip() for c in cells):
+                rows.append(" | ".join(cells).rstrip(" |"))
+        pages.append(f"Tabellenblatt: {ws.title}\n" + "\n".join(rows))
+    return pages
+
+
+def _read_docx(data: bytes, chars_per_page: int = 3000) -> list[str]:
+    """Paragraphs and tables in document order, split into pages of about 3,000 characters."""
+    import docx
+
+    document = docx.Document(io.BytesIO(data))
+    blocks = []
+    for element in document.element.body.iterchildren():
+        tag = element.tag.rsplit("}", 1)[-1]
+        if tag == "p":
+            text = "".join(t.text or "" for t in element.iter() if t.tag.endswith("}t")).strip()
+            if text:
+                blocks.append(text)
+        elif tag == "tbl":
+            table = docx.table.Table(element, document)
+            blocks += [" | ".join(c.text.strip() for c in row.cells) for row in table.rows]
+    pages, current = [], ""
+    for block in blocks:
+        if current and len(current) + len(block) > chars_per_page:
+            pages.append(current)
+            current = ""
+        current = f"{current}\n{block}" if current else block
+    return pages + ([current] if current else [])
+
+
+def _read_pptx(data: bytes) -> list[str]:
+    """One page per slide: text boxes and tables."""
+    from pptx import Presentation
+
+    pages = []
+    for slide in Presentation(io.BytesIO(data)).slides:
+        lines = []
+        for shape in slide.shapes:
+            if shape.has_text_frame:
+                lines += [p.text.strip() for p in shape.text_frame.paragraphs if p.text.strip()]
+            if getattr(shape, "has_table", False) and shape.has_table:
+                lines += [" | ".join(c.text.strip() for c in row.cells) for row in shape.table.rows]
+        pages.append("\n".join(lines))
+    return pages
+
+
+OFFICE_READERS = {".xlsx": _read_xlsx, ".docx": _read_docx, ".pptx": _read_pptx}
+SUPPORTED_TYPES = ("pdf", "docx", "pptx", "xlsx", "txt", "md", "csv")
 
 
 def strip_repeated_lines(pages: list[str]) -> list[str]:

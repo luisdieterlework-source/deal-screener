@@ -89,8 +89,8 @@ was schiefgehen kann, warum das Chance-Risiko-Verhältnis trotzdem stimmt.
 
 **Ausgabe:** Tabelle in der App, Excel-Export, Übersicht auf 1 Seite als PDF.
 
-**Abnahme mit dem Testpaket** (fiktives Family Office, 15 fiktive Teaser, Musterlösung vorab)
-- Mindestens 13 von 15 Urteilen stimmen mit der Musterlösung.
+**Abnahme mit dem Testpaket** (fiktive Mandate für FO und PE, 16 fiktive Teaser, Musterlösung pro Rolle vorab)
+- Höchstens 2 Urteile weichen von der Musterlösung ab (pro Rolle).
 - Alle eingebauten versteckten Probleme werden gefunden.
 - Keine Anfrage außerhalb des Mandats in den Top 5.
 - Keine erfundene Zahl: jede Zahl im Dokument auffindbar.

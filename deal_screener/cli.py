@@ -50,7 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--name", help="company name (optional, helps disambiguate)")
     p.add_argument("--out", default="memos", type=Path, help="output directory (default: memos/)")
     p.add_argument("--doc", action="append", type=Path, default=[], metavar="FILE",
-                   help="extra document (PDF/TXT/MD), e.g. annual accounts; repeatable")
+                   help="extra document (PDF/DOCX/PPTX/XLSX/TXT/MD), e.g. annual accounts; repeatable")
     p.add_argument("--no-pdf", action="store_true", help="skip PDF output")
     p.add_argument("--render", type=Path, metavar="MEMO_JSON", help="re-render an existing memo JSON, no API call")
     return p
@@ -59,8 +59,9 @@ def build_parser() -> argparse.ArgumentParser:
 def build_triage_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="deal_screener triage",
                                 description="Screen many documents against a mandate and rank them.")
-    p.add_argument("docs", nargs="+", type=Path, help="one document per opportunity (PDF/TXT/MD)")
-    p.add_argument("--mandate", required=True, type=Path, help="mandate of the family office (Markdown/TXT)")
+    p.add_argument("docs", nargs="+", type=Path, help="one document per opportunity (PDF/DOCX/PPTX/XLSX/TXT/MD)")
+    p.add_argument("--mandate", required=True, type=Path, help="mandate (Markdown/TXT)")
+    p.add_argument("--role", choices=["fo", "pe"], default="fo", help="investor role: fo (family office) or pe")
     p.add_argument("--out", default="triage", type=Path, help="output directory (default: triage/)")
     p.add_argument("--model", help="override DEAL_SCREENER_MODEL")
     p.add_argument("--parallel", type=int, default=3, help="runs in parallel (default: 3)")
@@ -71,6 +72,7 @@ def triage_main(argv: list[str]) -> int:
     import dataclasses
     import json
 
+    from deal_screener.roles import ROLES
     from deal_screener.triage import triage
     from deal_screener.triage_render import render_triage_markdown, render_triage_pdf, render_triage_xlsx
 
@@ -82,7 +84,7 @@ def triage_main(argv: list[str]) -> int:
             settings = dataclasses.replace(settings, model=args.model)
         docs = [read_document(f.name, f.read_bytes()) for f in args.docs]
         result = asyncio.run(triage(docs, args.mandate.read_text(encoding="utf-8"), settings,
-                                    on_event=_print_event, parallel=args.parallel))
+                                    on_event=_print_event, parallel=args.parallel, role=ROLES[args.role]))
     except (ConfigError, DocumentError, OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
@@ -91,7 +93,7 @@ def triage_main(argv: list[str]) -> int:
         "triage.md": render_triage_markdown(result).encode(),
         "triage.xlsx": render_triage_xlsx(result),
         "triage.pdf": render_triage_pdf(result),
-        "triage.json": json.dumps({"tokens": result.tokens, "tool_calls": result.tool_calls,
+        "triage.json": json.dumps({"role": result.role, "tokens": result.tokens, "tool_calls": result.tool_calls,
                                    "cost_usd": result.cost_usd,
                                    "items": [i.model_dump() for i in result.items]},
                                   ensure_ascii=False, indent=2).encode(),
