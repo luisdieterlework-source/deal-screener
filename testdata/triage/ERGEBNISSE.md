@@ -31,3 +31,31 @@ Einzige Abweichung in beiden Rollen: A11 Rheinbrücke.
   enthält Fehler (EBITDA 2028p nach 3 Jahren als Exit-Wert für 5 Jahre, Schuldenabbau kaum berücksichtigt:
   1,6–1,9x statt rund 2,2x organisch). Zweiter Rechenfehler nach A02 (Lauf 3).
   Folgerung: Renditerechnung gehört in Code, nicht ins Sprachmodell.
+
+## Renditerechner in Code (Lauf 5 und 6)
+
+Ablauf jetzt: Modell liest Eingabewerte aus dem Teaser, Code rechnet (docs/METHODIK.md), Modell urteilt.
+
+| Lauf | Rolle | Urteile richtig | Versteckte Probleme | Reihenfolge Mandat | Kosten |
+|---|---|---|---|---|---|
+| 5 | Family Office | 16/16 | 4/4 | ok | 0,87 $ |
+| 5 | Private Equity | 15/16 | 5/5 | ok | 0,83 $ |
+| 6 | Family Office | 15/16 | 4/4 | ok | 0,38 $ |
+| 6 | Private Equity | 16/16 | 5/5 | ok | 0,36 $ |
+
+- Lauf 5 zählt nicht voll: Bei A01 und A11 lehnte der Code die Eingabewerte ab (Modell schrieb `null`
+  für fehlende Nettoschulden). Das Tool urteilte dort ohne Rechnung. Fehler behoben, Test ergänzt.
+  Lehre: Die Abnahme muss prüfen, ob der Rechner wirklich lief, nicht nur das Urteil.
+- Lauf 6: Rechner lief bei allen 10 Unternehmens-Deals; bei Fonds, Startups, Krypto und Immobilien
+  korrekt "nicht anwendbar".
+- PE A11 jetzt richtig "Starkes Interesse": Code rechnet 2,6x / 21 % IRR (Ticket 40,9 Mio. €),
+  vorher hatte das Modell selbst falsch gerechnet.
+- FO A11 "Prüfen" statt "Aussortieren" (wie Lauf 4): Ticket 74,8 Mio. € über Mandat, Tool schlägt
+  Co-Investor vor. Grenzfall, Musterlösung bleibt.
+- Zahlenprüfung meldet bei A05 "18" (18,1x vom Code berechnet, im Text nicht als "berechnet" markiert).
+  Fehlalarm, kein erfundener Wert.
+
+Bekannte Schwäche des Rechners: Exit zum Einstiegs-Multiple. Bei überteuerten Deals (A05: 18x
+berichtetes EBITDA) ergibt das eine hohe IRR (16 %). Das Modell hat das in Lauf 6 selbst als
+unrealistisch eingeordnet, der Code allein würde täuschen. Kandidat für die nächste Verbesserung:
+Exit-Multiple auf eine Obergrenze deckeln (z. B. Mandatsband).
