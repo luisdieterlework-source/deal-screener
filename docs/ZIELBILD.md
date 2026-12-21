@@ -39,6 +39,65 @@ Daneben: Business Angels, Privatinvestoren, M&A-Boutiquen.
 10. **Quellen und Recherche-Protokoll:** nummerierte Quellen, dazu die tatsächlich gestellten
     Suchanfragen (Beleg, dass gesucht wurde)
 
+## 3a. Deal-Flow-Triage (Use Case B)
+
+**Ziel:** Ein Family Office lädt den Deal-Flow einer Woche (10–30 Anfragen) hoch und bekommt in
+wenigen Minuten eine Rangliste: welche 2–3 sich lohnen und **warum**. Leitfrage bei jeder Anfrage:
+*Wäre es verantwortungsvoll, hier Kapital der Familie bzw. der Mandanten zu allokieren, gemessen an
+Rendite, Risiko und allen verfügbaren Eckdaten?* Die Rangliste soll so sortieren wie ein
+erfahrenes Investment Committee.
+
+**Eingabe**
+- Pro Anfrage ein Dokument (Teaser, Info-Memorandum, Pitch-Deck, Fonds-Factsheet), optional eine URL.
+- Einmalig das Mandat des Family Office: Ticketgröße, Region, Branchen, Ausschlüsse,
+  Quote pro Typ (Direkt, Venture, Fonds). In der App anpassbar.
+
+**Ablauf in zwei Stufen**
+1. **Triage pro Anfrage:** günstiges Modell (Sonnet), Dokument ist die Hauptquelle, kurze
+   Web-Prüfung (Existenz, offensichtliche Red Flags).
+2. **Vertiefung:** Top-Kandidaten per Klick als volles Memo (Opus plus Jahresabschluss).
+
+**Ergebnis pro Anfrage (eine Zeile)**
+
+| Feld | Inhalt |
+|---|---|
+| Rang, Projekt, Typ | Direktbeteiligung, Wachstum, Seed/Venture oder Fonds |
+| Mandat | passt / teilweise / passt nicht, mit Grund (z. B. "Ticket zu groß") |
+| Urteil, Score | Aussortieren / Prüfen / Starkes Interesse, Score 1–5 |
+| Kernzahlen | 3 Zahlen je nach Typ (z. B. Umsatz, EBITDA-Marge, Wachstum) |
+| Bewertung | Kaufpreis, Multiple oder Pre-Money, falls genannt, sonst "nicht genannt" |
+| Wachstumsstory | in einem Satz: woher soll das Wachstum kommen |
+| Rendite | IRR/Multiple laut Dokument, falls genannt, plus Plausibilität: passt sie zur Historie? |
+| Stärkstes Pro, stärkstes Contra | je ein Satz mit Seitenangabe |
+| Nächste Frage | die eine Frage, die als Nächstes geklärt werden muss |
+
+Für die Top-Kandidaten zusätzlich ein **Investment Case in 3 Sätzen:** warum sich das lohnt,
+was schiefgehen kann, warum das Chance-Risiko-Verhältnis trotzdem stimmt.
+
+**Regeln**
+- Reihenfolge: erst Mandat (Ausschluss), dann Qualität. Man sieht sofort, warum etwas rausfliegt.
+- Pro Typ eigene Kriterien. Fonds (einfach in v1): Track Record, Gebühren, Team, Strategie-Fit.
+- Jede Zahl mit Seitenangabe. Aussagen aus dem Teaser heißen "laut Teaser": Verkaufsmaterial,
+  kein geprüfter Fakt.
+- **Kritischer Blick:** aktiv nach Schönfärberei suchen: Plan steil, Historie flach; "bereinigtes"
+  EBITDA mit vielen Sonderposten; Kundenkonzentration; Gründer will sofort raus; Rendite-
+  versprechen ohne Herleitung.
+- **Anonyme Teaser:** Bewertung nur aus dem Dokument. Eine Vermutung, um welche Firma es sich
+  handelt, darf als separater Hinweis stehen ("vermutlich X, unbestätigt", nur bei mindestens zwei
+  unabhängigen Übereinstimmungen). Sie fließt nie in Urteil oder Score ein, und es wird nie
+  Kontakt zur Firma aufgenommen.
+
+**Ausgabe:** Tabelle in der App, Excel-Export, Übersicht auf 1 Seite als PDF.
+
+**Abnahme mit dem Testpaket** (fiktives Family Office, 15 fiktive Teaser, Musterlösung vorab)
+- Mindestens 13 von 15 Urteilen stimmen mit der Musterlösung.
+- Alle eingebauten versteckten Probleme werden gefunden.
+- Keine Anfrage außerhalb des Mandats in den Top 5.
+- Keine erfundene Zahl: jede Zahl im Dokument auffindbar.
+- Kosten pro Anfrage als Richtwert höchstens ein Fünftel eines Einzel-Memos, in der App angezeigt.
+
+**Nicht in v1:** E-Mail-Postfach, Datenbank früherer Deals, Login.
+
 ## 4. Investmentkriterien eines typischen Family Office (Standard, anpassbar)
 
 | Kriterium | Standardwert |
@@ -95,7 +154,7 @@ Jede Rolle: Urteil, 3 stärkste Argumente, Bedingung für ein Ja. Danach: Wo sin
 | Stufe | Quelle | Status |
 |---|---|---|
 | 1 | Live-Webrecherche (Firmenseite, Presse, News) | vorhanden, wird vertieft |
-| 2 | Upload: Teaser, Info-Memorandum, Jahresabschluss (PDF) | geplant |
+| 2 | Upload: Teaser, Info-Memorandum, Jahresabschluss (PDF) | vorhanden (Einzel-Memo) |
 | 3 | Lizenzierte Registerdaten per Schnittstelle (z. B. North Data) | später, sobald Kunden zahlen |
 
 Keine Captcha-Umgehung bei Bundesanzeiger oder Handelsregister.
