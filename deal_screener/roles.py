@@ -22,6 +22,7 @@ class Role:
     returns: str        # how returns are judged
     example_mandate: str  # file name in testdata/triage/
     acquisition_leverage: float = 0.0  # x EBITDA used by the return calculator for majority deals
+    max_exit_multiple: float = 8.0     # exit never above this (x EBITDA), see docs/METHODIK.md
 
     def load_example_mandate(self) -> str:
         path = EXAMPLE_MANDATES / self.example_mandate
@@ -60,7 +61,7 @@ PRIVATE_EQUITY = Role(
     returns="""RENDITE AUS SICHT EINES PE-FONDS
 - Rendite entsteht beim Exit in 4–6 Jahren: aus EBITDA-Wachstum, Schuldenabbau und Hebel. Laufende
   Ausschüttungen sind kein Renditeweg. Maßgeblich ist der Basisfall der Renditerechnung (Exit-Multiple
-  gleich Einstieg). Werttreiber, die dort nicht enthalten sind (z. B. Zukäufe), darfst du qualitativ
+  gleich Einstieg, höchstens 8x). Werttreiber, die dort nicht enthalten sind (z. B. Zukäufe), darfst du qualitativ
   als Upside nennen.
 - Ein Verkäufer, der keinen Weiterverkauf will, passt schlecht zum Exit-Modell: das ist eine
   Kernfrage.""",

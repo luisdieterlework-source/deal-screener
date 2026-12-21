@@ -16,6 +16,7 @@ TAX_RATE = 0.25            # flat, on cash profit after interest
 DEFAULT_CAPEX_SHARE = 0.15  # of EBITDA, if the document gives no capex
 MAX_DEBT_SHARE_OF_EV = 0.65
 GROWTH_CAP = (-0.15, 0.15)  # base-case growth is clipped to this range
+DEFAULT_MAX_EXIT_MULTIPLE = 8.0  # exit at the entry multiple, but never above this (x EBITDA)
 
 
 class DealInputs(BaseModel):
@@ -58,6 +59,7 @@ class ReturnResult(BaseModel):
     currency: str = "EUR"
     leverage: float = 0.0
     entry_multiple: float | None = None
+    exit_multiple: float | None = None
     equity_ticket: float | None = None
     stake: float | None = None
     debt_at_entry: float | None = None
@@ -72,6 +74,8 @@ class ReturnResult(BaseModel):
         c = "Mio. €" if self.currency.upper() in ("EUR", "€") else f"Mio. {self.currency}"
         parts = [f"Ticket {_de(self.equity_ticket)} {c} für {_pct(self.stake)}",
                  f"Einstieg {_de(self.entry_multiple)}x EBITDA",
+                 f"Exit {_de(self.exit_multiple)}x"
+                 + (" (gedeckelt)" if (self.exit_multiple or 0) < (self.entry_multiple or 0) - 1e-9 else ""),
                  f"Fremdkapital {_de(self.leverage)}x EBITDA" if self.leverage else "ohne Akquisitionsfinanzierung"]
         if self.base:
             parts.append(f"Basisfall ({_pct(self.base.growth)} Wachstum p. a.): {_de(self.base.moic)}x, "
@@ -100,7 +104,7 @@ def cagr(series: list[float]) -> float | None:
 
 def _simulate(ebitda: float, growth: float, debt: float, capex: float, multiple: float,
               stake: float, ticket: float, years: int = HOLD_YEARS) -> tuple[ReturnCase, float]:
-    """Grow EBITDA, pay down debt from free cash flow, exit at the entry multiple."""
+    """Grow EBITDA, pay down debt from free cash flow, exit at `multiple`."""
     first_fcf = None
     e = ebitda
     for _ in range(years):
@@ -117,10 +121,13 @@ def _simulate(ebitda: float, growth: float, debt: float, capex: float, multiple:
     return ReturnCase(growth=growth, moic=moic, irr=irr), first_fcf or 0.0
 
 
-def compute_returns(inputs: DealInputs, leverage: float) -> ReturnResult:
+def compute_returns(inputs: DealInputs, leverage: float,
+                    max_exit_multiple: float = DEFAULT_MAX_EXIT_MULTIPLE) -> ReturnResult:
     """Ticket, entry multiple and 5-year return for a base case (history) and a plan case.
 
     `leverage` is acquisition debt in x EBITDA; it is used only when a majority is bought.
+    The exit happens at the entry multiple, capped at `max_exit_multiple`, so an expensive entry
+    does not turn into an equally expensive exit.
     """
     base = dict(currency=inputs.currency)
     if not inputs.applicable:
@@ -129,6 +136,7 @@ def compute_returns(inputs: DealInputs, leverage: float) -> ReturnResult:
     if not ev or not ebitda or ebitda <= 0 or ev <= 0:
         return ReturnResult(applicable=False, reason="Unternehmenswert oder EBITDA fehlt", **base)
     multiple = ev / ebitda
+    exit_multiple = min(multiple, max_exit_multiple)
     capex = inputs.capex if inputs.capex is not None else DEFAULT_CAPEX_SHARE * ebitda
 
     if inputs.structure == "Kapitalerhöhung":
@@ -155,10 +163,11 @@ def compute_returns(inputs: DealInputs, leverage: float) -> ReturnResult:
     # Base case is the more cautious of history and plan (history may contain acquisitions).
     candidates = [g for g in (hist, plan_growth) if g is not None]
     base_growth = min(max(min(candidates) if candidates else 0.0, GROWTH_CAP[0]), GROWTH_CAP[1])
-    base_case, fcf1 = _simulate(ebitda, base_growth, debt, capex, multiple, stake, ticket)
+    base_case, fcf1 = _simulate(ebitda, base_growth, debt, capex, exit_multiple, stake, ticket)
     plan_case = None
     if plan_growth is not None:
-        plan_case, _ = _simulate(ebitda, plan_growth, debt, capex, multiple, stake, ticket)
-    return ReturnResult(applicable=True, leverage=used_leverage, entry_multiple=multiple, equity_ticket=ticket,
+        plan_case, _ = _simulate(ebitda, plan_growth, debt, capex, exit_multiple, stake, ticket)
+    return ReturnResult(applicable=True, leverage=used_leverage, entry_multiple=multiple, exit_multiple=exit_multiple,
+                        equity_ticket=ticket,
                         stake=stake, debt_at_entry=debt, base=base_case, plan=plan_case,
                         cash_yield=fcf1 / equity_100 if equity_100 > 0 else None, **base)

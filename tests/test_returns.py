@@ -12,10 +12,10 @@ def test_cagr():
 
 
 def test_no_growth_no_debt_returns_only_cash():
-    # EV 100 = equity, EBITDA 10, capex 0: FCF 7.5 p.a. (25 % tax), 5 years -> 37.5 cash.
-    r = compute_returns(DealInputs(enterprise_value=100, ebitda=10, ebitda_history=[10, 10], capex=0, stake=1), 0)
-    assert r.equity_ticket == 100 and r.entry_multiple == 10 and r.leverage == 0
-    assert r.base.moic == pytest.approx(1.375) and r.cash_yield == pytest.approx(0.075)
+    # EV 70 = equity, EBITDA 10, capex 0: FCF 7.5 p.a. (25 % tax), 5 years -> 37.5 cash.
+    r = compute_returns(DealInputs(enterprise_value=70, ebitda=10, ebitda_history=[10, 10], capex=0, stake=1), 0)
+    assert r.equity_ticket == 70 and r.entry_multiple == 7 and r.leverage == 0
+    assert r.base.moic == pytest.approx(107.5 / 70) and r.cash_yield == pytest.approx(7.5 / 70)
 
 
 def test_buyout_leverage_only_for_majority():
@@ -59,3 +59,13 @@ def test_inputs_accept_null_for_optional_amounts():
         "net_debt": None, "stake": 0.7, "new_money": None, "capex": None,
     })
     assert inputs.net_debt == 0.0 and inputs.new_money == 0.0 and inputs.ebitda_history == []
+
+
+def test_exit_multiple_is_capped():
+    inputs = dict(enterprise_value=180, ebitda=10, ebitda_history=[10, 10], capex=0, stake=1)
+    capped = compute_returns(DealInputs(**inputs), 0)
+    assert capped.entry_multiple == pytest.approx(18) and capped.exit_multiple == pytest.approx(8)
+    assert capped.base.moic < 1          # 18x in, 8x out: money is lost
+    assert "gedeckelt" in capped.summary()
+    cheap = compute_returns(DealInputs(enterprise_value=70, ebitda=10, ebitda_history=[10, 10], capex=0, stake=1), 0)
+    assert cheap.exit_multiple == pytest.approx(7) and "gedeckelt" not in cheap.summary()

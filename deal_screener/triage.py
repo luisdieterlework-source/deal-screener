@@ -268,7 +268,7 @@ async def triage_one(
             cost += c or 0.0
             try:
                 inputs = DealInputs.model_validate(extract_json(text))
-                returns = compute_returns(inputs, role.acquisition_leverage)
+                returns = compute_returns(inputs, role.acquisition_leverage, role.max_exit_multiple)
             except (MemoParseError, ValidationError, ValueError) as exc:
                 returns = ReturnResult(applicable=False, reason=f"Eingabewerte unlesbar ({type(exc).__name__})")
             text, c = await _run_turn(client, build_verdict_prompt(returns), budget, lambda _e: None)
