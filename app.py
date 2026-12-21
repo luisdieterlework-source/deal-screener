@@ -168,6 +168,11 @@ with tab_triage:
                             state="complete", expanded=False)
         st.session_state["triage"] = t_result
 
+    methodik = Path(__file__).parent / "docs" / "METHODIK.md"
+    if methodik.exists():
+        with st.expander("Wie rechnet das Tool die Rendite?"):
+            st.markdown(methodik.read_text(encoding="utf-8").replace("$", "\\$"))
+
     t_result = st.session_state.get("triage")
     if t_result is not None:
         c1, c2, _ = st.columns([1, 1, 4])

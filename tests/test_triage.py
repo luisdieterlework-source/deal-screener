@@ -35,8 +35,9 @@ def factory_for(replies: dict[str, dict]):
     class Client(FakeClient):
         async def query(self, prompt):
             await super().query(prompt)
-            name = next(n for n in replies if n in prompt)
-            self.turns = [reply(replies[name])]
+            # Step 1 names the document; step 2 (verdict) reuses the same document.
+            self.name = next((n for n in replies if n in prompt), getattr(self, "name", None))
+            self.turns = [reply(replies[self.name])]
     return lambda options: Client(options, [])
 
 
@@ -71,7 +72,8 @@ async def test_triage_runs_each_document_and_ranks():
     res = await triage(docs, "Mandat: DACH", SETTINGS, on_event=events.append,
                        client_factory=factory_for(replies))
     assert [i.project for i in res.items] == ["Beta", "Alpha"]
-    assert res.items[0].file == "B.pdf" and res.cost_usd == 0.04
+    assert res.items[0].file == "B.pdf" and round(res.cost_usd, 2) == 0.08   # 2 turns per document
+    assert res.items[0].returns is not None and not res.items[0].returns.applicable
     assert any("scan.pdf" in e.message for e in events)
     md = render_triage_markdown(res)
     assert "| 1 | **Beta**" in md and "> Lohnt sich." in md

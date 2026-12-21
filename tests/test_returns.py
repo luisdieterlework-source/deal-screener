@@ -1,0 +1,61 @@
+"""Return calculator: hand-checkable cases."""
+
+import pytest
+
+from deal_screener.returns import DealInputs, cagr, compute_returns
+
+
+def test_cagr():
+    assert cagr([100, 121]) == pytest.approx(0.21)
+    assert cagr([100, 110, 121]) == pytest.approx(0.10)
+    assert cagr([5]) is None and cagr([0, 5]) is None
+
+
+def test_no_growth_no_debt_returns_only_cash():
+    # EV 100 = equity, EBITDA 10, capex 0: FCF 7.5 p.a. (25 % tax), 5 years -> 37.5 cash.
+    r = compute_returns(DealInputs(enterprise_value=100, ebitda=10, ebitda_history=[10, 10], capex=0, stake=1), 0)
+    assert r.equity_ticket == 100 and r.entry_multiple == 10 and r.leverage == 0
+    assert r.base.moic == pytest.approx(1.375) and r.cash_yield == pytest.approx(0.075)
+
+
+def test_buyout_leverage_only_for_majority():
+    inputs = dict(enterprise_value=60, ebitda=10, ebitda_history=[10, 10], capex=0)
+    major = compute_returns(DealInputs(stake=0.7, **inputs), leverage=3.5)
+    minor = compute_returns(DealInputs(stake=0.3, **inputs), leverage=3.5)
+    assert major.leverage == 3.5 and major.equity_ticket == pytest.approx((60 - 35) * 0.7)
+    assert minor.leverage == 0 and minor.equity_ticket == pytest.approx(60 * 0.3)
+    assert major.base.moic > minor.base.moic
+
+
+def test_base_case_takes_the_more_cautious_growth():
+    r = compute_returns(DealInputs(enterprise_value=50, ebitda=5, ebitda_history=[2.5, 5.0],
+                                   ebitda_plan=[5.25, 5.5], stake=1), 0)
+    assert r.base.growth == pytest.approx(cagr([5.0, 5.25, 5.5]))
+    assert r.base.growth < 0.1
+
+
+def test_capital_increase_stake_and_ticket():
+    r = compute_returns(DealInputs(structure="Kapitalerhöhung", enterprise_value=23.5, ebitda=3.4,
+                                   ebitda_history=[3.0, 3.4], net_debt=-0.5, new_money=8), 0)
+    assert r.equity_ticket == 8 and r.stake == pytest.approx(0.25)
+
+
+def test_not_applicable_cases_explain_why():
+    assert "fehlt" in compute_returns(DealInputs(enterprise_value=10), 0).summary()
+    fund = compute_returns(DealInputs(applicable=False, reason="Fondsbeteiligung"), 0)
+    assert fund.summary() == "nicht berechnet (Fondsbeteiligung)"
+
+
+def test_summary_is_german_and_complete():
+    r = compute_returns(DealInputs(enterprise_value=74.8, ebitda=9.7, ebitda_history=[10.2, 10.9, 11.5],
+                                   stake=1, capex=1.2), 3.5)
+    text = r.summary()
+    assert "Ticket 40,9 Mio. €" in text and "7,7x" in text and "IRR" in text
+
+
+def test_inputs_accept_null_for_optional_amounts():
+    inputs = DealInputs.model_validate({
+        "enterprise_value": 44.5, "ebitda": 7.1, "ebitda_history": None, "ebitda_plan": [7.4],
+        "net_debt": None, "stake": 0.7, "new_money": None, "capex": None,
+    })
+    assert inputs.net_debt == 0.0 and inputs.new_money == 0.0 and inputs.ebitda_history == []

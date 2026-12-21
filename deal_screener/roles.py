@@ -21,6 +21,7 @@ class Role:
     criteria: str       # type-specific quality criteria
     returns: str        # how returns are judged
     example_mandate: str  # file name in testdata/triage/
+    acquisition_leverage: float = 0.0  # x EBITDA used by the return calculator for majority deals
 
     def load_example_mandate(self) -> str:
         path = EXAMPLE_MANDATES / self.example_mandate
@@ -39,7 +40,8 @@ FAMILY_OFFICE = Role(
     returns="""RENDITE AUS SICHT EINES FAMILY OFFICE
 - Ein Family Office muss nicht verkaufen. Prüfe BEIDE Wege, die das Mandat nennt: Rendite bei
   Exit (IRR/Multiple) UND laufende Ausschüttungsrendite bei dauerhaftem Halten. Erfüllt einer der
-  beiden Wege das Mandat plausibel, ist die Rendite ausreichend. Denke nicht wie ein PE-Fonds.""",
+  beiden Wege das Mandat plausibel, ist die Rendite ausreichend. Denke nicht wie ein PE-Fonds.
+- Für den Ausschüttungsweg nutze den freien Cashflow in % des Eigenkapitals aus der Renditerechnung.""",
     example_mandate="MANDAT.md",
 )
 
@@ -57,11 +59,13 @@ PRIVATE_EQUITY = Role(
      nicht investierbar; das Mandat entscheidet.""",
     returns="""RENDITE AUS SICHT EINES PE-FONDS
 - Rendite entsteht beim Exit in 4–6 Jahren: aus EBITDA-Wachstum, Schuldenabbau und Hebel. Laufende
-  Ausschüttungen sind kein Renditeweg. Rechne grob: Einstieg (Preis, Schulden), EBITDA beim Exit,
-  Exit-Multiple NICHT höher als der Einstieg. Erreicht das plausibel das Mandatsziel?
+  Ausschüttungen sind kein Renditeweg. Maßgeblich ist der Basisfall der Renditerechnung (Exit-Multiple
+  gleich Einstieg). Werttreiber, die dort nicht enthalten sind (z. B. Zukäufe), darfst du qualitativ
+  als Upside nennen.
 - Ein Verkäufer, der keinen Weiterverkauf will, passt schlecht zum Exit-Modell: das ist eine
   Kernfrage.""",
     example_mandate="MANDAT_PE.md",
+    acquisition_leverage=3.5,
 )
 
 ROLES: dict[str, Role] = {r.key: r for r in (FAMILY_OFFICE, PRIVATE_EQUITY)}

@@ -1,0 +1,164 @@
+"""Deterministic return calculator for the triage (see docs/METHODIK.md).
+
+The language model only extracts the inputs from the document. All arithmetic happens here, so the
+same inputs always give the same result and every step can be checked by hand.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+HOLD_YEARS = 5
+INTEREST_RATE = 0.07       # on acquisition debt
+TAX_RATE = 0.25            # flat, on cash profit after interest
+DEFAULT_CAPEX_SHARE = 0.15  # of EBITDA, if the document gives no capex
+MAX_DEBT_SHARE_OF_EV = 0.65
+GROWTH_CAP = (-0.15, 0.15)  # base-case growth is clipped to this range
+
+
+class DealInputs(BaseModel):
+    """Inputs the model reads from the document. Money in millions, in the document's currency."""
+
+    applicable: bool = True
+    reason: str = ""                        # why not applicable (fund, startup, real estate, missing data)
+    structure: Literal["Anteilskauf", "Kapitalerhöhung"] = "Anteilskauf"
+    currency: str = "EUR"
+    enterprise_value: float | None = None   # at entry, before the transaction
+    ebitda: float | None = None             # basis for the entry multiple, after known missing costs
+    ebitda_history: list[float] = Field(default_factory=list)  # reported, oldest first
+    ebitda_plan: list[float] = Field(default_factory=list)     # plan years after the history
+    net_debt: float = 0.0                   # negative = net cash
+    stake: float | None = None              # share bought, 0-1 (Anteilskauf)
+    new_money: float = 0.0                  # capital increase (Kapitalerhöhung)
+    capex: float | None = None              # per year
+
+    @field_validator("net_debt", "new_money", mode="before")
+    @classmethod
+    def _none_is_zero(cls, v: object) -> object:
+        # The model writes null for "not in the document"; for these fields that means 0.
+        return 0.0 if v is None else v
+
+    @field_validator("ebitda_history", "ebitda_plan", mode="before")
+    @classmethod
+    def _none_is_empty(cls, v: object) -> object:
+        return [] if v is None else v
+
+
+class ReturnCase(BaseModel):
+    growth: float
+    moic: float
+    irr: float | None
+
+
+class ReturnResult(BaseModel):
+    applicable: bool
+    reason: str = ""
+    currency: str = "EUR"
+    leverage: float = 0.0
+    entry_multiple: float | None = None
+    equity_ticket: float | None = None
+    stake: float | None = None
+    debt_at_entry: float | None = None
+    base: ReturnCase | None = None
+    plan: ReturnCase | None = None
+    cash_yield: float | None = None   # year-1 free cash flow / equity value (100 %)
+
+    def summary(self) -> str:
+        """German one-liner for the prompt, the table and the Excel export."""
+        if not self.applicable:
+            return f"nicht berechnet ({self.reason})" if self.reason else "nicht berechnet"
+        c = "Mio. €" if self.currency.upper() in ("EUR", "€") else f"Mio. {self.currency}"
+        parts = [f"Ticket {_de(self.equity_ticket)} {c} für {_pct(self.stake)}",
+                 f"Einstieg {_de(self.entry_multiple)}x EBITDA",
+                 f"Fremdkapital {_de(self.leverage)}x EBITDA" if self.leverage else "ohne Akquisitionsfinanzierung"]
+        if self.base:
+            parts.append(f"Basisfall ({_pct(self.base.growth)} Wachstum p. a.): {_de(self.base.moic)}x, "
+                         f"IRR {_pct(self.base.irr)}")
+        if self.plan:
+            parts.append(f"Planfall ({_pct(self.plan.growth)} p. a.): {_de(self.plan.moic)}x, IRR {_pct(self.plan.irr)}")
+        if self.cash_yield is not None:
+            parts.append(f"freier Cashflow Jahr 1: {_pct(self.cash_yield)} des Eigenkapitals")
+        return "; ".join(parts)
+
+
+def _de(x: float | None, digits: int = 1) -> str:
+    return "–" if x is None else f"{x:,.{digits}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _pct(x: float | None) -> str:
+    return "–" if x is None else f"{x * 100:.0f} %"
+
+
+def cagr(series: list[float]) -> float | None:
+    """Compound annual growth from the first to the last value; None if not computable."""
+    if len(series) < 2 or series[0] <= 0 or series[-1] <= 0:
+        return None
+    return (series[-1] / series[0]) ** (1 / (len(series) - 1)) - 1
+
+
+def _simulate(ebitda: float, growth: float, debt: float, capex: float, multiple: float,
+              stake: float, ticket: float, years: int = HOLD_YEARS) -> tuple[ReturnCase, float]:
+    """Grow EBITDA, pay down debt from free cash flow, exit at the entry multiple."""
+    first_fcf = None
+    e = ebitda
+    for _ in range(years):
+        e *= 1 + growth
+        capex_t = capex * e / ebitda
+        interest = INTEREST_RATE * max(debt, 0.0)
+        pre_tax = e - capex_t - interest
+        fcf = pre_tax - TAX_RATE * max(pre_tax, 0.0)
+        first_fcf = fcf if first_fcf is None else first_fcf
+        debt -= fcf                       # negative debt = cash pile
+    exit_equity = e * multiple - debt
+    moic = stake * exit_equity / ticket
+    irr = moic ** (1 / years) - 1 if moic > 0 else None
+    return ReturnCase(growth=growth, moic=moic, irr=irr), first_fcf or 0.0
+
+
+def compute_returns(inputs: DealInputs, leverage: float) -> ReturnResult:
+    """Ticket, entry multiple and 5-year return for a base case (history) and a plan case.
+
+    `leverage` is acquisition debt in x EBITDA; it is used only when a majority is bought.
+    """
+    base = dict(currency=inputs.currency)
+    if not inputs.applicable:
+        return ReturnResult(applicable=False, reason=inputs.reason, **base)
+    ev, ebitda = inputs.enterprise_value, inputs.ebitda
+    if not ev or not ebitda or ebitda <= 0 or ev <= 0:
+        return ReturnResult(applicable=False, reason="Unternehmenswert oder EBITDA fehlt", **base)
+    multiple = ev / ebitda
+    capex = inputs.capex if inputs.capex is not None else DEFAULT_CAPEX_SHARE * ebitda
+
+    if inputs.structure == "Kapitalerhöhung":
+        if inputs.new_money <= 0:
+            return ReturnResult(applicable=False, reason="Betrag der Kapitalerhöhung fehlt", **base)
+        pre_equity = ev - inputs.net_debt
+        stake = inputs.new_money / (pre_equity + inputs.new_money)
+        ticket, debt, used_leverage = inputs.new_money, inputs.net_debt - inputs.new_money, 0.0
+        equity_100 = pre_equity + inputs.new_money
+    else:
+        stake = inputs.stake if inputs.stake else 1.0
+        if stake > 0.5 and leverage > 0:
+            debt = min(leverage * ebitda, MAX_DEBT_SHARE_OF_EV * ev)   # existing debt is refinanced
+            used_leverage = debt / ebitda
+        else:
+            debt, used_leverage = inputs.net_debt, 0.0
+        equity_100 = ev - debt
+        ticket = equity_100 * stake
+    if ticket <= 0:
+        return ReturnResult(applicable=False, reason="kein positives Eigenkapital", **base)
+
+    hist = cagr(inputs.ebitda_history)
+    plan_growth = cagr([inputs.ebitda_history[-1], *inputs.ebitda_plan]) if inputs.ebitda_plan and inputs.ebitda_history else None
+    # Base case is the more cautious of history and plan (history may contain acquisitions).
+    candidates = [g for g in (hist, plan_growth) if g is not None]
+    base_growth = min(max(min(candidates) if candidates else 0.0, GROWTH_CAP[0]), GROWTH_CAP[1])
+    base_case, fcf1 = _simulate(ebitda, base_growth, debt, capex, multiple, stake, ticket)
+    plan_case = None
+    if plan_growth is not None:
+        plan_case, _ = _simulate(ebitda, plan_growth, debt, capex, multiple, stake, ticket)
+    return ReturnResult(applicable=True, leverage=used_leverage, entry_multiple=multiple, equity_ticket=ticket,
+                        stake=stake, debt_at_entry=debt, base=base_case, plan=plan_case,
+                        cash_yield=fcf1 / equity_100 if equity_100 > 0 else None, **base)
