@@ -1,6 +1,6 @@
 # Deal Screener
 
-**An AI research agent that turns a company URL into a sourced, max. 2-page screening memo for family offices investing in the DACH Mittelstand.**
+**An AI research agent that turns a company URL into a sourced, max. 2-page investment screening memo.** Built first for family offices screening the DACH Mittelstand.
 
 Paste a website, click *Screen*, and a Claude agent works through a fixed research checklist
 (company site and imprint, financials, owners and succession, competitors, a targeted search for

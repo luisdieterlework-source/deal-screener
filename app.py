@@ -43,7 +43,7 @@ def show_memo(memo: Memo, markdown: str) -> None:
 
 _load_secrets_into_env()
 st.title("📊 Deal Screener")
-st.caption("KI-Research-Agent für Family Offices: aus einer Firmen-URL wird ein quellengeprüftes Screening-Memo (max. 2 Seiten).")
+st.caption("KI-Research-Agent: aus einer Firmen-URL wird ein quellengeprüftes Investment-Screening-Memo (max. 2 Seiten).")
 
 with st.sidebar:
     st.subheader("Beispiel-Memos")
