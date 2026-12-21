@@ -1,11 +1,13 @@
 # Deal Screener
 
-**An AI research agent that turns a company URL into a sourced, one-page investment screening memo for VC and PE investors.**
+**An AI research agent that turns a company URL into a sourced, max. 2-page screening memo for family offices investing in the DACH Mittelstand.**
 
-Paste a website, click *Screen*, and a Claude agent reads the company site, searches for funding,
-news and competitors, and writes a memo with the sections an investment committee expects:
-snapshot, market and competition, thesis, risks and red flags, potential acquirers, questions for
-management, and sources. Every factual claim links to its source. Anything the agent cannot find
+Paste a website, click *Screen*, and a Claude agent works through a fixed research checklist
+(company site and imprint, financials, owners and succession, competitors, a targeted search for
+each red-flag category, recent news) and writes a German memo for an investment committee:
+verdict with scores, key-facts box, business model, ownership and succession, competitor table,
+value drivers, red flags, an **IC simulation** (three investor personas that argue only from the
+memo's facts), questions for management, potential buyers, sources and a research log. Every factual claim links to its source. Anything the agent cannot find
 is marked *Unknown*, and claims without a source are flagged *(unverified)*. It handles first-pass
 screening, which usually takes an analyst 1–2 hours, in a few minutes. The analyst still makes the
 call.
@@ -13,7 +15,7 @@ call.
 ![Deal Screener UI](docs/screenshot.png)
 <sub>Screenshot: the Streamlit UI showing an example memo. Replace with a GIF of a live run once deployed.</sub>
 
-**Example output:** [Stripe](examples/stripe.md) · [Notion](examples/notion.md) · [Perplexity](examples/perplexity.md) (Markdown, PDF and JSON for each in [`examples/`](examples/)).
+**Example output:** [Wanzl](examples/wanzl.md) ([PDF](examples/wanzl.pdf)), produced by a real run. Product goals and quality bar: [docs/ZIELBILD.md](docs/ZIELBILD.md) (German).
 
 ---
 
@@ -85,8 +87,9 @@ flowchart LR
    - `max_turns` is set as a backstop.
 4. **Structured output.** The final reply is one JSON object. `parsing.py` extracts it (fenced or
    bare), validates it against a pydantic schema and, if it fails, asks the agent once to repair it.
-5. **Citation audit.** Citations pointing at non-existent sources are removed. Factual claims with
-   no source are rendered with an *(unverified)* tag. "Unknown" is an accepted answer.
+5. **Citation audit.** Citations pointing at non-existent sources are removed, unused sources are
+   dropped and the rest renumbered. Factual claims with no source are tagged *(unbelegt)*. A red flag
+   marked "found" without a source is deleted. "Unbekannt" is an accepted answer.
 6. **Rendering.** The same `Memo` object is rendered to Markdown (UI, GitHub) and PDF (reportlab).
 
 ## Configuration
@@ -98,7 +101,7 @@ never read from anywhere else and never logged; `Settings.__repr__` hides it.
 |---|---|---|
 | `ANTHROPIC_API_KEY` | (required) | Anthropic API key. A missing key fails fast with a clear message. |
 | `DEAL_SCREENER_MODEL` | `claude-sonnet-5-5` | Any Claude model id. |
-| `DEAL_SCREENER_MAX_TOOL_CALLS` | `25` | Searches plus page reads per run. |
+| `DEAL_SCREENER_MAX_TOOL_CALLS` | `30` | Searches plus page reads per run. |
 | `DEAL_SCREENER_MAX_TOKENS` | `400000` | Input + cache-write + output tokens per run (cache reads excluded). |
 | `DEAL_SCREENER_MAX_BUDGET_USD` | empty | Optional hard cost ceiling per run. |
 
@@ -144,7 +147,7 @@ tests/            pytest suite, agent mocked; no network or key needed
 pip install -e ".[dev]" && pytest -q
 ```
 
-55 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
+59 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
 rendering, budget limits, settings, HTML parsing, the SSRF guard, the CLI, and the full agent loop
 against a fake SDK client (happy path, denied tool calls, repair turn, token-limit interrupt, API
 errors). CI runs them on Python 3.11 and 3.13.
@@ -188,16 +191,18 @@ errors). CI runs them on Python 3.11 and 3.13.
 - **The citation audit checks structure, not meaning.** It verifies that a claim cites a real
   source. It does not verify that the source supports the claim; that still needs a human
   spot-check.
-- **One-page target.** The memo body fits about one page. With 20+ sources, the PDF runs to 2–3
-  pages including the sources list.
-- **Examples were not produced by a live run.** The build environment had no API key, so they
-  were researched with the same prompt and schema and rendered with this code. See
-  [examples/README.md](examples/README.md).
+- **Two-page target.** The prompt sets hard word limits and the agent warns if the PDF exceeds two
+  pages; very source-heavy cases can still run over.
+- **Private financials.** EBITDA and debt of family-owned companies are rarely public; the
+  Bundesanzeiger blocks automated access (captcha), which we do not bypass. Uploading the annual
+  accounts is the next step on the roadmap.
 - **Each Streamlit run blocks its session** for a few minutes. That is fine for a single user, but
   there is no job queue.
 
 ## Roadmap
 
+- [ ] Upload teaser, information memorandum or annual accounts (PDF) and cross-check them with web research.
+- [ ] Deal-flow triage: screen 10–30 opportunities at once and return a ranked list.
 - [ ] LLM verification pass: re-read each cited source and check that it supports the claim.
 - [ ] Deeper sources: Crunchbase or PitchBook APIs, SEC EDGAR, Companies House, job postings for
       headcount trends.

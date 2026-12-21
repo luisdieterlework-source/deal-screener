@@ -7,3 +7,26 @@
 - Bevor du etwas Technisches tust, sag in 1–2 einfachen Sätzen, WAS wir tun und WARUM.
 - Fachbegriffe (z. B. PR, Branch, Deploy, API-Key) beim ersten Auftauchen in einem Halbsatz erklären.
 - So kurz wie möglich, so ausführlich wie nötig.
+
+## Strategie und Entscheidungen (vom Nutzer festgelegt)
+- **Fokus:** DACH-Mittelstand für Family Offices (nicht allgemeine Firmenprofile, nicht VC-Startups:
+  dort sind PitchBook & Co. die vertrauenswürdigere Quelle).
+- **Hebel:** Spezialisierung + IC-Simulation (3 zum Fall passende Investoren-Sichten, nur auf Fakten
+  aus dem Memo gestützt). Das unterscheidet das Tool von einer einfachen Deep-Research-Abfrage.
+- **Red Flags:** aktiv suchen, aber nur mit Quelle. Nichts gefunden = "gesucht, nichts gefunden".
+  Keine Halluzinationen.
+- **Umfang:** maximal 2 Seiten inklusive Quellen. Jede Information nur einmal, kein Füllstoff.
+- **Kosten:** Qualität darf kosten, Wiederholung und unnötige Infos nicht.
+- **Daten:** Bundesanzeiger/Handelsregister blockieren automatische Abfragen (Captcha). Keine Captchas
+  umgehen. Stattdessen: Upload von Dokumenten (Jahresabschluss, Teaser) oder lizenzierte Datenanbieter.
+
+## Distribution und Use Cases
+- Stärkster Einstieg bei potenziellen Kunden: ein fertiges Memo zu einer Firma aus deren Portfolio
+  oder Branche mitschicken. Das zeigt den Nutzen sofort.
+- Kern-Use-Case: Deal-Flow-Triage für Family Offices. Viele gemischte Anfragen (Direktbeteiligung,
+  Seed, Fonds) rein, Rangliste raus; nur die interessanten werden vertieft. Details: docs/ZIELBILD.md.
+- Lizenzierte Registerdaten (z. B. North Data) lohnen sich auch für Target- und Lead-Listen im
+  M&A-Kontext des Nutzers.
+- Repo ist öffentlich: keine Namen von Kunden, Kontakten oder vertrauliche Infos in Dateien schreiben.
+- Zielkunden: Family Offices (Auftragsarbeit: maßgeschneiderte Tools gegen Gebühr), daneben
+  Business Angels und Privatinvestoren. VC-Associates eher für Feedback als Käufer.

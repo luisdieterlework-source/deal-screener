@@ -39,12 +39,13 @@ async def test_happy_path_emits_progress_and_renders(memo_json_text):
     events, holder = [], {}
     res = await screen("acme.example", settings=SETTINGS, on_event=events.append,
                        client_factory=make_factory(turns, holder), today=dt.date(2026, 11, 4))
-    assert res.memo.company_name == "Acme Robotics"
-    assert "## 7. Sources" in res.markdown
+    assert res.memo.company_name == "Acme Werkzeugbau"
+    assert "## 10. Quellen" in res.markdown and "Recherche-Protokoll (2 Schritte)" in res.markdown
     assert (res.tool_calls, res.tokens, res.cost_usd) == (2, 3500, 0.12)
     kinds = [e.kind for e in events]
     assert kinds[0] == "start" and "search" in kinds and "fetch" in kinds and kinds[-1] == "done"
     assert "https://acme.example" in holder["client"].prompts[0] and "2026-11-04" in holder["client"].prompts[0]
+    assert res.memo.research_log == ["Suche: acme robotics funding", "Lese: https://acme.example"]
 
 
 async def test_tool_calls_beyond_budget_are_denied(memo_json_text):
@@ -72,8 +73,8 @@ async def test_invalid_json_triggers_one_repair_turn(memo_json_text):
     holder = {}
     res = await screen("https://acme.example", settings=SETTINGS,
                        client_factory=make_factory([[result("oops, no json")], [result(memo_json_text)]], holder))
-    assert res.memo.company_name == "Acme Robotics"
-    assert "could not be parsed" in holder["client"].prompts[1]
+    assert res.memo.company_name == "Acme Werkzeugbau"
+    assert "kein gültiges Memo-JSON" in holder["client"].prompts[1]
 
 
 async def test_gives_up_after_failed_repair():

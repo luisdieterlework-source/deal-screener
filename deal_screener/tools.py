@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import os
 import socket
 import urllib.error
 import urllib.request
@@ -47,6 +48,8 @@ def assert_public_host(hostname: str) -> None:
     try:
         infos = socket.getaddrinfo(hostname, None)
     except socket.gaierror as exc:
+        if os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy"):
+            return  # behind an egress proxy the proxy resolves names and enforces its own policy
         raise FetchError(f"cannot resolve {hostname!r}") from exc
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])

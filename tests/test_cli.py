@@ -6,10 +6,14 @@ def test_slugify():
     assert slugify("Acme Robotics") == "acme-robotics"
 
 
-def test_render_mode_writes_md_json_pdf(tmp_path):
-    from conftest import EXAMPLES
+def test_render_mode_writes_md_json_pdf(tmp_path, memo_dict):
+    import json
 
-    assert main(["--render", str(EXAMPLES / "stripe.json"), "--out", str(tmp_path)]) == 0
+    src = tmp_path / "in.json"
+    src.write_text(json.dumps(memo_dict))
+    out = tmp_path / "out"
+    assert main(["--render", str(src), "--out", str(out)]) == 0
+    tmp_path = out
     assert sorted(p.suffix for p in tmp_path.iterdir()) == [".json", ".md", ".pdf"]
 
 
