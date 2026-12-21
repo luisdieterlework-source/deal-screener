@@ -9,7 +9,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from deal_screener.models import Claim, Memo
+from deal_screener.models import FOUND, NOT_CHECKED, Claim, KeyFact, Memo
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
 
@@ -73,40 +73,66 @@ class CitationReport:
 
     dangling: list[str] = field(default_factory=list)   # cited ids that do not exist (removed)
     uncited: list[str] = field(default_factory=list)    # factual claims without any source
+    removed_red_flags: list[str] = field(default_factory=list)  # "found" without a source
     unused_sources: list[int] = field(default_factory=list)
 
     @property
     def warnings(self) -> list[str]:
         out = [f"Removed citation to non-existent source {d}" for d in self.dangling]
         out += [f"Claim without source in {u}" for u in self.uncited]
+        out += [f"Removed red flag without source: {r}" for r in self.removed_red_flags]
         out += [f"Source [{i}] is listed but never cited" for i in self.unused_sources]
         return out
 
 
 def audit_citations(memo: Memo) -> CitationReport:
-    """Strip citations to unknown source ids (in place) and report uncited claims."""
+    """Enforce the evidence rules in place and report what was changed.
+
+    - citations to unknown source ids are removed
+    - factual claims without a source are reported (renderers mark them as unverified)
+    - a red flag marked "found" without any source is dropped: no unsourced red flags, ever
+    """
     report = CitationReport()
     valid = {s.id for s in memo.sources}
 
     def clean(label: str, ids: list[int]) -> list[int]:
-        kept = [i for i in ids if i in valid]
         report.dangling += [f"[{i}] in {label}" for i in ids if i not in valid]
-        return kept
+        return [i for i in ids if i in valid]
 
-    for label, claim in memo.all_claims():
-        if label.startswith("competitors."):
-            continue  # handled below on the real objects
-        claim.sources = clean(label, claim.sources)
-        if not claim.sources and not claim.is_unknown:
-            report.uncited.append(label)
+    for claim in memo.verdict.reasons + memo.business + memo.ownership + memo.thesis:
+        claim.sources = clean("claim", claim.sources)
+    for fact in memo.key_facts:
+        fact.sources = clean(f"key_facts.{fact.label}", fact.sources)
     for comp in memo.competitors:
         comp.sources = clean(f"competitors.{comp.name}", comp.sources)
         if not comp.sources:
             report.uncited.append(f"competitors.{comp.name}")
     for acq in memo.acquirers:
         acq.sources = clean(f"acquirers.{acq.name}", acq.sources)
+    for flag in memo.red_flags:
+        flag.sources = clean(f"red_flags.{flag.category}", flag.sources)
+        if flag.status == FOUND and not flag.sources:
+            report.removed_red_flags.append(flag.category)
+            flag.status, flag.finding = NOT_CHECKED, ""
+    for label, claim in memo.all_claims():
+        if not claim.sources and not claim.is_unknown:
+            report.uncited.append(label)
     report.unused_sources = sorted(valid - memo.referenced_source_ids())
     return report
+
+
+def renumber_sources(memo: Memo) -> None:
+    """Drop sources nobody cites and renumber the rest 1..N (in place), updating every citation."""
+    used = memo.referenced_source_ids()
+    kept = sorted((s for s in memo.sources if s.id in used), key=lambda s: s.id)
+    mapping = {s.id: n for n, s in enumerate(kept, 1)}
+    for s in kept:
+        s.id = mapping[s.id]
+    memo.sources = kept
+    holders = [*memo.verdict.reasons, *memo.business, *memo.ownership, *memo.thesis,
+               *memo.key_facts, *memo.competitors, *memo.red_flags, *memo.acquirers]
+    for h in holders:
+        h.sources = [mapping[i] for i in h.sources if i in mapping]
 
 
 def parse_memo(text: str) -> tuple[Memo, CitationReport]:
@@ -116,9 +142,11 @@ def parse_memo(text: str) -> tuple[Memo, CitationReport]:
         memo = Memo.model_validate(data)
     except ValidationError as exc:
         raise MemoParseError(f"memo JSON does not match the schema: {exc}") from exc
-    return memo, audit_citations(memo)
+    report = audit_citations(memo)
+    renumber_sources(memo)
+    return memo, report
 
 
-def is_uncited(claim: Claim) -> bool:
-    """True for a factual claim that has no supporting source."""
-    return not claim.sources and not claim.is_unknown
+def is_uncited(item: Claim | KeyFact) -> bool:
+    """True for a factual claim or key fact that has no supporting source."""
+    return not item.sources and not item.is_unknown
