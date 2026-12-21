@@ -55,7 +55,9 @@ def describe_tool_use(name: str, tool_input: dict[str, Any]) -> ProgressEvent:
     return ProgressEvent("note", f"Werkzeug: {name}")
 
 
-def build_options(settings: Settings, budget: Budget, emit: ProgressCallback) -> Any:
+def build_options(
+    settings: Settings, budget: Budget, emit: ProgressCallback, system_prompt: str = SYSTEM_PROMPT
+) -> Any:
     """Agent options: only search + fetch, budget hook, no local settings or file access."""
     from claude_agent_sdk import ClaudeAgentOptions, HookMatcher
 
@@ -74,7 +76,7 @@ def build_options(settings: Settings, budget: Budget, emit: ProgressCallback) ->
 
     return ClaudeAgentOptions(
         model=settings.model,
-        system_prompt=SYSTEM_PROMPT,
+        system_prompt=system_prompt,
         tools=[SEARCH_TOOL],                      # built-in tools exposed to the model
         allowed_tools=[SEARCH_TOOL, FETCH_TOOL],  # auto-approved; everything else is denied
         mcp_servers={"research": build_research_server()},

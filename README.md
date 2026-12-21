@@ -52,6 +52,20 @@ In the web app, use the upload field above the Screen button. Figures from uploa
 accounts take precedence over press numbers; documents are cited as `D1, S. 4`. Document
 sources that point to a file that was not uploaded are removed by code.
 
+### Deal-flow triage
+
+Screen many opportunities (one document each: teaser, IM, deck, fund factsheet) against a
+family-office mandate and get a ranked list, in the app tab "Deal-Flow-Triage" or via:
+
+```
+python -m deal_screener triage teaser/*.pdf --mandate testdata/triage/MANDAT.md --out triage/
+```
+
+Ranking is done in code (mandate fit, then verdict, then score). Numbers that appear neither in the
+document nor in the mandate are flagged. Output: Markdown, Excel, one-page PDF. A fictional test set
+with answer key lives in `testdata/triage/`; `python testdata/triage/evaluate.py triage/triage.json`
+scores a run against it (see `testdata/triage/ERGEBNISSE.md`).
+
 ## Architecture
 
 ```mermaid

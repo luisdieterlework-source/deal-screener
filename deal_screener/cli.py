@@ -56,7 +56,56 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def build_triage_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="deal_screener triage",
+                                description="Screen many documents against a mandate and rank them.")
+    p.add_argument("docs", nargs="+", type=Path, help="one document per opportunity (PDF/TXT/MD)")
+    p.add_argument("--mandate", required=True, type=Path, help="mandate of the family office (Markdown/TXT)")
+    p.add_argument("--out", default="triage", type=Path, help="output directory (default: triage/)")
+    p.add_argument("--model", help="override DEAL_SCREENER_MODEL")
+    p.add_argument("--parallel", type=int, default=3, help="runs in parallel (default: 3)")
+    return p
+
+
+def triage_main(argv: list[str]) -> int:
+    import dataclasses
+    import json
+
+    from deal_screener.triage import triage
+    from deal_screener.triage_render import render_triage_markdown, render_triage_pdf, render_triage_xlsx
+
+    args = build_triage_parser().parse_args(argv)
+    try:
+        load_dotenv()
+        settings = Settings.from_env()
+        if args.model:
+            settings = dataclasses.replace(settings, model=args.model)
+        docs = [read_document(f.name, f.read_bytes()) for f in args.docs]
+        result = asyncio.run(triage(docs, args.mandate.read_text(encoding="utf-8"), settings,
+                                    on_event=_print_event, parallel=args.parallel))
+    except (ConfigError, DocumentError, OSError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    args.out.mkdir(parents=True, exist_ok=True)
+    outputs = {
+        "triage.md": render_triage_markdown(result).encode(),
+        "triage.xlsx": render_triage_xlsx(result),
+        "triage.pdf": render_triage_pdf(result),
+        "triage.json": json.dumps({"tokens": result.tokens, "tool_calls": result.tool_calls,
+                                   "cost_usd": result.cost_usd,
+                                   "items": [i.model_dump() for i in result.items]},
+                                  ensure_ascii=False, indent=2).encode(),
+    }
+    for name, data in outputs.items():
+        (args.out / name).write_bytes(data)
+        print(args.out / name)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "triage":
+        return triage_main(argv[1:])
     args = build_parser().parse_args(argv)
     try:
         if args.render:

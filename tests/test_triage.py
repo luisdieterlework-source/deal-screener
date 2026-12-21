@@ -1,0 +1,104 @@
+"""Triage with a fake SDK client: ranking, number check, rendering, CLI, evaluator."""
+
+import json
+import sys
+from pathlib import Path
+
+from claude_agent_sdk import ResultMessage
+
+from conftest import FakeClient
+from deal_screener.config import Settings
+from deal_screener.documents import Document
+from deal_screener.triage import TriageItem, find_unverified_numbers, rank_items, triage
+from deal_screener.triage_render import render_triage_markdown, render_triage_pdf, render_triage_xlsx
+
+SETTINGS = Settings(api_key="k", model="m", max_tool_calls=5, max_tokens=50_000)
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def item(**kw) -> dict:
+    base = {"project": "Projekt X", "deal_type": "Direktbeteiligung", "mandate_fit": "passt",
+            "mandate_reason": "DACH, Ticket passt", "decision": "Prüfen", "score": 3,
+            "key_figures": ["Umsatz 42,3 Mio. € (S. 1)"], "valuation": "6,0x EBITDA (S. 1)",
+            "pro": "Breite Kundenbasis (S. 1)", "contra": "Preis hoch (S. 1)"}
+    return base | kw
+
+
+def reply(data: dict) -> list:
+    text = "```json\n" + json.dumps(data, ensure_ascii=False) + "\n```"
+    return [ResultMessage(subtype="success", duration_ms=1, duration_api_ms=1, is_error=False,
+                          num_turns=1, session_id="s", total_cost_usd=0.02, result=text)]
+
+
+def factory_for(replies: dict[str, dict]):
+    """Answer based on which document is in the prompt."""
+    class Client(FakeClient):
+        async def query(self, prompt):
+            await super().query(prompt)
+            name = next(n for n in replies if n in prompt)
+            self.turns = [reply(replies[name])]
+    return lambda options: Client(options, [])
+
+
+def test_ranking_mandate_first_then_verdict_then_score():
+    items = [TriageItem(**item(project="A", mandate_fit="passt nicht", decision="Aussortieren", score=5)),
+             TriageItem(**item(project="B", decision="Prüfen", score=4)),
+             TriageItem(**item(project="C", decision="Starkes Interesse", score=4)),
+             TriageItem(**item(project="D", decision="Prüfen", score=2))]
+    assert [i.project for i in rank_items(items)] == ["C", "B", "D", "A"]
+    assert [i.rank for i in items if i.project == "A"] == [4]
+
+
+def test_unverified_numbers_flags_invented_values_only():
+    doc = Document("t.pdf", ["Umsatz 42,3 Mio. €, EBITDA 7,1 Mio. €, 1.150 Mitarbeiter"])
+    good = TriageItem(**item(key_figures=["Umsatz 42,3 Mio. € (S. 1)", "1.150 Mitarbeiter (S. 1)"],
+                             valuation="rund 18x berichtetes EBITDA (berechnet)"))
+    assert find_unverified_numbers(good, doc) == []
+    bad = TriageItem(**item(key_figures=["EBITDA 9,9 Mio. € (S. 1)"], valuation="nicht genannt"))
+    assert find_unverified_numbers(bad, doc) == ["9,9"]
+    target = TriageItem(**item(key_figures=[], valuation="nicht genannt",
+                               return_view="Mandatsziel 12 % IRR kaum erreichbar"))
+    assert find_unverified_numbers(target, doc, mandate="Ziel 12 % IRR") == []
+
+
+async def test_triage_runs_each_document_and_ranks():
+    docs = [Document("A.pdf", ["Teaser A Umsatz 42,3"]), Document("B.pdf", ["Teaser B Umsatz 42,3"]),
+            Document("scan.pdf", [""])]
+    replies = {"A.pdf": item(project="Alpha", decision="Aussortieren", mandate_fit="passt nicht"),
+               "B.pdf": item(project="Beta", decision="Starkes Interesse", score=5,
+                             investment_case="Lohnt sich. Risiko X. Trotzdem gut.")}
+    events = []
+    res = await triage(docs, "Mandat: DACH", SETTINGS, on_event=events.append,
+                       client_factory=factory_for(replies))
+    assert [i.project for i in res.items] == ["Beta", "Alpha"]
+    assert res.items[0].file == "B.pdf" and res.cost_usd == 0.04
+    assert any("scan.pdf" in e.message for e in events)
+    md = render_triage_markdown(res)
+    assert "| 1 | **Beta**" in md and "> Lohnt sich." in md
+    assert render_triage_pdf(res).startswith(b"%PDF") and render_triage_xlsx(res)[:2] == b"PK"
+
+
+async def test_broken_reply_becomes_error_item_not_crash():
+    class Broken(FakeClient):
+        async def query(self, prompt):
+            await super().query(prompt)
+            self.turns = [reply({"oops": 1})]
+    res = await triage([Document("X.pdf", ["text"])], "Mandat", SETTINGS,
+                       client_factory=lambda o: Broken(o, []))
+    assert res.items[0].error and res.items[0].decision == "Aussortieren"
+
+
+def test_evaluator_scores_answer_key_as_pass():
+    sys.path.insert(0, str(ROOT / "testdata" / "triage"))
+    from evaluate import KEY, evaluate
+
+    files = {p.name[:3]: p.name for p in (ROOT / "testdata" / "triage" / "teaser").glob("*.pdf")}
+    hidden_text = {"A04": "Ein Kunde 46 %", "A05": "berichtet nur 6 %", "A06": "Hockey-Stick-Plan",
+                   "A07": "Gründer ist Schlüsselperson"}
+    items = []
+    for n, (code, exp) in enumerate(sorted(KEY["verdicts"].items(), key=lambda kv: kv[1]["mandate"] != "passt"), 1):
+        items.append({"file": files[code], "decision": exp["decision"], "mandate_fit": exp["mandate"],
+                      "rank": n, "contra": hidden_text.get(code, ""), "warnings": [], "unverified_numbers": []})
+    passed, report = evaluate({"items": items, "tokens": 1})
+    assert passed, report
+    assert len(files) == 15
