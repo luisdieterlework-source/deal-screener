@@ -20,6 +20,7 @@ from deal_screener.config import Settings
 from deal_screener.documents import Document, format_documents
 from deal_screener.guardrails import Budget, BudgetExceededError
 from deal_screener.parsing import MemoParseError, extract_json
+from deal_screener.returns import DealInputs, ReturnResult, compute_returns
 from deal_screener.roles import FAMILY_OFFICE, Role
 
 DECISIONS = ("Starkes Interesse", "Prüfen", "Aussortieren")
@@ -52,6 +53,8 @@ class TriageItem(BaseModel):
     investment_case: str = ""
     identity_guess: str = ""
     unverified_numbers: list[str] = Field(default_factory=list)
+    returns: ReturnResult | None = None
+    deal_inputs: DealInputs | None = None
     rank: int = 0
     error: str = ""
 
@@ -81,7 +84,7 @@ TRIAGE_SCHEMA = """{
   "key_figures": ["max. 3 Kernzahlen passend zum Typ, je mit (S. n)"],
   "valuation": "Kaufpreis/Multiple/Pre-Money mit (S. n), sonst 'nicht genannt'",
   "growth_story": "woher das Wachstum kommen soll, 1 Satz",
-  "return_view": "Rendite laut Dokument (IRR/Multiple/Ausschüttung) plus Plausibilität, sonst 'nicht genannt'",
+  "return_view": "Einordnung: Renditeversprechen laut Dokument (falls genannt) gegen die Renditerechnung des Codes; passen die Annahmen?",
   "pro": "stärkstes Argument dafür, 1 Satz mit (S. n)",
   "contra": "stärkstes Argument dagegen, 1 Satz mit (S. n)",
   "warnings": ["gefundene Schönfärberei oder versteckte Risiken, je 1 Satz mit (S. n)"],
@@ -124,6 +127,12 @@ URTEIL (Triage heißt: Lohnt sich die Zeit für eine vertiefte Prüfung?)
 - "Aussortieren": Mandat verletzt oder schwerer Mangel.
 - Score 1-5 bewertet die Attraktivität für DIESES Mandat.
 
+ABLAUF IN ZWEI SCHRITTEN
+- Schritt 1: Du liest die Eingabewerte für die Renditerechnung aus dem Dokument (Schema folgt).
+- Schritt 2: Du bekommst das Ergebnis der Renditerechnung (vom Code berechnet) und gibst dein Urteil.
+  Rechne IRR, Multiple oder Ticket NICHT selbst nach; übernimm die Werte des Codes und beurteile, ob
+  die Annahmen (Wachstum, Hebel, Preis) zum Fall passen.
+
 BEWEISREGELN
 - Jede Zahl stammt aus dem Dokument und nennt die Seite "(S. n)". Nie Zahlen erfinden.
 - Selbst berechnete Werte kennzeichnest du mit "(berechnet)", z. B. "rund 18x berichtetes EBITDA (berechnet)".
@@ -140,6 +149,41 @@ AUSGABE: Antworte am Ende NUR mit einem ```json Block nach diesem Schema:
 def build_triage_system_prompt(role: Role) -> str:
     return TRIAGE_SYSTEM_TEMPLATE.format(persona=role.persona, guiding_question=role.guiding_question,
                                          criteria=role.criteria, returns=role.returns, schema=TRIAGE_SCHEMA)
+
+
+INPUTS_SCHEMA = """{
+  "applicable": true | false,
+  "reason": "nur wenn false: warum nicht berechenbar (Fonds, Startup ohne EBITDA, Immobilie, Angaben fehlen)",
+  "structure": "Anteilskauf" | "Kapitalerhöhung",
+  "currency": "EUR" | "CHF" | "USD",
+  "enterprise_value": Zahl in Mio. (Unternehmenswert beim Einstieg; Mitte, wenn eine Spanne genannt ist),
+  "ebitda": Zahl in Mio. (Basis für den Einstiegsmultiple: letztes Ist-Jahr, BERICHTET; zusätzlich
+            anfallende Kosten wie Standalone-Kosten abziehen; Bereinigungen NICHT hinzurechnen),
+  "ebitda_history": [Ist-Werte EBITDA berichtet, ältestes zuerst],
+  "ebitda_plan": [Planwerte EBITDA nach dem letzten Ist-Jahr],
+  "net_debt": Zahl in Mio. (Nettofinanzverschuldung, Netto-Cash negativ, 0 wenn schuldenfrei),
+  "stake": Anteil 0-1 (bei Anteilskauf),
+  "new_money": Zahl in Mio. (bei Kapitalerhöhung),
+  "capex": Zahl in Mio. pro Jahr oder null
+}"""
+
+
+def build_inputs_prompt(mandate: str, doc: Document) -> str:
+    return (
+        build_triage_prompt(mandate, doc)
+        + "\n\nSCHRITT 1: Lies NUR die Eingabewerte für die Renditerechnung aus dem Dokument. Keine Bewertung. "
+          "Antworte NUR mit einem ```json Block nach diesem Schema:\n" + INPUTS_SCHEMA
+    )
+
+
+def build_verdict_prompt(result: ReturnResult) -> str:
+    return (
+        "SCHRITT 2: Ergebnis der Renditerechnung (vom Code berechnet, Methodik: 5 Jahre Haltedauer, "
+        "Exit-Multiple gleich Einstieg, Basisfall = vorsichtigeres Wachstum aus Historie und Plan):\n"
+        f"{result.summary()}\n\n"
+        "Bewerte jetzt die Anfrage. Nutze diese Werte, rechne nicht selbst nach. Antworte NUR mit dem "
+        "```json Block nach dem Triage-Schema."
+    )
 
 
 def build_triage_prompt(mandate: str, doc: Document) -> str:
@@ -216,9 +260,18 @@ async def triage_one(
     budget = Budget(max_tool_calls=MAX_TOOL_CALLS_PER_ITEM, max_tokens=MAX_TOKENS_PER_ITEM)
     options = build_options(settings, budget, emit, system_prompt=build_triage_system_prompt(role))
     cost = 0.0
+    returns: ReturnResult | None = None
+    inputs: DealInputs | None = None
     try:
         async with client_factory(options) as client:
-            text, c = await _run_turn(client, build_triage_prompt(mandate, doc), budget, lambda _e: None)
+            text, c = await _run_turn(client, build_inputs_prompt(mandate, doc), budget, lambda _e: None)
+            cost += c or 0.0
+            try:
+                inputs = DealInputs.model_validate(extract_json(text))
+                returns = compute_returns(inputs, role.acquisition_leverage)
+            except (MemoParseError, ValidationError, ValueError) as exc:
+                returns = ReturnResult(applicable=False, reason=f"Eingabewerte unlesbar ({type(exc).__name__})")
+            text, c = await _run_turn(client, build_verdict_prompt(returns), budget, lambda _e: None)
             cost += c or 0.0
             try:
                 item = parse_triage_item(text)
@@ -233,8 +286,10 @@ async def triage_one(
                           mandate_reason="nicht bewertet", decision="Aussortieren", score=1,
                           error=f"{type(exc).__name__}: {exc}")
     item.file = doc.name
+    item.returns, item.deal_inputs = returns, inputs
     if not item.error:
-        item.unverified_numbers = find_unverified_numbers(item, doc, mandate)
+        computed = returns.summary() if returns else ""
+        item.unverified_numbers = find_unverified_numbers(item, doc, mandate + " " + computed)
     emit(ProgressEvent("note", f"{doc.name}: {item.decision}" + (f" (Fehler: {item.error})" if item.error else "")))
     return item, budget, cost
 

@@ -14,7 +14,9 @@ COLUMNS = [
     ("Typ", lambda i: i.deal_type), ("Mandat", lambda i: i.mandate_fit),
     ("Mandat-Grund", lambda i: i.mandate_reason), ("Urteil", lambda i: i.decision), ("Score", lambda i: i.score),
     ("Kernzahlen", lambda i: "; ".join(i.key_figures)), ("Bewertung", lambda i: i.valuation),
-    ("Wachstumsstory", lambda i: i.growth_story), ("Rendite", lambda i: i.return_view),
+    ("Wachstumsstory", lambda i: i.growth_story),
+    ("Renditerechnung (Code)", lambda i: i.returns.summary() if i.returns else ""),
+    ("Rendite-Einordnung", lambda i: i.return_view),
     ("Pro", lambda i: i.pro), ("Contra", lambda i: i.contra), ("Warnungen", lambda i: "; ".join(i.warnings)),
     ("Nächste Frage", lambda i: i.next_question), ("Investment Case", lambda i: i.investment_case),
     ("Identität (unbestätigt)", lambda i: i.identity_guess),
@@ -54,7 +56,8 @@ def render_triage_markdown(result: TriageResult) -> str:
         out += [f"- **Kernzahlen:** {_esc('; '.join(i.key_figures) or 'nicht genannt')}",
                 f"- **Bewertung:** {_esc(i.valuation)}",
                 f"- **Wachstumsstory:** {_esc(i.growth_story or 'nicht genannt')}",
-                f"- **Rendite:** {_esc(i.return_view)}"]
+                f"- **Renditerechnung (Code):** {_esc(i.returns.summary() if i.returns else 'nicht berechnet')}",
+                f"- **Einordnung:** {_esc(i.return_view)}"]
         out += [f"- ⚠ {_esc(w)}" for w in i.warnings]
         out.append(f"- **Nächste Frage:** {_esc(i.next_question)}")
     flagged = [i for i in items if i.warnings and i not in top_items(result)]
@@ -71,7 +74,7 @@ def render_triage_markdown(result: TriageResult) -> str:
                 out.append(f"- **{_esc(i.project)}:** Zahlen nicht im Dokument gefunden: "
                            f"{', '.join(i.unverified_numbers)}. Bitte prüfen.")
     out += ["", "*Automatische Erstsichtung. Keine Anlageberatung. Aussagen aus Teasern sind Angaben "
-            "des Verkäufers.*"]
+            "des Verkäufers. Renditerechnung: vereinfachtes Modell, siehe docs/METHODIK.md.*"]
     return "\n".join(out) + "\n"
 
 
@@ -92,8 +95,8 @@ def render_triage_xlsx(result: TriageResult) -> bytes:
         row[6].fill = PatternFill("solid", fgColor=fills.get(row[6].value, "FFFFFF"))
         for cell in row:
             cell.alignment = Alignment(wrap_text=True, vertical="top")
-    widths = [6, 22, 26, 16, 11, 30, 16, 7, 40, 30, 35, 35, 40, 40, 50, 35, 50, 25, 20, 25]
-    for col, width in zip("ABCDEFGHIJKLMNOPQRST", widths):
+    widths = [6, 22, 26, 16, 11, 30, 16, 7, 40, 30, 35, 50, 35, 40, 40, 50, 35, 50, 25, 20, 25]
+    for col, width in zip("ABCDEFGHIJKLMNOPQRSTU", widths):
         ws.column_dimensions[col].width = width
     ws.freeze_panes = "C2"
     buf = io.BytesIO()

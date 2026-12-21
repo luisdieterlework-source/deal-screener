@@ -1,0 +1,46 @@
+# Methodik: Wie das Tool die Rendite rechnet
+
+Das Sprachmodell liest nur die Eingabewerte aus dem Dokument. Die Rechnung macht der Code
+([deal_screener/returns.py](../deal_screener/returns.py)): gleiche Eingaben, gleiches Ergebnis, jeder
+Schritt von Hand nachprüfbar. Es ist ein bewusst einfaches Triage-Modell, kein Finanzmodell für die
+Due Diligence.
+
+## Eingaben (aus dem Dokument gelesen)
+
+| Eingabe | Regel |
+|---|---|
+| Unternehmenswert (EV) beim Einstieg | Bei einer Spanne die Mitte |
+| EBITDA | Letztes Ist-Jahr, **berichtet**. Fehlende Kosten (z. B. Standalone-Kosten) werden abgezogen, „Bereinigungen“ nicht hinzugerechnet |
+| EBITDA-Historie und -Plan | Für die Wachstumsrate |
+| Nettofinanzverschuldung | Netto-Cash negativ |
+| Anteil bzw. Kapitalerhöhung | Anteilskauf: gekaufter Anteil. Kapitalerhöhung: Betrag, Anteil = Betrag / (Pre-Money + Betrag) |
+| Capex | Falls nicht genannt: 15 % des EBITDA |
+
+## Rechnung
+
+1. **Einstiegsmultiple** = EV / EBITDA.
+2. **Fremdkapital:** Nur bei Mehrheitskauf und nur, wenn die Rolle Akquisitionsfinanzierung nutzt.
+   Private Equity: 3,5x EBITDA (höchstens 65 % des EV), bestehende Schulden werden refinanziert.
+   Family Office: ohne Akquisitionsfinanzierung.
+3. **Ticket (Eigenkapital)** = (EV − Fremdkapital) × Anteil. Bei Kapitalerhöhung: der Betrag.
+4. **Wachstum:**
+   - Basisfall: das niedrigere aus historischem und geplantem EBITDA-Wachstum p. a., begrenzt auf ±15 %. Die Historie kann Zukäufe enthalten, der Plan kann geschönt sein, deshalb das vorsichtigere.
+   - Planfall: das Planwachstum.
+5. **Jahr für Jahr, 5 Jahre:** EBITDA wächst. Freier Cashflow = (EBITDA − Capex − 7 % Zinsen auf das
+   Fremdkapital) × (1 − 25 % Steuern). Der freie Cashflow tilgt Schulden, ein Überschuss sammelt sich
+   als Cash an. Es gibt keine Ausschüttungen während der Haltedauer.
+6. **Exit nach 5 Jahren** zum **gleichen Multiple wie beim Einstieg** (keine Multiple-Expansion).
+   Wert des Anteils = Anteil × (Exit-EV − Nettoschulden).
+7. **Multiple (MOIC)** = Wert des Anteils / Ticket. **IRR** = MOIC^(1/5) − 1.
+8. **Freier Cashflow Jahr 1** in % des Eigenkapitals: Maß für die Ausschüttungsfähigkeit, wichtig
+   für Family Offices, die dauerhaft halten.
+
+## Bewusste Vereinfachungen
+
+- Working Capital, Transaktionskosten, Steuereffekte und Management-Beteiligung werden nicht modelliert.
+- Zukäufe (Buy-and-Build) sind nur im Planfall enthalten, wenn sie im Plan stehen. Sonst nennt das
+  Modell sie qualitativ als Upside.
+- Für Fonds, Startups ohne EBITDA und Immobilien wird nicht gerechnet. Die Tabelle zeigt dann den Grund.
+
+**Zweck:** Vergleichbarkeit in der Erstsichtung. Vor jeder Investitionsentscheidung braucht es ein
+eigenes Finanzmodell.
