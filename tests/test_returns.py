@@ -12,10 +12,10 @@ def test_cagr():
 
 
 def test_no_growth_no_debt_returns_only_cash():
-    # EV 100 = equity, EBITDA 10, capex 0: FCF 7.5 p.a. (25 % tax), 5 years -> 37.5 cash.
-    r = compute_returns(DealInputs(enterprise_value=100, ebitda=10, ebitda_history=[10, 10], capex=0, stake=1), 0)
-    assert r.equity_ticket == 100 and r.entry_multiple == 10 and r.leverage == 0
-    assert r.base.moic == pytest.approx(1.375) and r.cash_yield == pytest.approx(0.075)
+    # EV 70 = equity, EBITDA 10, capex 0: FCF 7.5 p.a. (25 % tax), 5 years -> 37.5 cash.
+    r = compute_returns(DealInputs(enterprise_value=70, ebitda=10, ebitda_history=[10, 10], capex=0, stake=1), 0)
+    assert r.equity_ticket == 70 and r.entry_multiple == 7 and r.leverage == 0
+    assert r.base.moic == pytest.approx(107.5 / 70) and r.cash_yield == pytest.approx(7.5 / 70)
 
 
 def test_buyout_leverage_only_for_majority():
@@ -59,3 +59,43 @@ def test_inputs_accept_null_for_optional_amounts():
         "net_debt": None, "stake": 0.7, "new_money": None, "capex": None,
     })
     assert inputs.net_debt == 0.0 and inputs.new_money == 0.0 and inputs.ebitda_history == []
+
+
+def test_exit_multiple_is_capped():
+    inputs = dict(enterprise_value=180, ebitda=10, ebitda_history=[10, 10], capex=0, stake=1)
+    capped = compute_returns(DealInputs(**inputs), 0)
+    assert capped.entry_multiple == pytest.approx(18) and capped.exit_multiple == pytest.approx(8)
+    assert capped.base.moic < 1          # 18x in, 8x out: money is lost
+    assert "gedeckelt" in capped.summary()
+    cheap = compute_returns(DealInputs(enterprise_value=70, ebitda=10, ebitda_history=[10, 10], capex=0, stake=1), 0)
+    assert cheap.exit_multiple == pytest.approx(7) and "gedeckelt" not in cheap.summary()
+
+
+def test_price_limit_reaches_target_exactly():
+    inputs = DealInputs(enterprise_value=49, ebitda=2.6, ebitda_history=[1.9, 2.3, 2.6], stake=0.35)
+    r = compute_returns(inputs, 0, target_irr=0.12)
+    assert r.entry_multiple > r.max_entry_multiple          # asking price above the limit
+    at_limit = compute_returns(inputs.model_copy(update={"enterprise_value": r.max_entry_multiple * 2.6}), 0)
+    assert at_limit.base.irr == pytest.approx(0.12, abs=1e-4)
+    assert "Preis zu hoch" in r.summary()
+
+
+def test_price_limit_fits_and_unreachable():
+    ok = compute_returns(DealInputs(enterprise_value=50, ebitda=10, ebitda_history=[10, 12], capex=0, stake=1),
+                         0, target_irr=0.12)
+    assert ok.max_entry_multiple > 5 and "Preis passt" in ok.summary()
+    shrinking = DealInputs(enterprise_value=50, ebitda=10, ebitda_history=[10, 6], capex=10, stake=1)
+    none = compute_returns(shrinking, 0, target_irr=0.12)
+    assert none.max_entry_multiple is None and "nicht erreichbar" in none.summary()
+
+
+def test_no_target_no_price_limit():
+    r = compute_returns(DealInputs(enterprise_value=50, ebitda=10, ebitda_history=[10, 10], stake=1), 0)
+    assert r.max_entry_multiple is None and "Preisgrenze" not in r.summary()
+
+
+def test_price_limit_with_net_debt_above_one_turn():
+    # Net debt 2x EBITDA: a 1x price leaves no equity, the search must start higher.
+    r = compute_returns(DealInputs(enterprise_value=90, ebitda=10, ebitda_history=[10, 11], net_debt=20, capex=0,
+                                   stake=1), 0, target_irr=0.12)
+    assert r.max_entry_multiple is not None and r.max_entry_multiple > 2

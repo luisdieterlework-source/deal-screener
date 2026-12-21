@@ -16,6 +16,8 @@ TAX_RATE = 0.25            # flat, on cash profit after interest
 DEFAULT_CAPEX_SHARE = 0.15  # of EBITDA, if the document gives no capex
 MAX_DEBT_SHARE_OF_EV = 0.65
 GROWTH_CAP = (-0.15, 0.15)  # base-case growth is clipped to this range
+DEFAULT_MAX_EXIT_MULTIPLE = 8.0  # exit at the entry multiple, but never above this (x EBITDA)
+PRICE_SEARCH = (1.0, 30.0)       # range for the price limit search (x EBITDA)
 
 
 class DealInputs(BaseModel):
@@ -58,12 +60,15 @@ class ReturnResult(BaseModel):
     currency: str = "EUR"
     leverage: float = 0.0
     entry_multiple: float | None = None
+    exit_multiple: float | None = None
     equity_ticket: float | None = None
     stake: float | None = None
     debt_at_entry: float | None = None
     base: ReturnCase | None = None
     plan: ReturnCase | None = None
     cash_yield: float | None = None   # year-1 free cash flow / equity value (100 %)
+    target_irr: float | None = None
+    max_entry_multiple: float | None = None  # highest entry multiple that still reaches target_irr (base case)
 
     def summary(self) -> str:
         """German one-liner for the prompt, the table and the Excel export."""
@@ -72,6 +77,8 @@ class ReturnResult(BaseModel):
         c = "Mio. €" if self.currency.upper() in ("EUR", "€") else f"Mio. {self.currency}"
         parts = [f"Ticket {_de(self.equity_ticket)} {c} für {_pct(self.stake)}",
                  f"Einstieg {_de(self.entry_multiple)}x EBITDA",
+                 f"Exit {_de(self.exit_multiple)}x"
+                 + (" (gedeckelt)" if (self.exit_multiple or 0) < (self.entry_multiple or 0) - 1e-9 else ""),
                  f"Fremdkapital {_de(self.leverage)}x EBITDA" if self.leverage else "ohne Akquisitionsfinanzierung"]
         if self.base:
             parts.append(f"Basisfall ({_pct(self.base.growth)} Wachstum p. a.): {_de(self.base.moic)}x, "
@@ -80,7 +87,20 @@ class ReturnResult(BaseModel):
             parts.append(f"Planfall ({_pct(self.plan.growth)} p. a.): {_de(self.plan.moic)}x, IRR {_pct(self.plan.irr)}")
         if self.cash_yield is not None:
             parts.append(f"freier Cashflow Jahr 1: {_pct(self.cash_yield)} des Eigenkapitals")
+        if self.target_irr is not None:
+            parts.append(self.price_limit_text())
         return "; ".join(parts)
+
+    def price_limit_text(self) -> str:
+        goal = f"Preisgrenze für {_pct(self.target_irr)} IRR (Basisfall)"
+        asked = f"verlangt {_de(self.entry_multiple)}x"
+        m = self.max_entry_multiple
+        if m is None:
+            return f"{goal}: auch zu {_de(PRICE_SEARCH[0])}x nicht erreichbar ({asked})"
+        if m >= PRICE_SEARCH[1]:
+            return f"{goal}: über {_de(PRICE_SEARCH[1])}x ({asked})"
+        verdict = "Preis passt" if (self.entry_multiple or 0) <= m + 1e-9 else "Preis zu hoch"
+        return f"{goal}: bis {_de(m)}x EBITDA, {asked}, {verdict}"
 
 
 def _de(x: float | None, digits: int = 1) -> str:
@@ -100,7 +120,7 @@ def cagr(series: list[float]) -> float | None:
 
 def _simulate(ebitda: float, growth: float, debt: float, capex: float, multiple: float,
               stake: float, ticket: float, years: int = HOLD_YEARS) -> tuple[ReturnCase, float]:
-    """Grow EBITDA, pay down debt from free cash flow, exit at the entry multiple."""
+    """Grow EBITDA, pay down debt from free cash flow, exit at `multiple`."""
     first_fcf = None
     e = ebitda
     for _ in range(years):
@@ -117,10 +137,16 @@ def _simulate(ebitda: float, growth: float, debt: float, capex: float, multiple:
     return ReturnCase(growth=growth, moic=moic, irr=irr), first_fcf or 0.0
 
 
-def compute_returns(inputs: DealInputs, leverage: float) -> ReturnResult:
+def compute_returns(inputs: DealInputs, leverage: float,
+                    max_exit_multiple: float = DEFAULT_MAX_EXIT_MULTIPLE,
+                    target_irr: float | None = None) -> ReturnResult:
     """Ticket, entry multiple and 5-year return for a base case (history) and a plan case.
 
     `leverage` is acquisition debt in x EBITDA; it is used only when a majority is bought.
+    The exit happens at the entry multiple, capped at `max_exit_multiple`, so an expensive entry
+    does not turn into an equally expensive exit.
+    With `target_irr`, it also searches the highest entry multiple at which the base case still
+    reaches that IRR (same growth, debt rules and exit cap), to compare with the asking price.
     """
     base = dict(currency=inputs.currency)
     if not inputs.applicable:
@@ -129,6 +155,7 @@ def compute_returns(inputs: DealInputs, leverage: float) -> ReturnResult:
     if not ev or not ebitda or ebitda <= 0 or ev <= 0:
         return ReturnResult(applicable=False, reason="Unternehmenswert oder EBITDA fehlt", **base)
     multiple = ev / ebitda
+    exit_multiple = min(multiple, max_exit_multiple)
     capex = inputs.capex if inputs.capex is not None else DEFAULT_CAPEX_SHARE * ebitda
 
     if inputs.structure == "Kapitalerhöhung":
@@ -155,10 +182,41 @@ def compute_returns(inputs: DealInputs, leverage: float) -> ReturnResult:
     # Base case is the more cautious of history and plan (history may contain acquisitions).
     candidates = [g for g in (hist, plan_growth) if g is not None]
     base_growth = min(max(min(candidates) if candidates else 0.0, GROWTH_CAP[0]), GROWTH_CAP[1])
-    base_case, fcf1 = _simulate(ebitda, base_growth, debt, capex, multiple, stake, ticket)
+    base_case, fcf1 = _simulate(ebitda, base_growth, debt, capex, exit_multiple, stake, ticket)
     plan_case = None
     if plan_growth is not None:
-        plan_case, _ = _simulate(ebitda, plan_growth, debt, capex, multiple, stake, ticket)
-    return ReturnResult(applicable=True, leverage=used_leverage, entry_multiple=multiple, equity_ticket=ticket,
+        plan_case, _ = _simulate(ebitda, plan_growth, debt, capex, exit_multiple, stake, ticket)
+    price_limit = None
+    if target_irr is not None:
+        price_limit = _price_limit(inputs, leverage, max_exit_multiple, target_irr)
+    return ReturnResult(applicable=True, leverage=used_leverage, target_irr=target_irr,
+                        max_entry_multiple=price_limit, entry_multiple=multiple, exit_multiple=exit_multiple,
+                        equity_ticket=ticket,
                         stake=stake, debt_at_entry=debt, base=base_case, plan=plan_case,
                         cash_yield=fcf1 / equity_100 if equity_100 > 0 else None, **base)
+
+
+def _price_limit(inputs: DealInputs, leverage: float, max_exit_multiple: float, target_irr: float) -> float | None:
+    """Highest entry multiple whose base-case IRR still reaches `target_irr`; None if even the floor fails.
+
+    Bisection on the entry multiple: a higher price means a lower IRR (same EBITDA, growth and exit cap).
+    """
+    def irr_at(m: float) -> float | None:
+        r = compute_returns(inputs.model_copy(update={"enterprise_value": m * inputs.ebitda}), leverage, max_exit_multiple)
+        if not (r.applicable and r.base):
+            return None                      # e.g. net debt above the price: no equity to buy
+        return r.base.irr if r.base.irr is not None else -1.0
+
+    lo, hi = PRICE_SEARCH
+    # Start at the lowest price that leaves positive equity (net debt can exceed 1x EBITDA).
+    while lo < hi and irr_at(lo) is None:
+        lo += 0.5
+    first = irr_at(lo)
+    if first is None or first < target_irr:
+        return None
+    if (irr_at(hi) or -1.0) >= target_irr:
+        return hi
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if (irr_at(mid) or -1.0) >= target_irr else (lo, mid)
+    return lo

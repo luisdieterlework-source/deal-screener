@@ -29,11 +29,20 @@ Due Diligence.
 5. **Jahr für Jahr, 5 Jahre:** EBITDA wächst. Freier Cashflow = (EBITDA − Capex − 7 % Zinsen auf das
    Fremdkapital) × (1 − 25 % Steuern). Der freie Cashflow tilgt Schulden, ein Überschuss sammelt sich
    als Cash an. Es gibt keine Ausschüttungen während der Haltedauer.
-6. **Exit nach 5 Jahren** zum **gleichen Multiple wie beim Einstieg** (keine Multiple-Expansion).
+6. **Exit nach 5 Jahren** zum **gleichen Multiple wie beim Einstieg** (keine Multiple-Expansion),
+   aber **höchstens 8x EBITDA**. Grund: Wer teuer einsteigt, findet nicht automatisch einen Käufer,
+   der genauso viel zahlt. Ohne Deckel sähe ein überteuerter Deal (z. B. 18x) rechnerisch gut aus.
+   Herkunft der 8x: Family Office aus dem Mandatsband (5–8x). Private Equity: Annahme des Tools,
+   das Beispielmandat nennt kein Band. Die Tabelle zeigt "(gedeckelt)", wenn der Deckel greift.
    Wert des Anteils = Anteil × (Exit-EV − Nettoschulden).
 7. **Multiple (MOIC)** = Wert des Anteils / Ticket. **IRR** = MOIC^(1/5) − 1.
 8. **Freier Cashflow Jahr 1** in % des Eigenkapitals: Maß für die Ausschüttungsfähigkeit, wichtig
    für Family Offices, die dauerhaft halten.
+9. **Preisgrenze:** der höchste Einstiegsmultiple, bei dem der Basisfall das Renditeziel der Rolle
+   noch erreicht (Family Office 12 % IRR, Private Equity 20 % IRR). Gleiche Annahmen wie oben, nur
+   der Kaufpreis wird verändert. Liegt der verlangte Preis darüber, steht "Preis zu hoch". Das ist ein
+   Verhandlungspunkt, kein automatischer Ausschluss. Beispiel: verlangt 18,8x, Grenze 11,9x.
+   Das Ziel ist pro Rolle fest eingestellt und folgt nicht automatisch einem geänderten Mandatstext.
 
 ## Bewusste Vereinfachungen
 
