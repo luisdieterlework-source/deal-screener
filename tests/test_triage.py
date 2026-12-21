@@ -56,6 +56,9 @@ def test_unverified_numbers_flags_invented_values_only():
     assert find_unverified_numbers(good, doc) == []
     bad = TriageItem(**item(key_figures=["EBITDA 9,9 Mio. € (S. 1)"], valuation="nicht genannt"))
     assert find_unverified_numbers(bad, doc) == ["9,9"]
+    target = TriageItem(**item(key_figures=[], valuation="nicht genannt",
+                               return_view="Mandatsziel 12 % IRR kaum erreichbar"))
+    assert find_unverified_numbers(target, doc, mandate="Ziel 12 % IRR") == []
 
 
 async def test_triage_runs_each_document_and_ranks():

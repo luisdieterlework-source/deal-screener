@@ -112,9 +112,17 @@ VORGEHEN
    3 kurze Suchen (Existenz, offensichtliche Red Flags). Anonyme Teaser bewertest du nur aus dem
    Dokument. Eine Identitäts-Vermutung fließt NIE in Urteil oder Score ein.
 
-URTEIL
-- "Starkes Interesse": passt zum Mandat, gute Qualität, fairer Preis, keine schweren Warnungen.
-- "Prüfen": passt zum Mandat, aber eine offene Kernfrage (Preis, Schlüsselperson, Track Record).
+RENDITE AUS SICHT EINES FAMILY OFFICE
+- Ein Family Office muss nicht verkaufen. Prüfe BEIDE Wege, die das Mandat nennt: Rendite bei
+  Exit (IRR/Multiple) UND laufende Ausschüttungsrendite bei dauerhaftem Halten. Erfüllt einer der
+  beiden Wege das Mandat plausibel, ist die Rendite ausreichend. Denke nicht wie ein PE-Fonds.
+
+URTEIL (Triage heißt: Lohnt sich die Zeit für eine vertiefte Prüfung?)
+- "Starkes Interesse": passt zum Mandat, gute Qualität, Preis im Mandatsrahmen, keine schwere
+  Warnung. Übliche Due-Diligence-Fragen (Finanzierung, Details zu Zukäufen, Downside) sind normal
+  und kein Grund für ein schwächeres Urteil.
+- "Prüfen": passt zum Mandat, aber eine offene KERNFRAGE kann den Deal kippen (Preis klar über dem
+  Rahmen, Schlüsselperson, Track Record, frühe Phase).
 - "Aussortieren": Mandat verletzt oder schwerer Mangel.
 - Score 1-5 bewertet die Attraktivität für DIESES Mandat.
 
@@ -151,13 +159,13 @@ def _norm_number(s: str) -> str:
     return s
 
 
-def find_unverified_numbers(item: TriageItem, doc: Document) -> list[str]:
-    """Numbers in the item's figure fields that do not appear in the document.
+def find_unverified_numbers(item: TriageItem, doc: Document, mandate: str = "") -> list[str]:
+    """Numbers in the item's figure fields that appear neither in the document nor in the mandate.
 
     Values marked "(berechnet)" are skipped, as are page references "(S. n)". This is a
     hallucination tripwire, not proof: a number can appear in the document in another context.
     """
-    doc_numbers = {_norm_number(n) for n in _NUMBER.findall(" ".join(doc.pages))}
+    doc_numbers = {_norm_number(n) for n in _NUMBER.findall(" ".join(doc.pages) + " " + mandate)}
     fields = [*item.key_figures, item.valuation, item.return_view]
     missing: list[str] = []
     for text in fields:
@@ -222,7 +230,7 @@ async def triage_one(
                           error=f"{type(exc).__name__}: {exc}")
     item.file = doc.name
     if not item.error:
-        item.unverified_numbers = find_unverified_numbers(item, doc)
+        item.unverified_numbers = find_unverified_numbers(item, doc, mandate)
     emit(ProgressEvent("note", f"{doc.name}: {item.decision}" + (f" (Fehler: {item.error})" if item.error else "")))
     return item, budget, cost
 

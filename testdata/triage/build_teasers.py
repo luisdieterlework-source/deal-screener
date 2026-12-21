@@ -82,12 +82,13 @@ TEASERS: list[dict] = [
         ],
         "table": [
             ["Mio. €"] + YEARS_DIRECT,
-            ["Umsatz", "14,2", "16,0", "18,1", "20,3", "23,0", "26,0"],
-            ["EBITDA", "2,6", "3,0", "3,4", "3,9", "4,5", "5,2"],
-            ["EBITDA-Marge", "18,3 %", "18,8 %", "18,8 %", "19,2 %", "19,6 %", "20,0 %"],
+            ["Umsatz", "14,2", "16,0", "18,1", "19,4", "20,7", "22,2"],
+            ["EBITDA", "2,6", "3,0", "3,4", "3,7", "4,0", "4,4"],
+            ["EBITDA-Marge", "18,3 %", "18,8 %", "18,8 %", "19,1 %", "19,3 %", "19,8 %"],
             ["davon organisches Wachstum", "6 %", "7 %", "7 %", "7 %", "7 %", "7 %"],
         ],
-        "table_note": "Plan 2027–2028 ohne weitere Zukäufe. Netto-Cash zum 31.12.2025: 0,5 Mio. €.",
+        "table_note": ("Umsatzwachstum 2024 und 2025 über dem organischen Wachstum durch die Zukäufe 2023 und 2025. "
+                       "Plan 2026–2028 ohne weitere Zukäufe. Netto-Cash zum 31.12.2025: 0,5 Mio. €."),
         "transaction": [
             "Kapitalerhöhung von 8 Mio. € für eine Beteiligung von 25 % (Pre-Money-Bewertung 24 Mio. €, "
             "entspricht 7,0x EBITDA 2025).",
