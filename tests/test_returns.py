@@ -69,3 +69,26 @@ def test_exit_multiple_is_capped():
     assert "gedeckelt" in capped.summary()
     cheap = compute_returns(DealInputs(enterprise_value=70, ebitda=10, ebitda_history=[10, 10], capex=0, stake=1), 0)
     assert cheap.exit_multiple == pytest.approx(7) and "gedeckelt" not in cheap.summary()
+
+
+def test_price_limit_reaches_target_exactly():
+    inputs = DealInputs(enterprise_value=49, ebitda=2.6, ebitda_history=[1.9, 2.3, 2.6], stake=0.35)
+    r = compute_returns(inputs, 0, target_irr=0.12)
+    assert r.entry_multiple > r.max_entry_multiple          # asking price above the limit
+    at_limit = compute_returns(inputs.model_copy(update={"enterprise_value": r.max_entry_multiple * 2.6}), 0)
+    assert at_limit.base.irr == pytest.approx(0.12, abs=1e-4)
+    assert "Preis zu hoch" in r.summary()
+
+
+def test_price_limit_fits_and_unreachable():
+    ok = compute_returns(DealInputs(enterprise_value=50, ebitda=10, ebitda_history=[10, 12], capex=0, stake=1),
+                         0, target_irr=0.12)
+    assert ok.max_entry_multiple > 5 and "Preis passt" in ok.summary()
+    shrinking = DealInputs(enterprise_value=50, ebitda=10, ebitda_history=[10, 6], capex=10, stake=1)
+    none = compute_returns(shrinking, 0, target_irr=0.12)
+    assert none.max_entry_multiple is None and "nicht erreichbar" in none.summary()
+
+
+def test_no_target_no_price_limit():
+    r = compute_returns(DealInputs(enterprise_value=50, ebitda=10, ebitda_history=[10, 10], stake=1), 0)
+    assert r.max_entry_multiple is None and "Preisgrenze" not in r.summary()

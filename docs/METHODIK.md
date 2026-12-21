@@ -38,6 +38,11 @@ Due Diligence.
 7. **Multiple (MOIC)** = Wert des Anteils / Ticket. **IRR** = MOIC^(1/5) − 1.
 8. **Freier Cashflow Jahr 1** in % des Eigenkapitals: Maß für die Ausschüttungsfähigkeit, wichtig
    für Family Offices, die dauerhaft halten.
+9. **Preisgrenze:** der höchste Einstiegsmultiple, bei dem der Basisfall das Renditeziel der Rolle
+   noch erreicht (Family Office 12 % IRR, Private Equity 20 % IRR). Gleiche Annahmen wie oben, nur
+   der Kaufpreis wird verändert. Liegt der verlangte Preis darüber, steht "Preis zu hoch". Das ist ein
+   Verhandlungspunkt, kein automatischer Ausschluss. Beispiel: verlangt 18,8x, Grenze 11,9x.
+   Das Ziel ist pro Rolle fest eingestellt und folgt nicht automatisch einem geänderten Mandatstext.
 
 ## Bewusste Vereinfachungen
 

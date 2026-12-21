@@ -132,6 +132,11 @@ ABLAUF IN ZWEI SCHRITTEN
 - Schritt 2: Du bekommst das Ergebnis der Renditerechnung (vom Code berechnet) und gibst dein Urteil.
   Rechne IRR, Multiple oder Ticket NICHT selbst nach; übernimm die Werte des Codes und beurteile, ob
   die Annahmen (Wachstum, Hebel, Preis) zum Fall passen.
+- Die Preisgrenze sagt, bis zu welchem Einstiegs-Multiple das Renditeziel im Basisfall erreicht wird.
+  Liegt der verlangte Preis darüber, ist das ein Verhandlungspunkt, nicht automatisch ein Ausschluss:
+  Ist das Unternehmen sonst überzeugend, urteile "Prüfen" und frage in "next_question", ob der
+  Verkäufer zur Preisgrenze gesprächsbereit ist. Liegt der Preis weit darüber und fehlt die Qualität,
+  sortiere aus.
 
 BEWEISREGELN
 - Jede Zahl stammt aus dem Dokument und nennt die Seite "(S. n)". Nie Zahlen erfinden.
@@ -179,7 +184,7 @@ def build_inputs_prompt(mandate: str, doc: Document) -> str:
 def build_verdict_prompt(result: ReturnResult) -> str:
     return (
         "SCHRITT 2: Ergebnis der Renditerechnung (vom Code berechnet, Methodik: 5 Jahre Haltedauer, "
-        "Exit-Multiple gleich Einstieg, Basisfall = vorsichtigeres Wachstum aus Historie und Plan):\n"
+        "Exit-Multiple gleich Einstieg, höchstens 8x, Basisfall = vorsichtigeres Wachstum aus Historie und Plan):\n"
         f"{result.summary()}\n\n"
         "Bewerte jetzt die Anfrage. Nutze diese Werte, rechne nicht selbst nach. Antworte NUR mit dem "
         "```json Block nach dem Triage-Schema."
@@ -268,7 +273,7 @@ async def triage_one(
             cost += c or 0.0
             try:
                 inputs = DealInputs.model_validate(extract_json(text))
-                returns = compute_returns(inputs, role.acquisition_leverage, role.max_exit_multiple)
+                returns = compute_returns(inputs, role.acquisition_leverage, role.max_exit_multiple, role.target_irr)
             except (MemoParseError, ValidationError, ValueError) as exc:
                 returns = ReturnResult(applicable=False, reason=f"Eingabewerte unlesbar ({type(exc).__name__})")
             text, c = await _run_turn(client, build_verdict_prompt(returns), budget, lambda _e: None)

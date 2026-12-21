@@ -23,6 +23,7 @@ class Role:
     example_mandate: str  # file name in testdata/triage/
     acquisition_leverage: float = 0.0  # x EBITDA used by the return calculator for majority deals
     max_exit_multiple: float = 8.0     # exit never above this (x EBITDA), see docs/METHODIK.md
+    target_irr: float = 0.12           # hurdle for the price limit (base case)
 
     def load_example_mandate(self) -> str:
         path = EXAMPLE_MANDATES / self.example_mandate
@@ -67,6 +68,7 @@ PRIVATE_EQUITY = Role(
   Kernfrage.""",
     example_mandate="MANDAT_PE.md",
     acquisition_leverage=3.5,
+    target_irr=0.20,
 )
 
 ROLES: dict[str, Role] = {r.key: r for r in (FAMILY_OFFICE, PRIVATE_EQUITY)}
