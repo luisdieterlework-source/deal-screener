@@ -96,6 +96,14 @@ was schiefgehen kann, warum das Chance-Risiko-Verhältnis trotzdem stimmt.
 - Keine erfundene Zahl: jede Zahl im Dokument auffindbar.
 - Kosten pro Anfrage als Richtwert höchstens ein Fünftel eines Einzel-Memos, in der App angezeigt.
 
+**Rollen (Brille) und Mandat (Zahlen):** Die Rolle legt fest, wie gedacht wird. Das Mandat liefert
+die konkreten Werte eines Kunden.
+- Family Office: jetzt (Kapitalerhalt, Ausschüttung oder Exit, kein Exit-Zwang).
+- Private Equity: als Nächstes (Exit-Rendite in 4–6 Jahren, Hebel, Buy-and-Build). Eigene Musterlösung.
+- Nicht geplant: VC (nicht unser Fokus, Seed-Quote im FO-Mandat deckt das ab) und M&A-Berater
+  (nutzt die Rolle seines Mandanten; Sell-Side mit Käuferliste wäre ein eigenes Produkt).
+- Die IC-Simulation im Einzel-Memo bleibt für jede Rolle: Sie liefert die Gegenstimmen zur eigenen Brille.
+
 **Nicht in v1:** E-Mail-Postfach, Datenbank früherer Deals, Login.
 
 **Später: unabhängige Tests** (Testpaket und Musterlösung stammen vom selben Autor, das ist eine Schwäche)
