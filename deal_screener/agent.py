@@ -9,8 +9,9 @@ from typing import Any
 
 from deal_screener.config import Settings
 from deal_screener.guardrails import Budget, BudgetExceededError
+from deal_screener.documents import Document, format_documents, limit_total
 from deal_screener.models import Memo
-from deal_screener.parsing import CitationReport, MemoParseError, parse_memo
+from deal_screener.parsing import CitationReport, MemoParseError, parse_memo, verify_red_flag_searches
 from deal_screener.prompts import SYSTEM_PROMPT, build_repair_prompt, build_user_prompt
 from deal_screener.render_md import render_markdown
 from deal_screener.render_pdf import count_pages, render_pdf
@@ -130,8 +131,12 @@ async def screen(
     on_event: ProgressCallback | None = None,
     client_factory: Callable[[Any], Any] | None = None,
     today: dt.date | None = None,
+    documents: list[Document] | None = None,
 ) -> ScreenResult:
     """Research a company and return a validated, rendered memo.
+
+    `documents` are user uploads (annual accounts, teaser, ...). They are labelled D1, D2, ... in
+    the prompt; sources that cite a document id that was not uploaded are removed.
 
     `client_factory` exists for tests: it receives the options and returns an object that
     behaves like `claude_agent_sdk.ClaudeSDKClient` (async context manager with
@@ -148,26 +153,34 @@ async def screen(
         client_factory = ClaudeSDKClient
     today_str = (today or dt.date.today()).isoformat()
 
-    emit(ProgressEvent("start", f"Screening {url} mit {settings.model}"))
+    docs = limit_total([d for d in (documents or []) if not d.is_empty])
+    doc_ids = {f"D{n}" for n, d in enumerate(docs, 1) if not d.is_empty}
+    for skipped in (d for d in (documents or []) if d.is_empty):
+        emit(ProgressEvent("note", f"{skipped.name}: kein lesbarer Text (Scan?), wird ignoriert."))
+
+    emit(ProgressEvent("start", f"Screening {url} mit {settings.model}"
+                                + (f", {len(doc_ids)} Dokument(e)" if doc_ids else "")))
     total_cost = 0.0
     research_log: list[str] = []
+    prompt = build_user_prompt(url, company_name, today_str, format_documents(docs))
     async with client_factory(options) as client:
-        text, cost = await _run_turn(
-            client, build_user_prompt(url, company_name, today_str), budget, emit, research_log
-        )
+        text, cost = await _run_turn(client, prompt, budget, emit, research_log)
         total_cost += cost or 0.0
         try:
-            memo, report = parse_memo(text)
+            memo, report = parse_memo(text, allowed_documents=doc_ids)
         except MemoParseError as exc:
-            emit(ProgressEvent("parse", "Memo JSON invalid, asking the agent to repair it."))
+            emit(ProgressEvent("parse", "Memo-JSON ungültig, der Agent korrigiert es."))
             text, cost = await _run_turn(client, build_repair_prompt(str(exc)), budget, emit)
             total_cost += cost or 0.0
             try:
-                memo, report = parse_memo(text)
+                memo, report = parse_memo(text, allowed_documents=doc_ids)
             except MemoParseError as exc2:
                 raise AgentRunError(f"Agent did not return a valid memo: {exc2}") from exc2
 
     memo.research_log = research_log  # from real tool calls, never from the model
+    for category in verify_red_flag_searches(memo):
+        emit(ProgressEvent("note", f"Red Flag '{category}': keine passende Suche im Protokoll, "
+                                   "daher 'nicht geprüft'."))
     for warning in report.warnings:
         emit(ProgressEvent("note", warning))
     pages = count_pages(render_pdf(memo))

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import os
 from pathlib import Path
 
@@ -11,12 +12,17 @@ import streamlit as st
 from deal_screener.agent import ProgressEvent, ScreenResult, screen
 from deal_screener.cli import ICONS, slugify
 from deal_screener.config import ConfigError, Settings
+from deal_screener.documents import RECOMMENDED_DOCUMENTS, Document, DocumentError, read_document
 from deal_screener.envfile import load_dotenv
 from deal_screener.models import Memo
 from deal_screener.render_md import render_markdown
 from deal_screener.render_pdf import render_pdf
 
 EXAMPLES = Path(__file__).parent / "examples"
+MODELS = {
+    "Standard (Sonnet, günstiger)": "claude-sonnet-5-5",
+    "Gründlich (Opus, teurer)": "claude-opus-5-5",
+}
 
 st.set_page_config(page_title="Deal Screener", page_icon="📊", layout="wide")
 
@@ -58,6 +64,18 @@ with st.form("screen"):
     col_url, col_name = st.columns([3, 2])
     url = col_url.text_input("Firmen-Website", placeholder="https://www.firma.de")
     name = col_name.text_input("Firmenname (optional)")
+    uploads = st.file_uploader(
+        "Zusätzliche Dokumente (optional, verbessert das Memo deutlich)",
+        type=["pdf", "txt", "md", "csv"], accept_multiple_files=True,
+    )
+    with st.expander("Welche Dokumente helfen?"):
+        st.markdown("\n".join(f"- {d}" for d in RECOMMENDED_DOCUMENTS))
+        st.caption(
+            "Jahresabschlüsse gibt es kostenlos auf unternehmensregister.de (manuell herunterladen). "
+            "Zahlen aus hochgeladenen Abschlüssen haben Vorrang vor Presseangaben. "
+            "Bitte keine vertraulichen Unterlagen in diese öffentliche Demo laden."
+        )
+    model_label = st.radio("Modell", list(MODELS), horizontal=True)
     submitted = st.form_submit_button("Screen", type="primary")
 
 if submitted:
@@ -69,12 +87,20 @@ if submitted:
     if not url.strip():
         st.warning("Bitte eine Firmen-Website eingeben.")
         st.stop()
+    settings = dataclasses.replace(settings, model=MODELS[model_label])
+    documents: list[Document] = []
+    for up in uploads or []:
+        try:
+            documents.append(read_document(up.name, up.getvalue()))
+        except DocumentError as exc:
+            st.warning(str(exc))
     with st.status(f"Recherchiere {url} …", expanded=True) as status:
         def on_event(event: ProgressEvent) -> None:
             st.write(f"{ICONS.get(event.kind, '•')} {event.message}")
 
         try:
-            result: ScreenResult = asyncio.run(screen(url, name or None, settings, on_event=on_event))
+            result: ScreenResult = asyncio.run(screen(url, name or None, settings, on_event=on_event,
+                                                    documents=documents))
         except Exception as exc:  # surface any failure in the UI instead of a stack trace
             status.update(label="Screening fehlgeschlagen", state="error")
             st.error(f"{type(exc).__name__}: {exc}")

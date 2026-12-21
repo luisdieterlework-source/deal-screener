@@ -37,7 +37,11 @@ def _styles() -> dict[str, ParagraphStyle]:
 
 def _cite(ids: list[int], memo: Memo) -> str:
     by_id = {s.id: s for s in memo.sources}
-    return "".join(f' <link href="{escape(by_id[i].url)}" color="{LINK}">[{i}]</link>' for i in ids if i in by_id)
+    return "".join(
+        f' <link href="{escape(by_id[i].url)}" color="{LINK}">[{i}]</link>' if by_id[i].url
+        else f' <font color="{LINK}">[{i}]</font>'
+        for i in ids if i in by_id
+    )
 
 
 def _flag(item) -> str:
@@ -149,9 +153,13 @@ def render_pdf(memo: Memo) -> bytes:
 
     flow.append(Paragraph("10. Quellen", st["h2"]))
     for src in sorted(memo.sources, key=lambda x: x.id):
-        flow.append(Paragraph(
-            f'[{src.id}] {escape(src.title)} <link href="{escape(src.url)}" color="{LINK}">{escape(src.url)}</link>',
-            st["small"]))
+        if src.is_document:
+            page = f", S. {escape(src.page)}" if src.page else ""
+            line = f"[{src.id}] {escape(src.title)} ({escape(src.document)}{page}, hochgeladenes Dokument)"
+        else:
+            line = (f'[{src.id}] {escape(src.title)} '
+                    f'<link href="{escape(src.url)}" color="{LINK}">{escape(src.url)}</link>')
+        flow.append(Paragraph(line, st["small"]))
     if memo.research_log:
         searches = sum(1 for s in memo.research_log if s.startswith("Suche"))
         flow.append(Paragraph(

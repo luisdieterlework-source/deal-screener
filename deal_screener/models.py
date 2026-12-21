@@ -111,16 +111,30 @@ class Acquirer(BaseModel):
 
 
 class Source(BaseModel):
+    """A web page (url) or an uploaded document (document id like "D1" plus page)."""
+
     id: int
     title: str
-    url: str
+    url: str = ""
+    document: str = ""   # e.g. "D1" for the first uploaded document
+    page: str = ""       # e.g. "4" or "4-5"
 
     @field_validator("url")
     @classmethod
     def _http_only(cls, v: str) -> str:
-        if not v.startswith(("http://", "https://")):
+        if v and not v.startswith(("http://", "https://")):
             raise ValueError(f"source url must be http(s): {v!r}")
         return v
+
+    @model_validator(mode="after")
+    def _web_or_document(self) -> Source:
+        if not self.url and not self.document:
+            raise ValueError(f"source {self.id} needs a url or a document id")
+        return self
+
+    @property
+    def is_document(self) -> bool:
+        return bool(self.document) and not self.url
 
 
 class Memo(BaseModel):

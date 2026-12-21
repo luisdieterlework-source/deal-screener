@@ -1,0 +1,113 @@
+"""Uploaded documents, document sources and the red-flag search check."""
+
+import datetime as dt
+import json
+
+import pytest
+from reportlab.pdfgen import canvas
+
+from conftest import FakeClient
+from deal_screener.agent import screen
+from deal_screener.config import Settings
+from deal_screener.documents import (Document, DocumentError, format_documents, limit_total,
+                                     read_document)
+from deal_screener.models import NOT_CHECKED, NOTHING_FOUND, Memo, Source
+from deal_screener.parsing import parse_memo, verify_red_flag_searches
+from deal_screener.render_md import render_markdown
+from deal_screener.render_pdf import render_pdf
+
+SETTINGS = Settings(api_key="k", model="m", max_tool_calls=5, max_tokens=50_000)
+
+
+def make_pdf(pages: list[str]) -> bytes:
+    import io
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf)
+    for text in pages:
+        c.drawString(72, 720, text)
+        c.showPage()
+    c.save()
+    return buf.getvalue()
+
+
+def test_read_pdf_page_by_page():
+    doc = read_document("abschluss.pdf", make_pdf(["Umsatz 2024: 80 Mio", "EBIT 2024: 6 Mio"]))
+    assert len(doc.pages) == 2 and "EBIT" in doc.pages[1] and not doc.truncated
+
+
+def test_read_text_and_reject_unknown_types():
+    assert read_document("notes.md", "Teaser".encode()).pages == ["Teaser"]
+    with pytest.raises(DocumentError):
+        read_document("deck.pptx", b"x")
+    with pytest.raises(DocumentError):
+        read_document("broken.pdf", b"not a pdf")
+
+
+def test_size_limits_truncate():
+    doc = read_document("big.txt", ("x" * 50_000).encode())
+    assert doc.chars == 40_000 and doc.truncated
+    docs = limit_total([Document("a", ["y" * 60]), Document("b", ["z" * 60])], limit=100)
+    assert docs[1].chars == 40 and docs[1].truncated
+
+
+def test_format_documents_labels_ids_and_pages():
+    text = format_documents([Document("JA 2024.pdf", ["Bilanz", "GuV"])])
+    assert '<dokument id="D1" name="JA 2024.pdf">' in text and "--- D1, Seite 2 ---\nGuV" in text
+
+
+def test_source_needs_url_or_document():
+    with pytest.raises(ValueError):
+        Source(id=1, title="nichts")
+    assert Source(id=1, title="JA", document="D1", page="4").is_document
+
+
+def with_doc_source(memo_dict, doc_id="D1"):
+    memo_dict["sources"].append({"id": 3, "title": "Jahresabschluss 2024", "document": doc_id, "page": "4"})
+    memo_dict["key_facts"][0]["sources"] = [3]
+    return memo_dict
+
+
+def test_unknown_document_sources_are_dropped(memo_dict):
+    text = json.dumps(with_doc_source(memo_dict, "D7"))
+    memo, _ = parse_memo(text, allowed_documents={"D1"})
+    assert not any(s.is_document for s in memo.sources)
+    memo, _ = parse_memo(text)  # no uploads: no document may be cited
+    assert not any(s.is_document for s in memo.sources)
+
+
+def test_document_sources_render_without_link(memo_dict):
+    memo, _ = parse_memo(json.dumps(with_doc_source(memo_dict)), allowed_documents={"D1"})
+    md = render_markdown(memo)
+    assert "Jahresabschluss 2024 (D1, S. 4, hochgeladenes Dokument)" in md
+    assert render_pdf(memo).startswith(b"%PDF")
+
+
+def test_nothing_found_requires_a_matching_search(memo_dict):
+    memo = Memo.model_validate(memo_dict)
+    memo.research_log = ["Suche: Acme Werkzeugbau Umsatz", "Lese: https://acme.example"]
+    assert verify_red_flag_searches(memo) == ["Rechtsstreit / Klagen"]
+    assert memo.red_flags[0].status == NOT_CHECKED
+
+    memo = Memo.model_validate(memo_dict)
+    memo.research_log = ["Suche: Acme Werkzeugbau Klage Gericht"]
+    assert verify_red_flag_searches(memo) == [] and memo.red_flags[0].status == NOTHING_FOUND
+
+
+async def test_screen_passes_documents_into_prompt(memo_dict):
+    from claude_agent_sdk import ResultMessage
+    text = json.dumps(with_doc_source(memo_dict))
+    turns = [[ResultMessage(subtype="success", duration_ms=1, duration_api_ms=1, is_error=False,
+                            num_turns=1, session_id="s", result=text)]]
+    holder, events = {}, []
+
+    def factory(options):
+        holder["c"] = FakeClient(options, turns)
+        return holder["c"]
+
+    docs = [Document("scan.pdf", [""]), Document("JA 2024.pdf", ["Umsatz 80 Mio"])]
+    res = await screen("acme.example", settings=SETTINGS, on_event=events.append,
+                       client_factory=factory, today=dt.date(2026, 11, 4), documents=docs)
+    prompt = holder["c"].prompts[0]
+    assert 'id="D1" name="JA 2024.pdf"' in prompt and "scan.pdf" not in prompt
+    assert any("scan.pdf" in e.message for e in events)
+    assert any(s.is_document for s in res.memo.sources)
