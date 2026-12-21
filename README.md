@@ -1,21 +1,29 @@
 # Deal Screener
 
-**An AI research agent that turns a company URL into a sourced, max. 2-page investment screening memo.** Built first for family offices screening the DACH Mittelstand.
+**An AI research agent for family offices screening the DACH Mittelstand.** Two jobs:
 
-Paste a website, click *Screen*, and a Claude agent works through a fixed research checklist
-(company site and imprint, financials, owners and succession, competitors, a targeted search for
-each red-flag category, recent news) and writes a German memo for an investment committee:
-verdict with scores, key-facts box, business model, ownership and succession, competitor table,
-value drivers, red flags, an **IC simulation** (three investor personas that argue only from the
-memo's facts), questions for management, potential buyers, sources and a research log. Every factual claim links to its source. Anything the agent cannot find
-is marked *Unknown*, and claims without a source are flagged *(unverified)*. It handles first-pass
-screening, which usually takes an analyst 1–2 hours, in a few minutes. The analyst still makes the
-call.
+1. **Deal-flow triage.** Upload a week's inbound opportunities (teasers, IMs, decks, fund
+   factsheets), get a ranked list against your mandate in minutes: which few deserve a deeper look
+   and **why**, and a one-line reason for every rejection, so you can reply to the sender quickly.
+   Returns are computed in code, not by the language model: ticket, entry multiple, 5-year IRR and
+   a **price limit**, the highest entry multiple at which the deal still meets your target return.
+   A price above that limit is a negotiation point, not an automatic rejection.
+2. **Screening memo.** Paste a company website (optionally upload the annual accounts) and get a
+   sourced, max. 2-page German memo for an investment committee: verdict with scores, key facts,
+   ownership and succession, competitors, red flags (only with a source), an **IC simulation**
+   (three investor personas that argue only from the memo's facts) and questions for management.
 
-![Deal Screener UI](docs/screenshot.png)
-<sub>Screenshot: the Streamlit UI showing an example memo. Replace with a GIF of a live run once deployed.</sub>
+The triage is a first assessment, not an investment decision. Anything the agent cannot find is
+marked *Unknown*; numbers that appear neither in the document nor in the mandate are flagged.
 
-**Example output:** [Wanzl](examples/wanzl.md) ([PDF](examples/wanzl.pdf)), produced by a real run. Product goals and quality bar: [docs/ZIELBILD.md](docs/ZIELBILD.md) (German).
+![Deal-flow triage: 16 fictional opportunities, ranked](docs/triage.png)
+<sub>Deal-flow triage on 16 fictional opportunities (example in the app sidebar, no API key needed).</sub>
+
+**Example output:**
+- Triage: [16 fictional opportunities](examples/triage/family_office.json), viewable in the app.
+- Memo: [Wanzl](examples/wanzl.md) ([PDF](examples/wanzl.pdf)), produced by a real run.
+- Return method in plain language: [docs/METHODIK.md](docs/METHODIK.md). Product goals and quality bar:
+  [docs/ZIELBILD.md](docs/ZIELBILD.md) (both German).
 
 ---
 
@@ -30,21 +38,21 @@ export ANTHROPIC_API_KEY=sk-ant-...      # or: cp .env.example .env and edit it
 ```
 
 ```bash
-streamlit run app.py                      # or: python -m deal_screener https://stripe.com
+streamlit run app.py                      # or: python -m deal_screener https://www.wanzl.com
 ```
 
-The CLI writes `memos/<company>.md`, `.json` and `.pdf` and streams progress to stderr:
+The CLI writes `memos/<company>.md`, `.json` and `.pdf` and streams progress to stderr (abridged):
 
 ```text
-▶ Screening https://stripe.com with claude-sonnet-5-5
-🔎 Searching: Stripe funding round valuation 2026
-📄 Reading: https://stripe.com/newsroom
+▶ Screening https://www.wanzl.com with claude-opus-5-5
+🔎 Searching: Wanzl Umsatz Jahresabschluss 2024
+📄 Reading: https://www.wanzl.com/de_DE/unternehmen
 ...
-✅ Done: 18 tool calls, ~210,000 tokens
-memos/stripe.md
+✅ Done: 30 tool calls, ~64,000 tokens
+memos/wanzl-gmbh-co-kgaa-wanzl-gruppe.md
 ```
 
-Re-render an existing memo without an API call: `python -m deal_screener --render examples/stripe.json`.
+Re-render an existing memo without an API call: `python -m deal_screener --render examples/wanzl.json`.
 
 Add documents (annual accounts, teaser, IM) to ground the key figures:
 `python -m deal_screener https://www.firma.de --doc jahresabschluss-2024.pdf --doc teaser.pdf`.
@@ -54,17 +62,30 @@ sources that point to a file that was not uploaded are removed by code.
 
 ### Deal-flow triage
 
-Screen many opportunities (one document each: teaser, IM, deck, fund factsheet) against a
-family-office mandate and get a ranked list, in the app tab "Deal-Flow-Triage" or via:
+Screen many opportunities (one document each: teaser, IM, deck, fund factsheet) against a mandate
+and get a ranked list, in the app tab "Deal-Flow-Triage" or via:
 
-```
-python -m deal_screener triage teaser/*.pdf --mandate testdata/triage/MANDAT.md --out triage/
+```bash
+python -m deal_screener triage teaser/*.pdf --mandate testdata/triage/MANDAT.md --role fo --out triage/
 ```
 
-Ranking is done in code (mandate fit, then verdict, then score). Numbers that appear neither in the
-document nor in the mandate are flagged. Output: Markdown, Excel, one-page PDF. A fictional test set
-with answer key lives in `testdata/triage/`; `python testdata/triage/evaluate.py triage/triage.json`
-scores a run against it (see `testdata/triage/ERGEBNISSE.md`).
+- **Roles** set the lens: `fo` (family office: exit *or* ongoing distributions, no acquisition debt)
+  and `pe` (private equity: exit return with 3.5x acquisition debt). The mandate supplies the
+  client's concrete numbers and is editable in the app.
+- **Two steps per document:** the model extracts the inputs (EV, EBITDA history and plan, stake,
+  net debt, capex), the code computes the returns (`deal_screener/returns.py`), the model judges
+  with those numbers. The exit multiple equals the entry multiple, capped at 8x EBITDA.
+- **Ranking in code:** mandate fit, then verdict, then score.
+- **Output:** cards and a rejection table in the app, plus Markdown, Excel and a one-page PDF.
+
+**Test set.** `testdata/triage/` holds 16 fictional teasers (direct deals, a carve-out, seed rounds,
+a token sale, real estate, funds) with an answer key per role and hidden problems (customer
+concentration, adjusted vs. reported EBITDA, hockey-stick plan, standalone costs). Score a run with
+`python testdata/triage/evaluate.py triage/triage.json --role fo`. Latest results (Sonnet, about
+$0.37 per 16 documents): family office 16/16 in three identical runs, private equity 14–16/16,
+all hidden problems found. Log: [testdata/triage/ERGEBNISSE.md](testdata/triage/ERGEBNISSE.md).
+The answer key was written by the same author as the tool, so independent tests are still due
+(see Limitations).
 
 ## Architecture
 
@@ -124,6 +145,7 @@ never read from anywhere else and never logged; `Settings.__repr__` hides it.
 | `DEAL_SCREENER_MAX_TOOL_CALLS` | `30` | Searches plus page reads per run. |
 | `DEAL_SCREENER_MAX_TOKENS` | `400000` | Input + cache-write + output tokens per run (cache reads excluded). |
 | `DEAL_SCREENER_MAX_BUDGET_USD` | empty | Optional hard cost ceiling per run. |
+| `DEAL_SCREENER_ACCESS_CODE` | empty | If set, the app asks for this code before any paid run. Examples stay free. |
 
 ## Deploy to Streamlit Community Cloud
 
@@ -134,13 +156,14 @@ never read from anywhere else and never logged; `Settings.__repr__` hides it.
    ```toml
    ANTHROPIC_API_KEY = "sk-ant-..."
    DEAL_SCREENER_MAX_BUDGET_USD = "2"
+   DEAL_SCREENER_ACCESS_CODE = "choose-a-code"
    ```
 4. Deploy. The example memos in the sidebar work without a key, so visitors can see output
    before anyone pays for a run.
 
 > A public deployment spends your API credits for every visitor's run. Set
-> `DEAL_SCREENER_MAX_BUDGET_USD`, keep the app private, or add a password in front of it before
-> sharing the link widely.
+> `DEAL_SCREENER_ACCESS_CODE` and `DEAL_SCREENER_MAX_BUDGET_USD` before sharing the link. There is
+> no daily cap across runs yet.
 
 ## Project structure
 
@@ -155,9 +178,15 @@ deal_screener/
   render_md.py    Markdown renderer
   render_pdf.py   PDF renderer (reportlab)
   config.py       env-based settings, clear missing-key error
-  cli.py          python -m deal_screener
-app.py            Streamlit UI
-examples/         three sample memos (md, pdf, json)
+  documents.py    PDF, Word, PowerPoint, Excel and text readers, header cleanup, size caps
+  triage.py       triage: prompts, two-step run per document, number check, ranking
+  returns.py      return calculator: ticket, multiples, IRR, price limit (see docs/METHODIK.md)
+  roles.py        roles (family office, private equity): lens, criteria, return logic
+  triage_render.py  triage as Markdown, Excel and PDF
+  cli.py          python -m deal_screener (memo) and python -m deal_screener triage
+app.py            Streamlit UI (memo and triage tabs)
+examples/         sample memo (Wanzl) and sample triage
+testdata/triage/  fictional teasers, mandates, answer keys, evaluator, results log
 tests/            pytest suite, agent mocked; no network or key needed
 ```
 
@@ -167,10 +196,12 @@ tests/            pytest suite, agent mocked; no network or key needed
 pip install -e ".[dev]" && pytest -q
 ```
 
-59 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
-rendering, budget limits, settings, HTML parsing, the SSRF guard, the CLI, and the full agent loop
-against a fake SDK client (happy path, denied tool calls, repair turn, token-limit interrupt, API
-errors). CI runs them on Python 3.11 and 3.13.
+91 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
+rendering, budget limits, settings, HTML parsing, the SSRF guard, document readers, the return
+calculator (cap, price limit, net debt edge cases), the triage flow, the CLI, the Streamlit app
+(example triage, access code), and the full agent loop against a fake SDK client (happy path,
+denied tool calls, repair turn, token-limit interrupt, API errors). CI runs them on Python 3.11
+and 3.13.
 
 ## Design decisions
 
@@ -216,7 +247,14 @@ errors). CI runs them on Python 3.11 and 3.13.
 - **Private financials.** EBITDA and debt of family-owned companies are rarely public; the
   Bundesanzeiger blocks automated access (captcha), which we do not bypass. Upload the annual
   accounts instead (scanned PDFs without a text layer are skipped; no OCR yet).
-- **Do not upload confidential documents to the public demo.** Run locally or on your own deployment.
+- **Uploaded documents go to the Anthropic API.** The app stores nothing, but documents under an NDA
+  belong in your own deployment, not the public demo.
+- **The triage test set is fictional and written by the tool's author.** Planned independent
+  checks: re-screen past deals with known outcomes, blind rating by an M&A practitioner, public
+  listings (e.g. nexxt-change).
+- **Return calculator is a first-pass model.** No working capital, transaction costs or management
+  equity; fixed 8x exit cap and target IRR per role (they do not follow an edited mandate text).
+  Base-case growth from short histories can be generous. Use it to compare, not to decide.
 - **Each Streamlit run blocks its session** for a few minutes. That is fine for a single user, but
   there is no job queue.
 
@@ -224,14 +262,16 @@ errors). CI runs them on Python 3.11 and 3.13.
 
 - [x] Upload teaser, information memorandum or annual accounts (PDF) and cross-check them with web research.
 - [x] "Searched, nothing found" is only kept when the research log shows a matching search.
-- [ ] Deal-flow triage: screen 10–30 opportunities at once and return a ranked list.
+- [x] Deal-flow triage: screen 10–30 opportunities at once and return a ranked list.
+- [x] Return calculator in code with exit cap and price limit; roles for family office and PE.
+- [ ] Independent tests: past deals with known outcome, blind rating, public listings.
+- [ ] Read exit cap and target return from the mandate instead of per-role constants.
 - [ ] LLM verification pass: re-read each cited source and check that it supports the claim.
 - [ ] Deeper sources: Crunchbase or PitchBook APIs, SEC EDGAR, Companies House, job postings for
       headcount trends.
 - [ ] Fund-specific screening criteria (thesis fit score, check-size fit) loaded from a YAML file.
-- [ ] Batch mode: screen a CSV of URLs and output a ranked pipeline table.
 - [ ] Memo diffing: re-screen a company monthly and highlight what changed.
-- [ ] Export to Notion or Google Docs; add a password gate for the hosted demo.
+- [ ] Export to Notion or Google Docs; daily cost cap for the hosted demo.
 
 ## License
 
