@@ -94,3 +94,10 @@ Neu: Code sucht den höchsten Einstiegsmultiple, bei dem der Basisfall das Ziel 
 - Fehler nach dem Lauf gefunden und behoben: Bei Nettoschulden über 1x EBITDA meldete die Suche
   fälschlich "nicht erreichbar" (FO A04, A08, A10; alle aus Mandatsgründen aussortiert, Urteile
   unverändert). Grenzen aus den gespeicherten Eingaben nachgerechnet, Test ergänzt.
+
+## Stabilitätstest (Family Office, 3 Läufe mit identischem Code)
+
+Alle 16 Urteile in allen 3 Läufen gleich und richtig (16/16, versteckte Probleme 4/4), je 0,37 $.
+Einzige Abweichung: Lauf 1 meldet bei A03 eine Zahl "13" als nicht im Dokument (Zahlenprüfung,
+kein Urteilsfehler). Die Schwankung bei PE A11 (Lauf 7/8) liegt also am Grenzfall, nicht an
+allgemeiner Unruhe des Modells. Lauf 2 ist das Beispiel in der App (examples/triage/family_office.json).

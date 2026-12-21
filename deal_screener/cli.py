@@ -70,10 +70,9 @@ def build_triage_parser() -> argparse.ArgumentParser:
 
 def triage_main(argv: list[str]) -> int:
     import dataclasses
-    import json
 
     from deal_screener.roles import ROLES
-    from deal_screener.triage import triage
+    from deal_screener.triage import result_to_json, triage
     from deal_screener.triage_render import render_triage_markdown, render_triage_pdf, render_triage_xlsx
 
     args = build_triage_parser().parse_args(argv)
@@ -93,10 +92,7 @@ def triage_main(argv: list[str]) -> int:
         "triage.md": render_triage_markdown(result).encode(),
         "triage.xlsx": render_triage_xlsx(result),
         "triage.pdf": render_triage_pdf(result),
-        "triage.json": json.dumps({"role": result.role, "tokens": result.tokens, "tool_calls": result.tool_calls,
-                                   "cost_usd": result.cost_usd,
-                                   "items": [i.model_dump() for i in result.items]},
-                                  ensure_ascii=False, indent=2).encode(),
+        "triage.json": result_to_json(result).encode(),
     }
     for name, data in outputs.items():
         (args.out / name).write_bytes(data)

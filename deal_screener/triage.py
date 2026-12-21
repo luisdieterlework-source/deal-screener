@@ -74,6 +74,25 @@ class TriageResult:
     role: str = "Family Office"
 
 
+def result_to_json(result: TriageResult) -> str:
+    """Serialize a triage run (CLI output and the app's example)."""
+    import json
+
+    return json.dumps({"role": result.role, "tokens": result.tokens, "tool_calls": result.tool_calls,
+                       "cost_usd": result.cost_usd, "notes": result.notes,
+                       "items": [i.model_dump() for i in result.items]}, ensure_ascii=False, indent=2)
+
+
+def result_from_json(text: str) -> TriageResult:
+    import json
+
+    d = json.loads(text)
+    return TriageResult(items=[TriageItem.model_validate(i) for i in d.get("items", [])],
+                        tokens=d.get("tokens", 0), tool_calls=d.get("tool_calls", 0),
+                        cost_usd=d.get("cost_usd"), notes=d.get("notes", []),
+                        role=d.get("role", "Family Office"))
+
+
 TRIAGE_SCHEMA = """{
   "project": "Projektname aus dem Dokument",
   "deal_type": "Direktbeteiligung" | "Wachstum" | "Seed/Venture" | "Fonds" | "Sonstiges",

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import dataclasses
 import os
+import time
 from pathlib import Path
 
 import streamlit as st
@@ -18,10 +19,12 @@ from deal_screener.models import Memo
 from deal_screener.render_md import render_markdown
 from deal_screener.render_pdf import render_pdf
 from deal_screener.roles import ROLES
-from deal_screener.triage import triage
-from deal_screener.triage_render import render_triage_markdown, render_triage_pdf, render_triage_xlsx
+from deal_screener.triage import TriageItem, TriageResult, result_from_json, triage
+from deal_screener.triage_render import ICON, render_triage_markdown, render_triage_pdf, render_triage_xlsx
 
 EXAMPLES = Path(__file__).parent / "examples"
+EXAMPLE_TRIAGE = EXAMPLES / "triage" / "family_office.json"
+TEST_TEASERS = Path(__file__).parent / "testdata" / "triage" / "teaser"
 MODELS = {
     "Standard (Sonnet): Triage, günstiger": "claude-sonnet-5-5",
     "Gründlich (Opus): Deals vertiefen, teurer": "claude-opus-5-5",
@@ -45,9 +48,79 @@ def _load_secrets_into_env() -> None:
 def show_memo(memo: Memo, markdown: str) -> None:
     slug = slugify(memo.company_name)
     c1, c2, _ = st.columns([1, 1, 4])
-    c1.download_button("⬇ PDF", render_pdf(memo), f"{slug}.pdf", "application/pdf", use_container_width=True)
-    c2.download_button("⬇ Markdown", markdown, f"{slug}.md", "text/markdown", use_container_width=True)
+    c1.download_button("⬇ PDF", render_pdf(memo), f"{slug}.pdf", "application/pdf", width="stretch")
+    c2.download_button("⬇ Markdown", markdown, f"{slug}.md", "text/markdown", width="stretch")
     st.markdown(markdown)
+
+
+def _triage_reason(item: TriageItem) -> str:
+    """Why an item was sorted out: the mandate reason if it does not fit, else the main contra."""
+    if item.error:
+        return f"Fehler: {item.error}"
+    return item.mandate_reason if item.mandate_fit != "passt" else (item.contra or item.mandate_reason)
+
+
+def _md(text: str) -> str:
+    return str(text).replace("|", "/").replace("$", "\\$").replace("\n", " ")
+
+
+def _returns_line(item: TriageItem) -> str:
+    r = item.returns
+    if r is None or not r.applicable or r.base is None:
+        return ""
+    irr = f"{r.base.irr * 100:.0f} %" if r.base.irr is not None else "–"
+    line = f"Basisfall {r.base.moic:.1f}x, IRR {irr}".replace(".", ",")
+    if r.target_irr is not None:
+        line += " · " + r.price_limit_text()
+    return line
+
+
+def show_triage(result: TriageResult, seconds: float | None = None) -> None:
+    items = result.items
+    counts = {d: sum(1 for i in items if i.decision == d) for d in ICON}
+    m = st.columns(5)
+    m[0].metric("Anfragen", len(items))
+    m[1].metric(f"{ICON['Starkes Interesse']} Starkes Interesse", counts["Starkes Interesse"])
+    m[2].metric(f"{ICON['Prüfen']} Prüfen", counts["Prüfen"])
+    m[3].metric(f"{ICON['Aussortieren']} Aussortiert", counts["Aussortieren"])
+    info = []
+    if seconds:
+        info.append(f"{seconds / 60:.1f} Min.".replace(".", ","))
+    if result.cost_usd:
+        info.append(f"${result.cost_usd:.2f}")
+    m[4].metric("Dauer · Kosten", " · ".join(info) or "–")
+
+    keep = [i for i in items if i.decision != "Aussortieren" and not i.error]
+    out = [i for i in items if i not in keep]
+    st.subheader(f"Lohnt die Vertiefung ({len(keep)})")
+    st.caption("Ersteinschätzung, keine Investitionsentscheidung. Rangfolge: Mandat, Urteil, Score.")
+    for i in keep:
+        with st.container(border=True):
+            st.markdown(f"**#{i.rank} {i.project}** · {i.deal_type} · {ICON[i.decision]} **{i.decision}** · "
+                        f"Score {i.score}/5 · Mandat: {i.mandate_fit}")
+            st.markdown(i.investment_case or i.pro)
+            ret = _returns_line(i)
+            if ret:
+                st.markdown(f"📈 **Rendite (Code):** {ret}")
+            c1, c2 = st.columns(2)
+            c1.markdown(f"**Contra:** {i.contra}")
+            c2.markdown(f"**Nächste Frage:** {i.next_question}")
+            if i.warnings:
+                with st.expander(f"⚠ Prüfhinweise ({len(i.warnings)})"):
+                    st.markdown("\n".join(f"- {w}" for w in i.warnings))
+    st.subheader(f"Aussortiert ({len(out)})")
+    if out:
+        rows = ["| # | Projekt | Typ | Grund |", "|---|---|---|---|"]
+        rows += [f"| {i.rank} | {_md(i.project)} | {i.deal_type} | {_md(_triage_reason(i))} |" for i in out]
+        st.markdown("\n".join(rows))
+    c1, c2, _ = st.columns([1, 1, 4])
+    c1.download_button("⬇ Excel", render_triage_xlsx(result), "triage.xlsx",
+                       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                       width="stretch")
+    c2.download_button("⬇ PDF", render_triage_pdf(result), "triage.pdf", "application/pdf",
+                       width="stretch")
+    with st.expander("Alle Details (Tabelle mit allen Feldern)"):
+        st.markdown(render_triage_markdown(result))
 
 
 _load_secrets_into_env()
@@ -58,8 +131,14 @@ with st.sidebar:
     st.subheader("Beispiel-Memos")
     st.caption("Kostenlos ansehen, ohne API-Key.")
     for path in sorted(EXAMPLES.glob("*.json")):
-        if st.button(path.stem.replace("-", " ").title(), use_container_width=True):
+        if st.button(path.stem.replace("-", " ").title(), width="stretch"):
             st.session_state["result"] = Memo.model_validate_json(path.read_text(encoding="utf-8"))
+    if EXAMPLE_TRIAGE.exists():
+        st.subheader("Beispiel-Triage")
+        st.caption("16 fiktive Anfragen, Family Office. Ergebnis im Tab Deal-Flow-Triage.")
+        if st.button("Beispiel-Triage ansehen", width="stretch"):
+            st.session_state["triage_result"] = result_from_json(EXAMPLE_TRIAGE.read_text(encoding="utf-8"))
+            st.session_state["triage_seconds"] = None
     st.divider()
     st.caption("Keine Anlageberatung. Nur öffentliche Quellen; Unbekanntes wird als unbekannt markiert.")
 
@@ -135,8 +214,9 @@ with tab_triage:
                                value=role.load_example_mandate(), height=260, key=f"mandate_{role.key}")
         triage_uploads = st.file_uploader("Anfragen (je eine Datei: PDF, Word, PowerPoint, Excel)", type=list(SUPPORTED_TYPES),
                                           accept_multiple_files=True, key="triage_uploads")
-        st.caption("Fiktive Testdaten zum Ausprobieren liegen im Repo unter testdata/triage/teaser/. "
-                   "Bitte keine vertraulichen Unterlagen in diese öffentliche Demo laden.")
+        use_test = st.checkbox(f"Fiktive Testdaten verwenden ({len(list(TEST_TEASERS.glob('*.pdf')))} Teaser, "
+                               "gemischt: Direkt, Seed, Fonds, Sonstiges)", value=False)
+        st.caption("Bitte keine vertraulichen Unterlagen in diese öffentliche Demo laden.")
         triage_model = st.radio("Modell", list(MODELS), horizontal=True, key="triage_model")
         run_triage = st.form_submit_button("Triage starten", type="primary")
 
@@ -147,6 +227,8 @@ with tab_triage:
             st.error(str(exc))
             st.stop()
         t_docs: list[Document] = []
+        if use_test:
+            t_docs += [read_document(f.name, f.read_bytes()) for f in sorted(TEST_TEASERS.glob("*.pdf"))]
         for up in triage_uploads or []:
             try:
                 t_docs.append(read_document(up.name, up.getvalue()))
@@ -155,30 +237,35 @@ with tab_triage:
         if not t_docs:
             st.warning("Bitte mindestens ein Dokument hochladen.")
             st.stop()
+        names = {d.name for d in t_docs}
+        bar = st.progress(0.0, text=f"0 von {len(t_docs)} Anfragen bewertet")
+        done: list[str] = []
+        started = time.monotonic()
         with st.status(f"Triage von {len(t_docs)} Anfragen …", expanded=True) as t_status:
+            def on_triage_event(e: ProgressEvent) -> None:
+                name, _, verdict = e.message.partition(": ")
+                if e.kind == "note" and name in names:          # one line per finished document
+                    done.append(name)
+                    bar.progress(len(done) / len(t_docs), text=f"{len(done)} von {len(t_docs)} Anfragen bewertet")
+                    st.write(f"{ICON.get(verdict.split(' (')[0], '•')} {name}: {verdict}")
+
             try:
-                t_result = asyncio.run(triage(t_docs, mandate, t_settings, role=role,
-                                              on_event=lambda e: st.write(f"{ICONS.get(e.kind, '•')} {e.message}")))
+                t_result = asyncio.run(triage(t_docs, mandate, t_settings, role=role, on_event=on_triage_event))
             except Exception as exc:  # surface any failure in the UI instead of a stack trace
                 t_status.update(label="Triage fehlgeschlagen", state="error")
                 st.error(f"{type(exc).__name__}: {exc}")
                 st.stop()
-            t_cost = f", ${t_result.cost_usd:.2f}" if t_result.cost_usd else ""
-            t_status.update(label=f"Fertig: {len(t_result.items)} Anfragen, ~{t_result.tokens:,} Tokens{t_cost}",
-                            state="complete", expanded=False)
-        st.session_state["triage"] = t_result
+            t_status.update(label=f"Fertig: {len(t_result.items)} Anfragen bewertet", state="complete",
+                            expanded=False)
+        bar.empty()
+        st.session_state["triage_result"] = t_result
+        st.session_state["triage_seconds"] = time.monotonic() - started
+
+    t_result = st.session_state.get("triage_result")
+    if t_result is not None:
+        show_triage(t_result, st.session_state.get("triage_seconds"))
 
     methodik = Path(__file__).parent / "docs" / "METHODIK.md"
     if methodik.exists():
         with st.expander("Wie rechnet das Tool die Rendite?"):
             st.markdown(methodik.read_text(encoding="utf-8").replace("$", "\\$"))
-
-    t_result = st.session_state.get("triage")
-    if t_result is not None:
-        c1, c2, _ = st.columns([1, 1, 4])
-        c1.download_button("⬇ Excel", render_triage_xlsx(t_result), "triage.xlsx",
-                           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                           use_container_width=True)
-        c2.download_button("⬇ PDF", render_triage_pdf(t_result), "triage.pdf", "application/pdf",
-                           use_container_width=True)
-        st.markdown(render_triage_markdown(t_result))

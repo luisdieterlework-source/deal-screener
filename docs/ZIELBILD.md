@@ -59,7 +59,7 @@ erfahrenes Investment Committee.
 - Ein zu hoher Preis ist ein Verhandlungspunkt: Urteil "Prüfen", nächste Frage nach der
   Preisgrenze. Nur wenn Preis und Qualität beide nicht passen, wird aussortiert.
 - Gegenrisiko: Steht fast alles auf "Prüfen", filtert die Triage nicht mehr. Anteil der
-  "Prüfen"-Urteile bei echtem Deal-Flow beobachten (Testsatz FO: 5 von 16).
+  "Prüfen"-Urteile bei echtem Deal-Flow beobachten (Testsatz FO: 4 von 16, dazu 2 "Starkes Interesse").
 
 **Eingabe**
 - Pro Anfrage ein Dokument (Teaser, Info-Memorandum, Pitch-Deck, Fonds-Factsheet), optional eine URL.
