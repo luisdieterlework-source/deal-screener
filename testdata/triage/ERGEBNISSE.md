@@ -59,3 +59,18 @@ Bekannte Schwäche des Rechners: Exit zum Einstiegs-Multiple. Bei überteuerten 
 berichtetes EBITDA) ergibt das eine hohe IRR (16 %). Das Modell hat das in Lauf 6 selbst als
 unrealistisch eingeordnet, der Code allein würde täuschen. Kandidat für die nächste Verbesserung:
 Exit-Multiple auf eine Obergrenze deckeln (z. B. Mandatsband).
+
+## Exit-Multiple gedeckelt auf 8x (Lauf 7)
+
+| Lauf | Rolle | Urteile richtig | Versteckte Probleme | Reihenfolge Mandat | Kosten |
+|---|---|---|---|---|---|
+| 7 | Family Office | 15/16 | 4/4 | ok | 0,40 $ |
+| 7 | Private Equity | 15/16 | 5/5 | ok | 0,78 $ |
+
+- Deckel greift bei A03 (18,8x), A05 (18,1x), A06, A10 (9,0x). A05 jetzt 1,1x / 2 % IRR statt 2,1x / 16 %.
+- FO A03 Bergkristall (Labor-Software, 72 % wiederkehrend) kippt von "Prüfen" auf "Aussortieren":
+  Code rechnet 18,8x rein, 8x raus = 1,1x. Musterlösung sagt "Prüfen, zu 10–12x nachverhandeln".
+  Der feste Deckel ist für Software zu hart: genau die erwartete Schwäche.
+- PE A11 "Prüfen" statt "Starkes Interesse": nicht durch den Deckel (7,7x, greift nicht), sondern weil
+  das Modell die EBITDA-Historie diesmal unbereinigt las (6 % statt 7 % Wachstum): 2,4x / 19,5 % statt
+  2,6x / 21 %. A11 liegt genau an der PE-Schwelle (2,5x / 20 %); 1 Prozentpunkt Wachstum kippt das Urteil.
