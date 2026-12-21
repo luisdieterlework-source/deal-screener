@@ -117,3 +117,40 @@ async def test_screen_passes_documents_into_prompt(memo_dict):
     assert 'id="D1" name="JA 2024.pdf"' in prompt and "scan.pdf" not in prompt
     assert any("scan.pdf" in e.message for e in events)
     assert any(s.is_document for s in res.memo.sources)
+
+
+def test_office_formats_are_read():
+    import io
+
+    import docx
+    from openpyxl import Workbook
+    from pptx import Presentation
+    from pptx.util import Inches
+
+    wb = Workbook()
+    wb.active.title = "GuV"
+    wb.active.append(["Kennzahl", 2024, 2025])
+    wb.active.append(["Umsatz", 40.6, 42.3])
+    buf = io.BytesIO(); wb.save(buf)
+    xlsx = read_document("bwa.xlsx", buf.getvalue())
+    assert xlsx.pages[0].startswith("Tabellenblatt: GuV") and "Umsatz | 40.6 | 42.3" in xlsx.pages[0]
+
+    d = docx.Document()
+    d.add_paragraph("Information Memorandum Projekt X")
+    t = d.add_table(rows=1, cols=2)
+    t.rows[0].cells[0].text, t.rows[0].cells[1].text = "EBITDA", "7,1 Mio. €"
+    buf = io.BytesIO(); d.save(buf)
+    word = read_document("im.docx", buf.getvalue())
+    assert "Information Memorandum" in word.pages[0] and "EBITDA | 7,1 Mio. €" in word.pages[0]
+
+    prs = Presentation()
+    for title in ("Projekt X", "Kennzahlen"):
+        slide = prs.slides.add_slide(prs.slide_layouts[5])
+        slide.shapes.title.text = title
+    slide.shapes.add_textbox(Inches(1), Inches(2), Inches(4), Inches(1)).text_frame.text = "Marge 16,8 %"
+    buf = io.BytesIO(); prs.save(buf)
+    deck = read_document("deck.pptx", buf.getvalue())
+    assert len(deck.pages) == 2 and "Marge 16,8 %" in deck.pages[1]
+
+    with pytest.raises(DocumentError):
+        read_document("alt.doc", b"x")

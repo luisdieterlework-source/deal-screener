@@ -48,7 +48,7 @@ Re-render an existing memo without an API call: `python -m deal_screener --rende
 
 Add documents (annual accounts, teaser, IM) to ground the key figures:
 `python -m deal_screener https://www.firma.de --doc jahresabschluss-2024.pdf --doc teaser.pdf`.
-In the web app, use the upload field above the Screen button. Figures from uploaded annual
+In the web app, use the upload field above the Screen button (PDF, Word, PowerPoint, Excel, TXT, MD, CSV). Figures from uploaded annual
 accounts take precedence over press numbers; documents are cited as `D1, S. 4`. Document
 sources that point to a file that was not uploaded are removed by code.
 

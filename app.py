@@ -12,7 +12,7 @@ import streamlit as st
 from deal_screener.agent import ProgressEvent, ScreenResult, screen
 from deal_screener.cli import ICONS, slugify
 from deal_screener.config import ConfigError, Settings
-from deal_screener.documents import RECOMMENDED_DOCUMENTS, Document, DocumentError, read_document
+from deal_screener.documents import RECOMMENDED_DOCUMENTS, SUPPORTED_TYPES, Document, DocumentError, read_document
 from deal_screener.envfile import load_dotenv
 from deal_screener.models import Memo
 from deal_screener.render_md import render_markdown
@@ -72,7 +72,7 @@ with tab_memo:
         name = col_name.text_input("Firmenname (optional)")
         uploads = st.file_uploader(
             "Zusätzliche Dokumente (optional, verbessert das Memo deutlich)",
-            type=["pdf", "txt", "md", "csv"], accept_multiple_files=True,
+            type=list(SUPPORTED_TYPES), accept_multiple_files=True,
         )
         with st.expander("Welche Dokumente helfen?"):
             st.markdown("\n".join(f"- {d}" for d in RECOMMENDED_DOCUMENTS))
@@ -133,7 +133,7 @@ with tab_triage:
     with st.form("triage"):
         mandate = st.text_area(f"Mandat ({role.label}): Beispiel, bitte an Ihre Kriterien anpassen",
                                value=role.load_example_mandate(), height=260, key=f"mandate_{role.key}")
-        triage_uploads = st.file_uploader("Anfragen (je eine Datei)", type=["pdf", "txt", "md"],
+        triage_uploads = st.file_uploader("Anfragen (je eine Datei: PDF, Word, PowerPoint, Excel)", type=list(SUPPORTED_TYPES),
                                           accept_multiple_files=True, key="triage_uploads")
         st.caption("Fiktive Testdaten zum Ausprobieren liegen im Repo unter testdata/triage/teaser/. "
                    "Bitte keine vertraulichen Unterlagen in diese öffentliche Demo laden.")

@@ -50,7 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--name", help="company name (optional, helps disambiguate)")
     p.add_argument("--out", default="memos", type=Path, help="output directory (default: memos/)")
     p.add_argument("--doc", action="append", type=Path, default=[], metavar="FILE",
-                   help="extra document (PDF/TXT/MD), e.g. annual accounts; repeatable")
+                   help="extra document (PDF/DOCX/PPTX/XLSX/TXT/MD), e.g. annual accounts; repeatable")
     p.add_argument("--no-pdf", action="store_true", help="skip PDF output")
     p.add_argument("--render", type=Path, metavar="MEMO_JSON", help="re-render an existing memo JSON, no API call")
     return p
@@ -59,7 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
 def build_triage_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="deal_screener triage",
                                 description="Screen many documents against a mandate and rank them.")
-    p.add_argument("docs", nargs="+", type=Path, help="one document per opportunity (PDF/TXT/MD)")
+    p.add_argument("docs", nargs="+", type=Path, help="one document per opportunity (PDF/DOCX/PPTX/XLSX/TXT/MD)")
     p.add_argument("--mandate", required=True, type=Path, help="mandate (Markdown/TXT)")
     p.add_argument("--role", choices=["fo", "pe"], default="fo", help="investor role: fo (family office) or pe")
     p.add_argument("--out", default="triage", type=Path, help="output directory (default: triage/)")
