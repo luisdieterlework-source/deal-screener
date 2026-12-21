@@ -44,10 +44,16 @@ def test_read_text_and_reject_unknown_types():
 
 
 def test_size_limits_truncate():
-    doc = read_document("big.txt", ("x" * 50_000).encode())
-    assert doc.chars == 40_000 and doc.truncated
+    doc = read_document("big.txt", ("x" * 150_000).encode())
+    assert doc.chars == 120_000 and doc.truncated
     docs = limit_total([Document("a", ["y" * 60]), Document("b", ["z" * 60])], limit=100)
     assert docs[1].chars == 40 and docs[1].truncated
+
+
+def test_repeated_header_lines_are_stripped():
+    from deal_screener.documents import strip_repeated_lines
+    pages = [f"– Seite {i} von 4 –\nAuszug aus dem Unternehmensregister\nInhalt {i}" for i in range(1, 5)]
+    assert strip_repeated_lines(pages) == ["Inhalt 1", "Inhalt 2", "Inhalt 3", "Inhalt 4"]
 
 
 def test_format_documents_labels_ids_and_pages():

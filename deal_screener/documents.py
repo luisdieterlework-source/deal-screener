@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import io
+import re
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-MAX_DOC_CHARS = 40_000      # per document
-MAX_TOTAL_CHARS = 90_000    # all documents together (~25k tokens)
+MAX_DOC_CHARS = 120_000     # per document: a full annual report with management report fits
+MAX_TOTAL_CHARS = 160_000   # all documents together (~45k tokens, cached after the first turn)
 
 RECOMMENDED_DOCUMENTS = (
     "Jahresabschluss (Bilanz, GuV, Anhang, Lagebericht), z. B. aus dem Unternehmensregister",
@@ -16,6 +18,9 @@ RECOMMENDED_DOCUMENTS = (
     "BWA / aktuelle Zahlen (laufendes Geschäftsjahr)",
     "Handelsregisterauszug oder Gesellschafterliste",
 )
+
+
+PAGE_COUNTER = re.compile(r"Seite \d+ von \d+")
 
 
 class DocumentError(ValueError):
@@ -50,11 +55,23 @@ def read_document(name: str, data: bytes) -> Document:
             pages = [(page.extract_text() or "").strip() for page in reader.pages]
         except Exception as exc:  # pypdf raises many different error types for broken files
             raise DocumentError(f"{name}: PDF konnte nicht gelesen werden ({exc})") from exc
+        pages = strip_repeated_lines(pages)
     elif suffix in (".txt", ".md", ".csv"):
         pages = [data.decode("utf-8", errors="replace").strip()]
     else:
         raise DocumentError(f"{name}: nur PDF, TXT, MD oder CSV werden unterstützt")
     return _truncate(Document(name=name, pages=pages), MAX_DOC_CHARS)
+
+
+def strip_repeated_lines(pages: list[str]) -> list[str]:
+    """Drop header/footer lines that repeat on most pages (register stamps, page counters)."""
+    if len(pages) < 3:
+        return pages
+    # Exact repeats only; page counters ("Seite 3 von 26") are matched with their numbers masked.
+    norm = lambda line: PAGE_COUNTER.sub("Seite # von #", line.strip())
+    counts = Counter(n for page in pages for n in {norm(l) for l in page.splitlines() if l.strip()})
+    noise = {n for n, c in counts.items() if c >= 0.6 * len(pages)}
+    return ["\n".join(l for l in page.splitlines() if norm(l) not in noise).strip() for page in pages]
 
 
 def _truncate(doc: Document, limit: int) -> Document:
