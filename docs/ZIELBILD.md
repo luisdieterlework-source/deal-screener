@@ -98,6 +98,13 @@ was schiefgehen kann, warum das Chance-Risiko-Verhältnis trotzdem stimmt.
 
 **Nicht in v1:** E-Mail-Postfach, Datenbank früherer Deals, Login.
 
+**Später: unabhängige Tests** (Testpaket und Musterlösung stammen vom selben Autor, das ist eine Schwäche)
+1. Rückblick-Test: letzter Jahresabschluss vor einer bekannten Krise (Insolvenz, Sanierung) plus
+   Gegenproben mit guter Entwicklung. Die Wirklichkeit liefert die Musterlösung.
+2. Blind-Bewertung: ein M&A-Praktiker bewertet die 15 Teaser ohne Musterlösung.
+3. Echte, fremd geschriebene Inserate (z. B. nexxt-change.org), vom Nutzer kurz bewertet.
+4. Eigene Teaser des Nutzers mit Problemen aus echter Praxis (fiktiv).
+
 ## 4. Investmentkriterien eines typischen Family Office (Standard, anpassbar)
 
 | Kriterium | Standardwert |
