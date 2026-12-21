@@ -12,27 +12,44 @@ import pytest
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 
 MINIMAL_MEMO: dict[str, Any] = {
-    "company_name": "Acme Robotics",
+    "company_name": "Acme Werkzeugbau",
     "website": "https://acme.example",
     "as_of": "2026-11-04",
-    "one_liner": "Warehouse robots sold as a $2k/month subscription.",
-    "snapshot": {
-        "what_they_do": {"text": "Builds autonomous picking robots.", "sources": [1]},
-        "business_model": {"text": "Robots-as-a-service subscription.", "sources": [1]},
-        "customers": {"text": "Mid-size 3PL warehouses.", "sources": [2]},
-        "stage": {"text": "Series A (2025).", "sources": [2]},
-        "location": {"text": "Berlin, Germany.", "sources": [1]},
-        "funding": {"text": "Unknown", "sources": []},
+    "one_liner": "Präzisionswerkzeuge für die Autoindustrie, Umsatz $2k pro Kunde.",
+    "verdict": {
+        "decision": "Prüfen",
+        "reasons": [
+            {"text": "Nischenführer bei Stanzwerkzeugen.", "sources": [1]},
+            {"text": "Nachfolge ungelöst.", "sources": [2]},
+            {"text": "Hohe Abhängigkeit von der Autoindustrie.", "sources": [2]},
+        ],
+        "scores": [{"dimension": "Geschäftsmodell", "score": 4, "rationale": "Nische, wiederkehrend"}],
     },
-    "market": [{"text": "Warehouse automation is growing fast.", "sources": [2]}],
-    "competitors": [{"name": "Locus Robotics", "note": "Larger US incumbent.", "sources": [2]}],
-    "thesis": [{"text": "Subscription pricing lowers adoption barriers.", "sources": [1]}],
-    "risks": [{"text": "Hardware margins are thin.", "sources": []}],
-    "acquirers": [{"name": "Zebra Technologies", "reason": "Adds robotics to its warehouse stack.", "sources": []}],
-    "open_questions": ["What is the payback period per robot?"],
+    "key_facts": [
+        {"label": "Umsatz", "value": "ca. 80 Mio. €", "year": "2024", "sources": [2]},
+        {"label": "Mitarbeiter", "value": "unbekannt", "year": "", "sources": []},
+        {"label": "Sitz", "value": "Stuttgart", "year": "", "sources": [1]},
+    ],
+    "business": [{"text": "Stellt Stanzwerkzeuge her.", "sources": [1]}],
+    "ownership": [{"text": "Familienbesitz in zweiter Generation.", "sources": [2]}],
+    "competitors": [{"name": "Beta Tools", "size": "120 Mio. €", "owner": "PE", "note": "Größer, breiter.", "sources": [2]}],
+    "thesis": [{"text": "Buy-and-Build in einem fragmentierten Markt.", "sources": []}],
+    "red_flags": [
+        {"category": "Rechtsstreit / Klagen", "status": "gesucht, nichts gefunden", "finding": "", "sources": []},
+        {"category": "Stellenabbau / Werksschließung", "status": "gefunden", "finding": "Abbau von 50 Stellen (Mai 2025).", "sources": [2]},
+    ],
+    "ic_simulation": {
+        "panel": [
+            {"role": "Langfrist-Family-Office", "decision": "Nur unter Bedingungen",
+             "arguments": ["Stabile Nische", "Nachfolge offen", "Zyklik"], "condition": "Management bleibt 3 Jahre"},
+        ],
+        "consensus": "Nische ist attraktiv.", "dissent": "Zyklik wird unterschiedlich gewichtet.",
+    },
+    "open_questions": ["Wie hoch ist der Umsatzanteil der Top-3-Kunden?"],
+    "acquirers": [{"name": "Gamma Holding", "reason": "Ergänzt das Werkzeugportfolio.", "sources": []}],
     "sources": [
-        {"id": 1, "title": "Acme homepage", "url": "https://acme.example"},
-        {"id": 2, "title": "Acme raises Series A", "url": "https://news.example/acme"},
+        {"id": 1, "title": "Acme Website", "url": "https://acme.example"},
+        {"id": 2, "title": "Acme in der Regionalpresse", "url": "https://news.example/acme"},
     ],
 }
 
