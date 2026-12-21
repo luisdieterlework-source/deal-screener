@@ -20,8 +20,8 @@ from deal_screener.render_pdf import render_pdf
 
 EXAMPLES = Path(__file__).parent / "examples"
 MODELS = {
-    "Standard (Sonnet, günstiger)": "claude-sonnet-5-5",
-    "Gründlich (Opus, teurer)": "claude-opus-5-5",
+    "Standard (Sonnet): Triage, günstiger": "claude-sonnet-5-5",
+    "Gründlich (Opus): Deals vertiefen, teurer": "claude-opus-5-5",
 }
 
 st.set_page_config(page_title="Deal Screener", page_icon="📊", layout="wide")
