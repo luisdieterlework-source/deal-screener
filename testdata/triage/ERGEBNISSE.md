@@ -74,3 +74,23 @@ Exit-Multiple auf eine Obergrenze deckeln (z. B. Mandatsband).
 - PE A11 "Prüfen" statt "Starkes Interesse": nicht durch den Deckel (7,7x, greift nicht), sondern weil
   das Modell die EBITDA-Historie diesmal unbereinigt las (6 % statt 7 % Wachstum): 2,4x / 19,5 % statt
   2,6x / 21 %. A11 liegt genau an der PE-Schwelle (2,5x / 20 %); 1 Prozentpunkt Wachstum kippt das Urteil.
+
+## Preisgrenze (Lauf 8)
+
+Neu: Code sucht den höchsten Einstiegsmultiple, bei dem der Basisfall das Ziel der Rolle erreicht
+(FO 12 % IRR, PE 20 % IRR), und vergleicht ihn mit dem verlangten Preis.
+
+| Lauf | Rolle | Urteile richtig | Versteckte Probleme | Reihenfolge Mandat | Kosten |
+|---|---|---|---|---|---|
+| 8 | Family Office | 16/16 | 4/4 | ok | 0,94 $ |
+| 8 | Private Equity | 14/16 | 5/5 | ok | 0,81 $ |
+
+- FO A03 wieder richtig "Prüfen": verlangt 18,8x, Grenze 11,9x. Nächste Frage des Tools: "Ist der
+  Verkäufer bereit, den Preis auf rund 12x EBITDA zu senken?" Deckt sich mit der Musterlösung (10–12x).
+- PE A11 "Prüfen": verlangt 7,7x, Grenze 7,5x. Grenzfall an der Schwelle (siehe Lauf 7), Tool fragt
+  nach Preis 7,5x. Inhaltlich vertretbar, Musterlösung bleibt.
+- PE A01 "Starkes Interesse" statt "Prüfen": Preis passt (6,3x, Grenze 6,6x). Das versteckte Problem
+  (Verkäufer will keinen Weiterverkauf) steht als nächste Frage, wurde aber nicht als Bremse gewertet.
+- Fehler nach dem Lauf gefunden und behoben: Bei Nettoschulden über 1x EBITDA meldete die Suche
+  fälschlich "nicht erreichbar" (FO A04, A08, A10; alle aus Mandatsgründen aussortiert, Urteile
+  unverändert). Grenzen aus den gespeicherten Eingaben nachgerechnet, Test ergänzt.

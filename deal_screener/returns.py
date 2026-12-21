@@ -201,16 +201,22 @@ def _price_limit(inputs: DealInputs, leverage: float, max_exit_multiple: float, 
 
     Bisection on the entry multiple: a higher price means a lower IRR (same EBITDA, growth and exit cap).
     """
-    def irr_at(m: float) -> float:
+    def irr_at(m: float) -> float | None:
         r = compute_returns(inputs.model_copy(update={"enterprise_value": m * inputs.ebitda}), leverage, max_exit_multiple)
-        return r.base.irr if r.applicable and r.base and r.base.irr is not None else -1.0
+        if not (r.applicable and r.base):
+            return None                      # e.g. net debt above the price: no equity to buy
+        return r.base.irr if r.base.irr is not None else -1.0
 
     lo, hi = PRICE_SEARCH
-    if irr_at(lo) < target_irr:
+    # Start at the lowest price that leaves positive equity (net debt can exceed 1x EBITDA).
+    while lo < hi and irr_at(lo) is None:
+        lo += 0.5
+    first = irr_at(lo)
+    if first is None or first < target_irr:
         return None
-    if irr_at(hi) >= target_irr:
+    if (irr_at(hi) or -1.0) >= target_irr:
         return hi
     for _ in range(40):
         mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if irr_at(mid) >= target_irr else (lo, mid)
+        lo, hi = (mid, hi) if (irr_at(mid) or -1.0) >= target_irr else (lo, mid)
     return lo
