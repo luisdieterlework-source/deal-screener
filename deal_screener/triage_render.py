@@ -34,7 +34,7 @@ def render_triage_markdown(result: TriageResult) -> str:
     items = result.items
     counts = {d: sum(1 for i in items if i.decision == d) for d in ICON}
     out = [
-        "# Deal-Flow-Triage",
+        f"# Deal-Flow-Triage ({result.role})",
         "",
         f"**{len(items)} Anfragen:** " + " · ".join(f"{ICON[d]} {n}× {d}" for d, n in counts.items()),
         "",
@@ -129,7 +129,7 @@ def render_triage_pdf(result: TriageResult) -> bytes:
         ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#b0b8c4")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]))
-    story = [p("Deal-Flow-Triage", title), Spacer(1, 4), table]
+    story = [p(f"Deal-Flow-Triage ({result.role})", title), Spacer(1, 4), table]
     tops = top_items(result)
     if tops:
         story += [Spacer(1, 6), p("Top-Kandidaten: Investment Case", bold)]

@@ -17,12 +17,11 @@ from deal_screener.envfile import load_dotenv
 from deal_screener.models import Memo
 from deal_screener.render_md import render_markdown
 from deal_screener.render_pdf import render_pdf
+from deal_screener.roles import ROLES
 from deal_screener.triage import triage
 from deal_screener.triage_render import render_triage_markdown, render_triage_pdf, render_triage_xlsx
 
 EXAMPLES = Path(__file__).parent / "examples"
-MANDATE_FILE = Path(__file__).parent / "testdata" / "triage" / "MANDAT.md"
-DEFAULT_MANDATE = MANDATE_FILE.read_text(encoding="utf-8") if MANDATE_FILE.exists() else ""
 MODELS = {
     "Standard (Sonnet): Triage, günstiger": "claude-sonnet-5-5",
     "Gründlich (Opus): Deals vertiefen, teurer": "claude-opus-5-5",
@@ -128,8 +127,12 @@ with tab_triage:
         "Deal-Flow einer Woche hochladen (ein Dokument pro Anfrage: Teaser, Info-Memorandum, Pitch-Deck, "
         "Fonds-Unterlage). Das Tool prüft jede Anfrage gegen das Mandat und sortiert sie."
     )
+    role_label = st.radio("Ihre Rolle", [r.label for r in ROLES.values()], horizontal=True,
+                          help="Die Rolle legt fest, wie bewertet wird (z. B. Ausschüttung vs. Exit-Rendite).")
+    role = next(r for r in ROLES.values() if r.label == role_label)
     with st.form("triage"):
-        mandate = st.text_area("Mandat des Family Office", value=DEFAULT_MANDATE, height=260)
+        mandate = st.text_area(f"Mandat ({role.label}): Beispiel, bitte an Ihre Kriterien anpassen",
+                               value=role.load_example_mandate(), height=260, key=f"mandate_{role.key}")
         triage_uploads = st.file_uploader("Anfragen (je eine Datei)", type=["pdf", "txt", "md"],
                                           accept_multiple_files=True, key="triage_uploads")
         st.caption("Fiktive Testdaten zum Ausprobieren liegen im Repo unter testdata/triage/teaser/. "
@@ -154,7 +157,7 @@ with tab_triage:
             st.stop()
         with st.status(f"Triage von {len(t_docs)} Anfragen …", expanded=True) as t_status:
             try:
-                t_result = asyncio.run(triage(t_docs, mandate, t_settings,
+                t_result = asyncio.run(triage(t_docs, mandate, t_settings, role=role,
                                               on_event=lambda e: st.write(f"{ICONS.get(e.kind, '•')} {e.message}")))
             except Exception as exc:  # surface any failure in the UI instead of a stack trace
                 t_status.update(label="Triage fehlgeschlagen", state="error")

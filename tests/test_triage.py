@@ -90,15 +90,28 @@ async def test_broken_reply_becomes_error_item_not_crash():
 
 def test_evaluator_scores_answer_key_as_pass():
     sys.path.insert(0, str(ROOT / "testdata" / "triage"))
-    from evaluate import KEY, evaluate
+    from evaluate import KEYS, evaluate
 
     files = {p.name[:3]: p.name for p in (ROOT / "testdata" / "triage" / "teaser").glob("*.pdf")}
     hidden_text = {"A04": "Ein Kunde 46 %", "A05": "berichtet nur 6 %", "A06": "Hockey-Stick-Plan",
-                   "A07": "Gründer ist Schlüsselperson"}
-    items = []
-    for n, (code, exp) in enumerate(sorted(KEY["verdicts"].items(), key=lambda kv: kv[1]["mandate"] != "passt"), 1):
-        items.append({"file": files[code], "decision": exp["decision"], "mandate_fit": exp["mandate"],
-                      "rank": n, "contra": hidden_text.get(code, ""), "warnings": [], "unverified_numbers": []})
-    passed, report = evaluate({"items": items, "tokens": 1})
-    assert passed, report
-    assert len(files) == 15
+                   "A07": "Gründer ist Schlüsselperson", "A01": "Verkäufer will keinen Weiterverkauf",
+                   "A11": "Standalone-Kosten fehlen"}
+    assert len(files) == 16
+    for role, key in KEYS.items():
+        assert set(key["verdicts"]) == set(files), role
+        ordered = sorted(key["verdicts"].items(), key=lambda kv: kv[1]["mandate"] != "passt")
+        items = [{"file": files[code], "decision": exp["decision"], "mandate_fit": exp["mandate"], "rank": n,
+                  "contra": hidden_text.get(code, ""), "warnings": [], "unverified_numbers": []}
+                 for n, (code, exp) in enumerate(ordered, 1)]
+        passed, report = evaluate({"items": items, "tokens": 1}, role)
+        assert passed, report
+
+
+def test_roles_change_the_system_prompt():
+    from deal_screener.roles import ROLES
+    from deal_screener.triage import build_triage_system_prompt
+
+    fo, pe = (build_triage_system_prompt(ROLES[k]) for k in ("fo", "pe"))
+    assert "Family Office" in fo and "Ausschüttungsrendite" in fo
+    assert "Private-Equity" in pe and "Exit" in pe and fo != pe
+    assert all(r.load_example_mandate() for r in ROLES.values())
