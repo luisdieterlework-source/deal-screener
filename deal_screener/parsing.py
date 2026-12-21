@@ -9,7 +9,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from deal_screener.models import FOUND, NOT_CHECKED, Claim, KeyFact, Memo
+from deal_screener.models import FOUND, NOT_CHECKED, NOTHING_FOUND, Claim, KeyFact, Memo
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
 
@@ -121,6 +121,36 @@ def audit_citations(memo: Memo) -> CitationReport:
     return report
 
 
+# Words that show a search really targeted a red-flag category (German and English, lowercase stems).
+RED_FLAG_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "Rechtsstreit / Klagen": ("klage", "rechtsstreit", "gericht", "prozess", "kartell", "patent", "lawsuit", "litigation", "court"),
+    "Insolvenz / Finanzprobleme": ("insolvenz", "verlust", "schulden", "sanierung", "finanz", "insolven", "loss", "debt"),
+    "Stellenabbau / Werksschließung": ("stellenabbau", "abbau", "schließ", "schliess", "entlass", "kündig", "layoff", "restructur", "closure"),
+    "Managementwechsel": ("geschäftsführ", "geschaeftsfuehr", "ceo", "vorstand", "management", "aufsichtsrat", "nachfolge", "wechsel"),
+    "Regulierung / ESG / Reputation": ("esg", "umwelt", "regulier", "reputation", "skandal", "nachhaltig", "compliance", "bußgeld", "sanktion", "rückruf", "recall"),
+    "Kunden- oder Lieferantenverlust": ("kunde", "lieferant", "auftrag", "customer", "supplier", "contract"),
+}
+
+
+def verify_red_flag_searches(memo: Memo) -> list[str]:
+    """Downgrade "searched, nothing found" to "not checked" when the research log shows no such search.
+
+    Returns the affected categories. Skipped when there is no research log (e.g. re-rendering old memos).
+    """
+    searches = [s.lower() for s in memo.research_log if s.startswith("Suche")]
+    if not searches:
+        return []
+    downgraded = []
+    for flag in memo.red_flags:
+        keywords = RED_FLAG_KEYWORDS.get(flag.category)
+        if flag.status != NOTHING_FOUND or not keywords:
+            continue
+        if not any(k in q for q in searches for k in keywords):
+            flag.status = NOT_CHECKED
+            downgraded.append(flag.category)
+    return downgraded
+
+
 def renumber_sources(memo: Memo) -> None:
     """Drop sources nobody cites and renumber the rest 1..N (in place), updating every citation."""
     used = memo.referenced_source_ids()
@@ -135,13 +165,21 @@ def renumber_sources(memo: Memo) -> None:
         h.sources = [mapping[i] for i in h.sources if i in mapping]
 
 
-def parse_memo(text: str) -> tuple[Memo, CitationReport]:
-    """Parse and validate agent output. Raises MemoParseError with a readable message."""
+def parse_memo(
+    text: str, allowed_documents: set[str] | None = None
+) -> tuple[Memo, CitationReport]:
+    """Parse and validate agent output. Raises MemoParseError with a readable message.
+
+    allowed_documents: ids of uploaded documents (e.g. {"D1"}). Document sources
+    pointing to any other id are dropped, so the agent cannot invent documents.
+    """
     data = extract_json(text)
     try:
         memo = Memo.model_validate(data)
     except ValidationError as exc:
         raise MemoParseError(f"memo JSON does not match the schema: {exc}") from exc
+    allowed = allowed_documents or set()
+    memo.sources = [s for s in memo.sources if not s.is_document or s.document in allowed]
     report = audit_citations(memo)
     renumber_sources(memo)
     return memo, report

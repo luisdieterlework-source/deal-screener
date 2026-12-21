@@ -46,6 +46,12 @@ memos/stripe.md
 
 Re-render an existing memo without an API call: `python -m deal_screener --render examples/stripe.json`.
 
+Add documents (annual accounts, teaser, IM) to ground the key figures:
+`python -m deal_screener https://www.firma.de --doc jahresabschluss-2024.pdf --doc teaser.pdf`.
+In the web app, use the upload field above the Screen button. Figures from uploaded annual
+accounts take precedence over press numbers; documents are cited as `D1, S. 4`. Document
+sources that point to a file that was not uploaded are removed by code.
+
 ## Architecture
 
 ```mermaid
@@ -194,14 +200,16 @@ errors). CI runs them on Python 3.11 and 3.13.
 - **Two-page target.** The prompt sets hard word limits and the agent warns if the PDF exceeds two
   pages; very source-heavy cases can still run over.
 - **Private financials.** EBITDA and debt of family-owned companies are rarely public; the
-  Bundesanzeiger blocks automated access (captcha), which we do not bypass. Uploading the annual
-  accounts is the next step on the roadmap.
+  Bundesanzeiger blocks automated access (captcha), which we do not bypass. Upload the annual
+  accounts instead (scanned PDFs without a text layer are skipped; no OCR yet).
+- **Do not upload confidential documents to the public demo.** Run locally or on your own deployment.
 - **Each Streamlit run blocks its session** for a few minutes. That is fine for a single user, but
   there is no job queue.
 
 ## Roadmap
 
-- [ ] Upload teaser, information memorandum or annual accounts (PDF) and cross-check them with web research.
+- [x] Upload teaser, information memorandum or annual accounts (PDF) and cross-check them with web research.
+- [x] "Searched, nothing found" is only kept when the research log shows a matching search.
 - [ ] Deal-flow triage: screen 10–30 opportunities at once and return a ranked list.
 - [ ] LLM verification pass: re-read each cited source and check that it supports the claim.
 - [ ] Deeper sources: Crunchbase or PitchBook APIs, SEC EDGAR, Companies House, job postings for

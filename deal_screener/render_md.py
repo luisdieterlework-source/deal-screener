@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from deal_screener.models import FOUND, NOTHING_FOUND, Claim, Memo
+from deal_screener.models import FOUND, NOTHING_FOUND, Claim, Memo, Source
 from deal_screener.parsing import is_uncited
 
 DISCLAIMER = (
-    "Automatisches Screening aus öffentlichen Quellen. Keine Anlageberatung. "
+    "Automatisches Screening aus öffentlichen Quellen und hochgeladenen Dokumenten. Keine Anlageberatung. "
     "Zahlen vor Verwendung prüfen."
 )
 UNVERIFIED = " *(unbelegt)*"
@@ -25,10 +25,21 @@ def cell(text: str) -> str:
 
 
 def cite(ids: list[int], memo: Memo) -> str:
-    """Render source ids as clickable footnote-style links, e.g. ` [[1]](https://...)`."""
+    """Render source ids as clickable links (web) or plain markers (documents), e.g. ` [[1]](https://...)`."""
     by_id = {s.id: s for s in memo.sources}
-    links = [f"[[{i}]]({by_id[i].url})" for i in ids if i in by_id]
+    links = [
+        f"[[{i}]]({by_id[i].url})" if by_id[i].url else f"\\[{i}\\]"
+        for i in ids if i in by_id
+    ]
     return (" " + "".join(links)) if links else ""
+
+
+def source_line(src: Source) -> str:
+    """One entry of the sources list."""
+    if src.is_document:
+        page = f", S. {src.page}" if src.page else ""
+        return f"{src.id}. 📄 {esc(src.title)} ({src.document}{page}, hochgeladenes Dokument)"
+    return f"{src.id}. [{esc(src.title)}]({src.url})"
 
 
 def claim_md(claim: Claim, memo: Memo) -> str:
@@ -113,7 +124,7 @@ def render_markdown(memo: Memo) -> str:
     lines.append("")
 
     lines += ["## 10. Quellen", ""]
-    lines += [f"{src.id}. [{esc(src.title)}]({src.url})" for src in sorted(memo.sources, key=lambda x: x.id)]
+    lines += [source_line(src) for src in sorted(memo.sources, key=lambda x: x.id)]
     if not memo.sources:
         lines.append("Keine Quellen gesammelt. Memo gilt als unbelegt.")
     if memo.research_log:
