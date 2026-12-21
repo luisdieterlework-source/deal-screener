@@ -38,7 +38,7 @@ def _load_secrets_into_env() -> None:
     load_dotenv()
     try:
         for key in ("ANTHROPIC_API_KEY", "DEAL_SCREENER_MODEL", "DEAL_SCREENER_MAX_TOOL_CALLS",
-                    "DEAL_SCREENER_MAX_TOKENS", "DEAL_SCREENER_MAX_BUDGET_USD"):
+                    "DEAL_SCREENER_MAX_TOKENS", "DEAL_SCREENER_MAX_BUDGET_USD", "DEAL_SCREENER_ACCESS_CODE"):
             if key in st.secrets and key not in os.environ:
                 os.environ[key] = str(st.secrets[key])
     except FileNotFoundError:  # no secrets.toml locally
@@ -51,6 +51,22 @@ def show_memo(memo: Memo, markdown: str) -> None:
     c1.download_button("⬇ PDF", render_pdf(memo), f"{slug}.pdf", "application/pdf", width="stretch")
     c2.download_button("⬇ Markdown", markdown, f"{slug}.md", "text/markdown", width="stretch")
     st.markdown(markdown)
+
+
+DATA_NOTICE = ("Hochgeladene Dokumente werden zur Auswertung an die Anthropic-API gesendet. Diese App "
+               "speichert sie nicht. Für vertrauliche Unterlagen (z. B. unter NDA) bitte eine eigene "
+               "Installation nutzen, nicht diese öffentliche Demo.")
+
+
+def _access_ok() -> bool:
+    """Optional access code for a public deployment: runs cost API credits, examples stay free."""
+    code = os.environ.get("DEAL_SCREENER_ACCESS_CODE", "").strip()
+    if not code:
+        return True
+    if st.session_state.get("access_code", "") == code:
+        return True
+    st.error("Für eigene Läufe ist ein Zugangscode nötig (Seitenleiste). Die Beispiele sind frei.")
+    return False
 
 
 def _triage_reason(item: TriageItem) -> str:
@@ -140,7 +156,11 @@ with st.sidebar:
             st.session_state["triage_result"] = result_from_json(EXAMPLE_TRIAGE.read_text(encoding="utf-8"))
             st.session_state["triage_seconds"] = None
     st.divider()
-    st.caption("Keine Anlageberatung. Nur öffentliche Quellen; Unbekanntes wird als unbekannt markiert.")
+    if os.environ.get("DEAL_SCREENER_ACCESS_CODE", "").strip():
+        st.text_input("Zugangscode für eigene Läufe", type="password", key="access_code")
+    st.caption("Keine Anlageberatung. Ergebnisse sind eine Ersteinschätzung durch KI und können Fehler "
+               "enthalten; jede Zahl nennt ihre Quelle. Unbekanntes wird als unbekannt markiert.")
+    st.caption(DATA_NOTICE)
 
 tab_memo, tab_triage = st.tabs(["Einzel-Memo", "Deal-Flow-Triage"])
 
@@ -158,13 +178,15 @@ with tab_memo:
             st.caption(
                 "Jahresabschlüsse gibt es kostenlos auf unternehmensregister.de (manuell herunterladen). "
                 "Zahlen aus hochgeladenen Abschlüssen haben Vorrang vor Presseangaben. "
-                "Bitte keine vertraulichen Unterlagen in diese öffentliche Demo laden."
+                "Keine vertraulichen Unterlagen in diese öffentliche Demo laden (Hinweis in der Seitenleiste)."
             )
         model_label = st.radio("Modell", list(MODELS), horizontal=True)
         submitted = st.form_submit_button("Screen", type="primary")
 
     if submitted:
         try:
+            if not _access_ok():
+                st.stop()
             settings = Settings.from_env()
         except ConfigError as exc:
             st.error(str(exc))
@@ -216,12 +238,15 @@ with tab_triage:
                                           accept_multiple_files=True, key="triage_uploads")
         use_test = st.checkbox(f"Fiktive Testdaten verwenden ({len(list(TEST_TEASERS.glob('*.pdf')))} Teaser, "
                                "gemischt: Direkt, Seed, Fonds, Sonstiges)", value=False)
-        st.caption("Bitte keine vertraulichen Unterlagen in diese öffentliche Demo laden.")
+        st.caption("Die Testdaten sind frei erfunden (Firmen, Personen, Zahlen). Keine vertraulichen "
+                   "Unterlagen in diese öffentliche Demo laden (Hinweis in der Seitenleiste).")
         triage_model = st.radio("Modell", list(MODELS), horizontal=True, key="triage_model")
         run_triage = st.form_submit_button("Triage starten", type="primary")
 
     if run_triage:
         try:
+            if not _access_ok():
+                st.stop()
             t_settings = dataclasses.replace(Settings.from_env(), model=MODELS[triage_model])
         except ConfigError as exc:
             st.error(str(exc))
