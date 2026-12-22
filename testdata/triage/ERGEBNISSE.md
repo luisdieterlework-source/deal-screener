@@ -1,5 +1,8 @@
 # Ergebnisse der Triage-Läufe
 
+> Kosten in dieser Datei und im Stresstest sind etwas zu hoch: Bis Dezember 2026 zählte das Tool den ersten Schritt jeder
+> Bewertung doppelt. Die Urteile sind davon nicht betroffen.
+
 Läufe 1–10 prüften gegen ein Mandat und eine Rolle (Dateien in `archiv_mandat/`). Seit Lauf 11 zählt jede
 Opportunity für sich. Die Ergebnisse vorher und nachher sind nicht direkt vergleichbar.
 

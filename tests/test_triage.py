@@ -23,10 +23,11 @@ def item(**kw) -> dict:
     return base | kw
 
 
-def reply(data: dict) -> list:
+def reply(data: dict, turn: int = 1) -> list:
     text = "```json\n" + json.dumps(data, ensure_ascii=False) + "\n```"
     return [ResultMessage(subtype="success", duration_ms=1, duration_api_ms=1, is_error=False,
-                          num_turns=1, session_id="s", total_cost_usd=0.02, result=text)]
+                          num_turns=1, session_id="s", total_cost_usd=0.02 * turn,   # the SDK reports a running total
+                          result=text)]
 
 
 def factory_for(replies: dict[str, dict]):
@@ -36,7 +37,7 @@ def factory_for(replies: dict[str, dict]):
             await super().query(prompt)
             # Step 1 names the document; step 2 (verdict) reuses the same document.
             self.name = next((n for n in replies if n in prompt), getattr(self, "name", None))
-            self.turns = [reply(replies[self.name])]
+            self.turns = [reply(replies[self.name], len(self.prompts))]
     return lambda options: Client(options, [])
 
 

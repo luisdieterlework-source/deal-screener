@@ -39,3 +39,9 @@ Recht. Mit neutralem Fülltext in 3 von 3 Wiederholungen gefunden.
 - 4 von 36 Urteilen schwanken weiter (S03, S07, S08, S17), weil das Modell Qualität oder Risiko um eine Stufe anders setzt.
 - Scans ohne Text werden gemeldet, nicht gelesen. Outlook-Dateien (.msg) gehen nicht, nur .eml.
 - Nach der letzten Änderung (nichts streichen) liefen C12 und die Tests erneut, nicht der ganze Satz.
+
+## Arbeitsmodell Opus (Dezember 2026)
+
+Ein Lauf mit Opus nach Einführung des ARR-Maßstabs: kein guter Deal verloren, kein schwacher Fall durchgewinkt, 14 von 14
+Problemen gefunden, beide Dubletten erkannt, 6,90 $. Prüfer-Test: 24/24 Fehler erkannt, 24/24 richtige Aussagen bestätigt
+(Sonnet am gleichen Stand: 24/24 und 22/24). Buyer-Box-Test: 44/44.

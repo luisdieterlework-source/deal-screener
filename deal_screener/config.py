@@ -6,7 +6,7 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-DEFAULT_MODEL = "claude-sonnet-5-5"
+DEFAULT_MODEL = "claude-opus-5-5"
 DEFAULT_MAX_TOOL_CALLS = 30
 DEFAULT_MAX_TOKENS = 400_000
 

@@ -96,7 +96,7 @@ python -m deal_screener triage teaser/*.pdf --role fo --criteria testdata/triage
 **Test set.** `testdata/triage/` holds 16 fictional teasers (direct deals, a carve-out, seed rounds,
 a token sale, real estate, funds) with rough expectations fixed before the first run and hidden problems
 (customer concentration, adjusted vs. reported EBITDA, hockey-stick plan, standalone costs). Check a run with
-`python testdata/triage/evaluate.py triage/triage.json --role fo`. Latest results (Sonnet, about
+`python testdata/triage/evaluate.py triage/triage.json --role fo`. Results of that run (Sonnet, up to
 $1.35 per 16 documents and role): all clear cases as expected (13/13 family office, 9/9 private equity), all
 hidden problems found, 16/16 clearly missed criteria recognised. Log: [testdata/triage/ERGEBNISSE.md](testdata/triage/ERGEBNISSE.md). The expectations come from
 the tool's author, so this is a sanity check, not independent proof (see Limitations).
@@ -155,7 +155,7 @@ never read from anywhere else and never logged; `Settings.__repr__` hides it.
 | Variable | Default | Meaning |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | (required) | Anthropic API key. A missing key fails fast with a clear message. |
-| `DEAL_SCREENER_MODEL` | `claude-sonnet-5-5` | Any Claude model id. |
+| `DEAL_SCREENER_MODEL` | `claude-opus-5-5` | Any Claude model id (command line only). |
 | `DEAL_SCREENER_MAX_TOOL_CALLS` | `30` | Searches plus page reads per run. |
 | `DEAL_SCREENER_MAX_TOKENS` | `400000` | Input + cache-write + output tokens per run (cache reads excluded). |
 | `DEAL_SCREENER_MAX_BUDGET_USD` | empty | Optional hard cost ceiling per run. |
@@ -243,9 +243,8 @@ and 3.13.
 - **Cache reads are excluded from the token count.** Each turn re-reads the cached conversation.
   Counting those reads would hit the limit after a few turns without reflecting real cost (cache
   reads are billed at about a tenth of the input price). The optional USD ceiling covers total cost.
-- **Default model `claude-sonnet-5-5`.** The brief asked for `claude-sonnet-5`. At the time of
-  writing, the verified Sonnet model id is `claude-sonnet-5-5`, so that is the default. Change it
-  with `DEAL_SCREENER_MODEL`.
+- **One model, no choice in the app: `claude-opus-5-5`.** Sonnet and Fable were tested on the same files. Users should
+  not have to pick a model. `DEAL_SCREENER_MODEL` changes it for the command line only.
 - **No database, login or queue.** One run produces one memo. Files and downloads are enough for
   this scope.
 - **No python-dotenv.** A 15-line `.env` loader avoids a dependency, and it never overrides real
