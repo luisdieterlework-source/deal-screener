@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import io
 
-from deal_screener.triage import GROUPS, TriageItem, TriageResult, group_of, ticket_of
+from deal_screener.triage import GROUPS, TriageItem, TriageResult, group_of, ticket_of, verdict_doubt
 
 ICON = {"Starkes Interesse": "🟢", "Prüfen": "🟡", "Aussortieren": "🔴"}
 
@@ -26,6 +26,7 @@ COLUMNS = [
     ("Renditerechnung (Code)", lambda i: i.returns.summary() if i.returns else ""),
     ("Rendite-Einordnung", lambda i: i.return_view),
     ("Pro", lambda i: i.pro), ("Contra", lambda i: i.contra), ("Warnungen", lambda i: "; ".join(i.warnings)),
+    ("Zweite Prüfung", lambda i: "\n".join([check_line(i), *check_findings(i)]).strip()),
     ("Nächste Frage", lambda i: i.next_question), ("Investment Case", lambda i: i.investment_case),
     ("Identität (unbestätigt)", lambda i: i.identity_guess),
     ("Zahlen nicht im Dokument", lambda i: ", ".join(i.unverified_numbers)), ("Fehler", lambda i: i.error),
@@ -37,7 +38,7 @@ COLUMN_WIDTHS = {"Vergleichsgruppe": 16, "Rang": 6, "Projekt": 22, "Datei": 26, 
                  "Umsatz (Mio.)": 10, "Ticket (Mio.)": 10, "Urteil": 16, "Grund": 35,
                  "Score": 7, "Score-Matrix": 60, "Kriterien (nur Abgleich)": 30,
                  "Kriterien im Detail": 45, "Kernzahlen": 40, "Bewertung": 30, "Wachstumsstory": 35,
-                 "Renditerechnung (Code)": 50, "Rendite-Einordnung": 35, "Pro": 40, "Contra": 40, "Warnungen": 50,
+                 "Renditerechnung (Code)": 50, "Rendite-Einordnung": 35, "Pro": 40, "Contra": 40, "Warnungen": 50, "Zweite Prüfung": 45,
                  "Nächste Frage": 35, "Investment Case": 50, "Identität (unbestätigt)": 25,
                  "Zahlen nicht im Dokument": 20, "Fehler": 25}
 
@@ -104,6 +105,28 @@ def criteria_line(item: TriageItem) -> str:
     return "; ".join(parts)
 
 
+def check_line(item: TriageItem) -> str:
+    """Second checker in one line: '9 Aussagen geprüft: 8 belegt, 1 Warnung gestrichen'."""
+    if item.check_error:
+        return f"Zweite Prüfung fehlt ({item.check_error})"
+    checks = item.claim_checks
+    if not checks:
+        return ""
+    def count(status: str, warnings: bool | None = None) -> int:
+        return sum(c.status == status and (warnings is None or (c.field == "Warnung") == warnings) for c in checks)
+    parts = [f"{count('belegt')} belegt", f"{count('ungenau')} korrigiert", f"{count('falsch', True)} Warnung(en) gestrichen",
+             f"{count('falsch', False)} Begründung(en) falsch", f"{count('nicht geprüft')} nicht geprüft"]
+    text = f"{len(checks)} Aussagen geprüft: " + ", ".join(x for x in parts if not x.startswith("0 "))
+    return text + (". Urteil bitte selbst prüfen" if verdict_doubt(item) else "")
+
+
+def check_findings(item: TriageItem) -> list[str]:
+    """What the second checker objected to, including the dropped warnings."""
+    label = {"falsch": "falsch", "ungenau": "ungenau"}
+    return [f"{c.field} {label[c.status]}{' (gestrichen)' if c.status == 'falsch' and c.field == 'Warnung' else ''}: "
+            f"{c.text} → {c.note or 'nicht im Dokument'}" for c in item.claim_checks if c.status in label]
+
+
 def no_return_reason(item: TriageItem) -> str:
     if item.deal_type in ("Direktbeteiligung", "Wachstum") and item.returns is not None and item.returns.reason:
         return item.returns.reason
@@ -156,11 +179,17 @@ def render_triage_markdown(result: TriageResult) -> str:
                 f"- **Renditerechnung (Code):** {_esc(i.returns.summary() if i.returns else 'nicht berechnet')}",
                 f"- **Einordnung:** {_esc(i.return_view)}"]
         out += [f"- ⚠ {_esc(w)}" for w in i.warnings]
+        if check_line(i):
+            out.append(f"- **Zweite Prüfung:** {_esc(check_line(i))}")
         out.append(f"- **Nächste Frage:** {_esc(i.next_question)}")
     flagged = [i for i in items if i.warnings and i not in kept(items)]
     if flagged:
         out += ["", "## Warnungen bei den übrigen Anfragen", ""]
         out += [f"- **{_esc(i.project)}:** {_esc('; '.join(i.warnings))}" for i in flagged]
+    objections = [(i, f) for i in items for f in check_findings(i)]
+    if objections:
+        out += ["", "## Einwände der zweiten Prüfung", ""]
+        out += [f"- **{_esc(i.project)}:** {_esc(f)}" for i, f in objections]
     checks = [i for i in items if i.unverified_numbers or i.error]
     if checks:
         out += ["", "## Prüfhinweise", ""]
@@ -273,6 +302,15 @@ def render_triage_pdf(result: TriageResult) -> bytes:
     flagged = " · ".join(f"{i.project} {'; '.join(i.unverified_numbers)}" for i in items if i.unverified_numbers)
     if flagged:
         story += [Spacer(1, 4), p(f"Zahlen nicht im Dokument gefunden, bitte prüfen: {flagged}", small)]
+    total = sum(len(i.claim_checks) for i in items)
+    if total:
+        bad = [i.project for i in items if verdict_doubt(i)]
+        dropped = sum(c.status == "falsch" and c.field == "Warnung" for i in items for c in i.claim_checks)
+        fixed = sum(c.status == "ungenau" for i in items for c in i.claim_checks)
+        story += [Spacer(1, 4), p(f"Zweite Prüfung: {total} Aussagen gegen das Dokument geprüft, {fixed} korrigiert, "
+                                  f"{dropped} Warnung(en) gestrichen."
+                                  + (f" Begründung falsch, Urteil bitte selbst prüfen: {', '.join(bad)}." if bad else "")
+                                  + " Details im Excel.", small)]
     story += [Spacer(1, 4), p(RETURN_LEGEND, small),
               p(SCORE_LEGEND, small),
               p("Ersteinschätzung, keine Investitionsentscheidung und keine Anlageberatung. Aussagen aus Teasern "

@@ -20,7 +20,8 @@ from deal_screener.render_md import render_markdown
 from deal_screener.render_pdf import render_pdf
 from deal_screener.roles import ROLES
 from deal_screener.triage import DEAL_TYPES, TriageResult, filter_items, result_from_json, triage
-from deal_screener.triage_render import (ICON, RETURN_LEGEND, SCORE_LEGEND, by_group, criteria_line, facts_line, kept, number_note,
+from deal_screener.triage_render import (ICON, RETURN_LEGEND, SCORE_LEGEND, by_group, check_findings, check_line,
+                                         criteria_line, facts_line, kept, number_note,
                                          reject_reason, render_triage_markdown, render_triage_pdf,
                                          render_triage_xlsx, returns_line, score_text)
 
@@ -122,6 +123,9 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
             c1, c2 = st.columns(2)
             c1.markdown(f"**Contra:** {i.contra}")
             c2.markdown(f"**Nächste Frage:** {i.next_question}")
+            if check_line(i):
+                st.caption(f"🛡 {_md(check_line(i))}",
+                           help="Eine zweite, unabhängige KI vergleicht jede Aussage mit dem Dokument.")
             if number_note(i):
                 st.caption(f"🔎 {number_note(i)}")
             if i.scores is not None and i.scores.criteria():
@@ -138,6 +142,9 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
             if i.warnings:
                 with st.expander(f"⚠ Prüfhinweise ({len(i.warnings)})"):
                     st.markdown("\n".join(f"- {w}" for w in i.warnings))
+            if check_findings(i):
+                with st.expander(f"🛡 Einwände der zweiten Prüfung ({len(check_findings(i))})"):
+                    st.markdown("\n".join(f"- {_md(x)}" for x in check_findings(i)))
     st.subheader(f"Aussortiert ({len(out)})")
     if out:
         rows = ["| Projekt | Typ | Grund |", "|---|---|---|"]

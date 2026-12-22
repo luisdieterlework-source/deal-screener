@@ -84,7 +84,7 @@ async def test_triage_runs_each_document_and_ranks():
     res = await triage(docs, SETTINGS, on_event=events.append,
                        client_factory=factory_for(replies))
     assert [i.project for i in res.items] == ["Beta", "Alpha"]
-    assert res.items[0].file == "B.pdf" and round(res.cost_usd, 2) == 0.08   # 2 turns per document
+    assert res.items[0].file == "B.pdf" and round(res.cost_usd, 2) == 0.12   # 2 turns plus the second check per document
     assert res.items[0].returns is not None and not res.items[0].returns.applicable
     assert any("scan.pdf" in e.message for e in events)
     md = render_triage_markdown(res)
@@ -284,7 +284,7 @@ async def test_criteria_are_compared_after_the_verdict_and_change_nothing():
     docs = [Document("A.pdf", ["Teaser Umsatz 42,3 Mio. Kaufpreis 6,0x"])]
     make = lambda o: Client(o, [])   # noqa: E731
     with_c = await triage(docs, SETTINGS, client_factory=make, criteria="Region: nur DACH")
-    assert ["DACH" in p for p in prompts] == [False, False, True]     # unseen until the verdict is fixed
+    assert ["DACH" in p for p in prompts] == [False, False, True, False]   # unseen until the verdict is fixed
     without = await triage(docs, SETTINGS, client_factory=make)
     a, b = with_c.items[0], without.items[0]
     assert (a.decision, a.score, a.rank) == (b.decision, b.score, b.rank) and not b.criteria_checks

@@ -351,6 +351,7 @@ def build_triage_prompt(doc: Document) -> str:
 # --- checks done in code ---------------------------------------------------------------------
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+_CHECKER_NOTE = re.compile(r"\s*\[Prüfer: .*?\]", re.S)   # already checked by the second run
 _PAGE_REF = re.compile(r"\bS\.\s*\d+(?:\s*[-–,]\s*\d+)*")
 _AMOUNT = re.compile(r"\d+(?:,\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?")   # no chapter numbers such as 2.2
 _YEAR = re.compile(r"(?:19|20)\d{2}")
@@ -398,7 +399,7 @@ def find_unverified_numbers(item: TriageItem, doc: Document, computed: str = "")
     figures = [part for text in (*item.key_figures, item.valuation, item.return_view) for part in text.split(";")]
     # prose: split into clauses, so "(berechnet)" excuses only its own clause and not the whole sentence
     prose = [part for text in (item.pro, item.contra, *item.warnings, item.investment_case, item.decision_reason)
-             for part in re.split(r"[;:]\s+|,\s+(?!berechnet)|\.\s+(?=[A-ZÄÖÜ])", _PAGE_REF.sub("", text))]
+             for part in re.split(r"[;:]\s+|,\s+(?!berechnet)|\.\s+(?=[A-ZÄÖÜ])", _PAGE_REF.sub("", _CHECKER_NOTE.sub("", text)))]
     missing: list[str] = []
     for part in figures + prose:
         if "berechnet" in part:
@@ -426,24 +427,26 @@ def claims_of(item: TriageItem) -> list[tuple[str, str]]:
 
 
 def apply_claim_checks(item: TriageItem, checks: list[ClaimCheck]) -> None:
-    """Drop warnings the document refutes, append corrections to inexact ones. The verdict stays as it is;
-    `verdict_doubt` tells the reader when its own reasoning did not survive the check."""
+    """Drop warnings the document refutes; append the checker's correction to everything else that is inexact.
+
+    Verdict and score stay as they are: `verdict_doubt` tells the reader when their reasons did not hold.
+    """
     item.claim_checks = checks
-    if not checks:
-        return
-    by_text = {c.text: c for c in checks if c.field == "Warnung"}
-    kept_warnings = []
-    for w in item.warnings:
-        c = by_text.get(w)
-        if c is not None and c.status == "falsch":
-            continue
-        kept_warnings.append(f"{w} [Korrektur: {c.note}]" if c is not None and c.status == "ungenau" and c.note else w)
-    item.warnings = kept_warnings
+    found = {(c.field, c.text): c for c in checks}
+
+    def corrected(name: str, text: str) -> str:
+        c = found.get((name, text))
+        return f"{text} [Prüfer: {c.note}]" if c and c.status in ("ungenau", "falsch") and c.note else text
+
+    item.decision_reason = corrected("Grund", item.decision_reason)
+    item.pro, item.contra = corrected("Pro", item.pro), corrected("Contra", item.contra)
+    item.warnings = [corrected("Warnung", w) for w in item.warnings
+                     if not ((c := found.get(("Warnung", w))) and c.status == "falsch")]
 
 
 def verdict_doubt(item: TriageItem) -> list[ClaimCheck]:
-    """Reason, pro and contra that did not hold: the reader should re-check the verdict."""
-    return [c for c in item.claim_checks if c.field != "Warnung" and c.status in ("falsch", "ungenau")]
+    """Reason, pro and contra that are wrong: the reader should re-check the verdict."""
+    return [c for c in item.claim_checks if c.field != "Warnung" and c.status == "falsch"]
 
 
 def group_of(item: TriageItem) -> str:

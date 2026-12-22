@@ -51,6 +51,9 @@ STATUS
 
 REGELN
 - Lies auch Fußnoten, Tabellen und den Text rund um die genannte Seite. Rechne Zahlen nach.
+- Besteht eine Aussage aus mehreren Teilen (Semikolon, "und"), prüfe jeden Teil für sich. Ist ein Teil falsch, der Rest
+  aber richtig, ist der Status "ungenau" und "note" nennt den falschen Teil.
+- Behauptet die Aussage einen Widerspruch, lies die ganze Stelle: Erklärt das Dokument ihn selbst, ist dieser Teil falsch.
 - Prüfe jede einzelne Zahl, jeden Namen und jede Richtung (steigt/fällt, unter/über, vor/nach).
 - Einschätzungen ("kann riskant sein", "dünn", "großzügig") sind erlaubt. Prüfe nur die Tatsachen, auf denen sie beruhen.
   Eine Einschätzung ohne falsche Tatsache ist "belegt".
@@ -76,9 +79,20 @@ def _squash(s: str) -> str:
 
 
 def find_quote(quote: str, doc: Document) -> list[int]:
-    """Pages that contain the quote, ignoring spaces, line breaks and punctuation."""
+    """Pages that contain the quote, ignoring spaces, line breaks and punctuation.
+
+    Table rows are often quoted with gaps ("EBITDA-Marge 12,7 % ... 13,1 %"): with three or more words, they
+    also count if they appear in this order close together.
+    """
     q = _squash(quote)
-    return [n for n, page in enumerate(doc.pages, 1) if len(q) >= 6 and q in _squash(page)]
+    if len(q) < 4:
+        return []
+    exact = [n for n, page in enumerate(doc.pages, 1) if q in _squash(page)]
+    words = [w for w in re.findall(r"[\w.,]*\w", quote.lower())]
+    if exact or len(words) < 3:
+        return exact
+    row = re.compile(r"\b" + r"\b.{0,60}?\b".join(map(re.escape, words)) + r"\b", re.S)
+    return [n for n, page in enumerate(doc.pages, 1) if row.search(page.lower())]
 
 
 def cited_pages(text: str) -> set[int]:
