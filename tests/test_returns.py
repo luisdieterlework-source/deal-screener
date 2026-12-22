@@ -106,4 +106,15 @@ def test_plain_text_reads_like_a_sentence():
                         0, target_irr=0.12)
     text = r.plain_text()
     assert text.startswith("Zum verlangten Preis (18,8-faches EBITDA) bringt der Deal rund")
-    assert "(Ziel: 12 %)" in text and text.endswith("Preis zu hoch.")
+    assert "(Maßstab: 12 %)" in text and text.endswith("Preis zu hoch.")
+
+
+def test_assess_returns_adds_credit_only_for_majorities():
+    from deal_screener.returns import DealInputs, assess_returns
+
+    base = dict(enterprise_value=45, ebitda=7, ebitda_history=[6, 6.5, 7])
+    majority = assess_returns(DealInputs(stake=0.7, **base))
+    assert majority.leverage == 0 and majority.target_irr == 0.12
+    assert majority.credit_irr > majority.base.irr and "Mit Kredit" in majority.plain_text()
+    minority = assess_returns(DealInputs(stake=0.3, **base))
+    assert minority.credit_irr is None and "Mit Kredit" not in minority.plain_text()

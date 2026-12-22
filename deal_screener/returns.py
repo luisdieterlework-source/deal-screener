@@ -17,6 +17,8 @@ DEFAULT_CAPEX_SHARE = 0.15  # of EBITDA, if the document gives no capex
 MAX_DEBT_SHARE_OF_EV = 0.65
 GROWTH_CAP = (-0.15, 0.15)  # base-case growth is clipped to this range
 DEFAULT_MAX_EXIT_MULTIPLE = 8.0  # exit at the entry multiple, but never above this (x EBITDA)
+BENCHMARK_IRR = 0.12             # yardstick for the price limit, the same for every opportunity
+CREDIT_LEVERAGE = 3.5            # x EBITDA, for the second return figure "with credit"
 PRICE_SEARCH = (1.0, 30.0)       # range for the price limit search (x EBITDA)
 
 
@@ -68,6 +70,8 @@ class ReturnResult(BaseModel):
     plan: ReturnCase | None = None
     cash_yield: float | None = None   # year-1 free cash flow / equity value (100 %)
     target_irr: float | None = None
+    credit_irr: float | None = None       # base case with acquisition debt (majority deals only)
+    credit_leverage: float | None = None  # x EBITDA used for credit_irr
     max_entry_multiple: float | None = None  # highest entry multiple that still reaches target_irr (base case)
 
     def summary(self) -> str:
@@ -89,24 +93,32 @@ class ReturnResult(BaseModel):
             parts.append(f"freier Cashflow Jahr 1: {_pct(self.cash_yield)} des Eigenkapitals")
         if self.target_irr is not None:
             parts.append(self.price_limit_text())
+        if self.credit_irr is not None:
+            parts.append(f"mit Kredit ({_de(self.credit_leverage)}x EBITDA): IRR {_pct(self.credit_irr)}")
         return "; ".join(parts)
 
     def plain_text(self) -> str:
         """The return check in plain language, for readers without a finance model in their head."""
+        text = self._plain_base()
+        if text and self.credit_irr is not None:
+            text += f" Mit Kredit wären es rund {_pct(self.credit_irr)} pro Jahr, bei höherem Risiko."
+        return text
+
+    def _plain_base(self) -> str:
         if not self.applicable or self.base is None:
             return ""
         irr = f"rund {_pct(self.base.irr)} pro Jahr" if self.base.irr is not None else "keinen Gewinn"
         text = f"Zum verlangten Preis ({_de(self.entry_multiple)}-faches EBITDA) bringt der Deal {irr}"
         if self.target_irr is None:
             return text + "."
-        text += f" (Ziel: {_pct(self.target_irr)})."
+        text += f" (Maßstab: {_pct(self.target_irr)})."
         m = self.max_entry_multiple
         if m is None:
-            return text + " Das Ziel wird zu keinem sinnvollen Preis erreicht."
+            return text + " Der Maßstab wird zu keinem sinnvollen Preis erreicht."
         if m >= PRICE_SEARCH[1]:
-            return text + f" Das Ziel wird auch über dem {_de(PRICE_SEARCH[1])}-fachen noch erreicht. Preis passt."
+            return text + f" Der Maßstab wird auch über dem {_de(PRICE_SEARCH[1])}-fachen noch erreicht. Preis passt."
         ok = (self.entry_multiple or 0) <= m + 1e-9
-        return text + (f" Bis zu einem Preis vom {_de(m)}-fachen wird das Ziel noch erreicht. "
+        return text + (f" Bis zu einem Preis vom {_de(m)}-fachen wird der Maßstab noch erreicht. "
                        + ("Preis passt." if ok else "Preis zu hoch."))
 
     def price_limit_text(self) -> str:
@@ -212,6 +224,16 @@ def compute_returns(inputs: DealInputs, leverage: float,
                         equity_ticket=ticket,
                         stake=stake, debt_at_entry=debt, base=base_case, plan=plan_case,
                         cash_yield=fcf1 / equity_100 if equity_100 > 0 else None, **base)
+
+
+def assess_returns(inputs: DealInputs) -> ReturnResult:
+    """Return without credit (with price limit) and, for majority deals, the base-case IRR with credit."""
+    result = compute_returns(inputs, 0.0, target_irr=BENCHMARK_IRR)
+    if result.applicable and inputs.structure == "Anteilskauf" and (inputs.stake or 1.0) > 0.5:
+        credit = compute_returns(inputs, CREDIT_LEVERAGE)
+        if credit.applicable and credit.base:
+            result.credit_irr, result.credit_leverage = credit.base.irr, credit.leverage
+    return result
 
 
 def _price_limit(inputs: DealInputs, leverage: float, max_exit_multiple: float, target_irr: float) -> float | None:

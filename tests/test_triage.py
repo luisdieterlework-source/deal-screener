@@ -17,8 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def item(**kw) -> dict:
-    base = {"project": "Projekt X", "deal_type": "Direktbeteiligung", "mandate_fit": "passt",
-            "mandate_reason": "DACH, Ticket passt", "decision": "Prüfen", "score": 3,
+    base = {"project": "Projekt X", "deal_type": "Direktbeteiligung", "decision_reason": "Solide (S. 1)", "decision": "Prüfen", "score": 3,
             "key_figures": ["Umsatz 42,3 Mio. € (S. 1)"], "valuation": "6,0x EBITDA (S. 1)",
             "pro": "Breite Kundenbasis (S. 1)", "contra": "Preis hoch (S. 1)"}
     return base | kw
@@ -41,13 +40,26 @@ def factory_for(replies: dict[str, dict]):
     return lambda options: Client(options, [])
 
 
-def test_ranking_mandate_first_then_verdict_then_score():
-    items = [TriageItem(**item(project="A", mandate_fit="passt nicht", decision="Aussortieren", score=5)),
+def test_ranking_is_per_group_then_verdict_then_score():
+    items = [TriageItem(**item(project="A", decision="Aussortieren", score=5)),
              TriageItem(**item(project="B", decision="Prüfen", score=4)),
              TriageItem(**item(project="C", decision="Starkes Interesse", score=4)),
-             TriageItem(**item(project="D", decision="Prüfen", score=2))]
-    assert [i.project for i in rank_items(items)] == ["C", "B", "D", "A"]
-    assert [i.rank for i in items if i.project == "A"] == [4]
+             TriageItem(**item(project="S", deal_type="Seed/Venture", decision="Prüfen", score=5)),
+             TriageItem(**item(project="W", deal_type="Wachstum", decision="Prüfen", score=2))]
+    assert [(i.project, i.rank) for i in rank_items(items)] == [("C", 1), ("B", 2), ("W", 3), ("A", 4), ("S", 1)]
+
+
+def test_filter_hides_rows_but_keeps_unknown_and_rank():
+    from deal_screener.triage import filter_items
+
+    items = rank_items([TriageItem(**item(project="US", country="USA", ticket=60, revenue=70)),
+                        TriageItem(**item(project="DE", country="Deutschland", ticket=5, revenue=12)),
+                        TriageItem(**item(project="?", country="Deutschland"))])
+    before = [(i.project, i.rank, i.score) for i in items]
+    assert {i.project for i in filter_items(items, max_ticket=10)} == {"DE", "?"}
+    assert {i.project for i in filter_items(items, min_revenue=20)} == {"US", "?"}
+    assert [i.project for i in filter_items(items, countries=["USA"])] == ["US"]
+    assert filter_items(items) == items and before == [(i.project, i.rank, i.score) for i in items]
 
 
 def test_unverified_numbers_flags_invented_values_only():
@@ -58,25 +70,25 @@ def test_unverified_numbers_flags_invented_values_only():
     bad = TriageItem(**item(key_figures=["EBITDA 9,9 Mio. € (S. 1)"], valuation="nicht genannt"))
     assert find_unverified_numbers(bad, doc) == ["9,9"]
     target = TriageItem(**item(key_figures=[], valuation="nicht genannt",
-                               return_view="Mandatsziel 12 % IRR kaum erreichbar"))
-    assert find_unverified_numbers(target, doc, mandate="Ziel 12 % IRR") == []
+                               return_view="Maßstab 12 % IRR kaum erreichbar"))
+    assert find_unverified_numbers(target, doc, computed="Maßstab 12 % IRR") == []
 
 
 async def test_triage_runs_each_document_and_ranks():
     docs = [Document("A.pdf", ["Teaser A Umsatz 42,3"]), Document("B.pdf", ["Teaser B Umsatz 42,3"]),
             Document("scan.pdf", [""])]
-    replies = {"A.pdf": item(project="Alpha", decision="Aussortieren", mandate_fit="passt nicht"),
+    replies = {"A.pdf": item(project="Alpha", decision="Aussortieren"),
                "B.pdf": item(project="Beta", decision="Starkes Interesse", score=5,
                              investment_case="Lohnt sich. Risiko X. Trotzdem gut.")}
     events = []
-    res = await triage(docs, "Mandat: DACH", SETTINGS, on_event=events.append,
+    res = await triage(docs, SETTINGS, on_event=events.append,
                        client_factory=factory_for(replies))
     assert [i.project for i in res.items] == ["Beta", "Alpha"]
     assert res.items[0].file == "B.pdf" and round(res.cost_usd, 2) == 0.08   # 2 turns per document
     assert res.items[0].returns is not None and not res.items[0].returns.applicable
     assert any("scan.pdf" in e.message for e in events)
     md = render_triage_markdown(res)
-    assert "| 1 | **Beta**" in md and "> Lohnt sich." in md
+    assert "| 1 | **Beta**" in md and "### Unternehmen" in md and "> Lohnt sich." in md
     assert render_triage_pdf(res).startswith(b"%PDF") and render_triage_xlsx(res)[:2] == b"PK"
 
 
@@ -85,48 +97,42 @@ async def test_broken_reply_becomes_error_item_not_crash():
         async def query(self, prompt):
             await super().query(prompt)
             self.turns = [reply({"oops": 1})]
-    res = await triage([Document("X.pdf", ["text"])], "Mandat", SETTINGS,
+    res = await triage([Document("X.pdf", ["text"])], SETTINGS,
                        client_factory=lambda o: Broken(o, []))
     assert res.items[0].error and res.items[0].decision == "Aussortieren"
 
 
 def test_evaluator_scores_answer_key_as_pass():
     sys.path.insert(0, str(ROOT / "testdata" / "triage"))
-    from evaluate import KEYS, evaluate
+    from evaluate import KEY, evaluate
 
     files = {p.name[:3]: p.name for p in (ROOT / "testdata" / "triage" / "teaser").glob("*.pdf")}
-    hidden_text = {"A04": "Ein Kunde 46 %", "A05": "berichtet nur 6 %", "A06": "Hockey-Stick-Plan",
-                   "A07": "Gründer ist Schlüsselperson", "A01": "Verkäufer will keinen Weiterverkauf",
-                   "A11": "Standalone-Kosten fehlen"}
-    assert len(files) == 16
-    for role, key in KEYS.items():
-        assert set(key["verdicts"]) == set(files), role
-        ordered = sorted(key["verdicts"].items(), key=lambda kv: kv[1]["mandate"] != "passt")
-        items = [{"file": files[code], "decision": exp["decision"], "mandate_fit": exp["mandate"], "rank": n,
-                  "contra": hidden_text.get(code, ""), "warnings": [], "unverified_numbers": []}
-                 for n, (code, exp) in enumerate(ordered, 1)]
-        passed, report = evaluate({"items": items, "tokens": 1}, role)
-        assert passed, report
+    assert len(files) == 16 and set(files) == {*KEY["keep"], *KEY["reject"], *KEY["open"]}
+    hidden = {"A04": "Ein Kunde 46 %", "A05": "berichtet nur 6 %", "A06": "Hockey-Stick-Plan",
+              "A07": "Gründer ist Schlüsselperson", "A11": "Standalone-Kosten fehlen"}
+    items = [{"file": name, "decision": "Aussortieren" if code in KEY["reject"] else "Prüfen", "rank": 1,
+              "decision_reason": "Grund", "contra": hidden.get(code, ""), "warnings": [], "unverified_numbers": []}
+             for code, name in files.items()]
+    passed, report = evaluate({"items": items, "tokens": 1})
+    assert passed, report
+    items[0]["decision_reason"] = "Ticket zu groß"
+    assert not evaluate({"items": items, "tokens": 1})[0]
 
 
-def test_roles_change_the_system_prompt():
-    from deal_screener.roles import ROLES
-    from deal_screener.triage import build_triage_system_prompt
+def test_prompt_judges_without_an_investor():
+    from deal_screener.triage import build_inputs_prompt, build_triage_system_prompt
 
-    fo, pe = (build_triage_system_prompt(ROLES[k]) for k in ("fo", "pe"))
-    assert "Family Office" in fo and "Ausschüttungsrendite" in fo
-    assert "Private-Equity" in pe and "Exit" in pe and fo != pe
-    assert all(r.load_example_mandate() for r in ROLES.values())
+    system = build_triage_system_prompt()
+    assert "Es gibt kein Mandat" in system and "Family Office" not in system
+    assert "mandat" not in build_inputs_prompt(Document("A.pdf", ["Text"])).lower()
 
 
 def test_project_label_is_stripped():
     from deal_screener.triage import TriageItem
 
-    item = TriageItem(project="Projektname: Lindenhof", deal_type="Direktbeteiligung", mandate_fit="passt",
-                      mandate_reason="", decision="Prüfen", score=3)
+    item = TriageItem(project="Projektname: Lindenhof", deal_type="Direktbeteiligung", decision="Prüfen", score=3)
     assert item.project == "Lindenhof"
-    keep = TriageItem(project="Projekt Alpenblick", deal_type="Direktbeteiligung", mandate_fit="passt",
-                      mandate_reason="", decision="Prüfen", score=3)
+    keep = TriageItem(project="Projekt Alpenblick", deal_type="Direktbeteiligung", decision="Prüfen", score=3)
     assert keep.project == "Projekt Alpenblick"
 
 
@@ -139,34 +145,32 @@ def test_example_triage_pdf_fits_one_page_with_price_limit():
     from deal_screener.triage import result_from_json
     from deal_screener.triage_render import render_triage_pdf
 
-    example = Path(__file__).resolve().parent.parent / "examples" / "triage" / "family_office.json"
+    example = Path(__file__).resolve().parent.parent / "examples" / "triage" / "beispiel.json"
     pdf = PdfReader(io.BytesIO(render_triage_pdf(result_from_json(example.read_text(encoding="utf-8")))))
     assert len(pdf.pages) == 1
     text = pdf.pages[0].extract_text()
-    assert "(Ziel: 12 %)" in text and "Aussortiert" in text and "Projektname:" not in text
+    assert "(Maßstab: 12 %)" in text and "Aussortiert" in text and "Projektname:" not in text
 
 
 def test_fund_gets_self_reported_note():
     from deal_screener.triage import TriageItem
     from deal_screener.triage_render import returns_line
 
-    fund = TriageItem(project="Fonds III", deal_type="Fonds", mandate_fit="passt", mandate_reason="",
-                      decision="Prüfen", score=3)
+    fund = TriageItem(project="Fonds III", deal_type="Fonds", decision="Prüfen", score=3)
     assert "Selbstauskunft" in returns_line(fund)
 
 
 def _scored_item(**kw):
     from deal_screener.triage import CriterionScore, ScoreCard, TriageItem
 
-    base = dict(project="X", deal_type="Direktbeteiligung", mandate_fit="passt", mandate_reason="passt",
-                decision="Prüfen", scores=ScoreCard(quality=CriterionScore(value=4, reason="q"),
+    base = dict(project="X", deal_type="Direktbeteiligung", decision="Prüfen", scores=ScoreCard(quality=CriterionScore(value=4, reason="q"),
                                                     risk=CriterionScore(value=3, reason="r"),
                                                     data=CriterionScore(value=5, reason="d")))
     base.update(kw)
     return TriageItem(**base)
 
 
-def test_scorecard_uses_code_for_mandate_and_price():
+def test_scorecard_uses_code_for_price():
     from deal_screener.returns import DealInputs, compute_returns
     from deal_screener.triage import apply_scorecard
 
@@ -174,17 +178,17 @@ def test_scorecard_uses_code_for_mandate_and_price():
     item.returns = compute_returns(DealInputs(enterprise_value=49, ebitda=2.6, ebitda_history=[1.9, 2.3, 2.6],
                                               stake=0.35), 0, target_irr=0.12)   # 18.8x asked, limit ~11.9x
     apply_scorecard(item)
-    assert item.scores.mandate.value == 5 and item.scores.mandate.source == "Code"
     assert item.scores.price.value == 1 and item.scores.price.source == "Code"   # 37 % above the limit
-    assert item.score == round((5 + 4 + 1 + 3 + 5) / 5, 1)
+    assert item.score == round((4 + 1 + 3 + 5) / 4, 1)
 
 
-def test_mandate_breach_caps_total():
-    from deal_screener.triage import apply_scorecard
+def test_weak_quality_or_risk_caps_total():
+    from deal_screener.triage import CriterionScore, apply_scorecard
 
-    item = _scored_item(mandate_fit="passt nicht", decision="Aussortieren")
+    item = _scored_item()
+    item.scores.risk = CriterionScore(value=1, reason="r")
     apply_scorecard(item)
-    assert item.score == 2.0          # mean would be (1+4+3+5)/4 = 3.25
+    assert item.score == 2.0          # mean would be (4+1+5)/3 = 3.3
 
 
 def test_price_bands():
@@ -203,7 +207,7 @@ def test_price_bands():
 def test_model_score_kept_without_model_criteria():
     from deal_screener.triage import TriageItem, apply_scorecard
 
-    item = TriageItem(project="X", deal_type="Fonds", mandate_fit="passt", mandate_reason="", decision="Prüfen",
+    item = TriageItem(project="X", deal_type="Fonds", decision="Prüfen",
                       score=3)
     apply_scorecard(item)
     assert item.score == 3
@@ -214,15 +218,13 @@ def test_unverified_numbers_accept_teur_to_millions():
     from deal_screener.triage import TriageItem, find_unverified_numbers
 
     doc = Document(name="p.pdf", pages=["Umsatzerlöse TEUR 160.242, EBITDA TEUR 12.517"])
-    item = TriageItem(project="X", deal_type="Direktbeteiligung", mandate_fit="passt", mandate_reason="",
-                      decision="Prüfen", key_figures=["Umsatz 160,2 Mio. € (S. 1)", "EBITDA 12,5 Mio. € (S. 1)",
+    item = TriageItem(project="X", deal_type="Direktbeteiligung", decision="Prüfen", key_figures=["Umsatz 160,2 Mio. € (S. 1)", "EBITDA 12,5 Mio. € (S. 1)",
                                                       "Marge 99,9 % (S. 1)"])
     assert find_unverified_numbers(item, doc) == ["99,9"]
 
 
 def _prose_item(**kw):
-    return TriageItem(project="X", deal_type="Direktbeteiligung", mandate_fit="passt", mandate_reason="",
-                      decision="Prüfen", **kw)
+    return TriageItem(project="X", deal_type="Direktbeteiligung", decision="Prüfen", **kw)
 
 
 def test_unverified_numbers_cover_pro_contra_warnings_and_case():
@@ -261,5 +263,5 @@ def test_number_flags_are_visible_in_pdf():
     from deal_screener.triage_render import render_triage_pdf
 
     item = _prose_item(rank=1, unverified_numbers=["22,0"])
-    text = PdfReader(io.BytesIO(render_triage_pdf(TriageResult(items=[item], role="Family Office")))).pages[0].extract_text()
-    assert "nicht im Dokument gefunden" in text and "#1 22,0" in text
+    text = PdfReader(io.BytesIO(render_triage_pdf(TriageResult(items=[item])))).pages[0].extract_text()
+    assert "nicht im Dokument gefunden" in text and "X 22,0" in text
