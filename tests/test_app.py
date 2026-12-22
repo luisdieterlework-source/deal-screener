@@ -88,6 +88,9 @@ def test_zip_upload_pause_and_stop_keep_finished_results(monkeypatch):
     at.text_area(key="triage_hints").set_value("Miete prüfen").run()
     _start(at)
     job = at.session_state["triage_job"]
+    deadline = time.monotonic() + 5
+    while not started and time.monotonic() < deadline:     # the run starts in the background
+        time.sleep(0.02)
     assert models == {DEFAULT_MODEL}                       # an old model setting does not change the app
     at.button(key="job_pause").click().run()
     assert job.control.paused and at.button(key="job_pause").label == "Fortsetzen"
