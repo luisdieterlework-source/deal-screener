@@ -33,6 +33,7 @@ def test_triage_result_renders_without_test_data_or_traffic_lights(monkeypatch):
     assert any(h.startswith("Nicht weiterverfolgen") for h in headers)
     assert any("nicht im Dokument gefunden" in c.value for c in at.caption)
     shown = " ".join([m.value for m in at.markdown] + [m.label for m in at.metric])
+    assert [r.label for r in at.radio] == ["Ihre Rolle"]                        # the role is the only choice
     cards = [e.label for e in at.expander if "· Score" in e.label]
     assert len(cards) == len(at.session_state["triage_result"].items)      # every opportunity folds on its own
     assert {"Score-Matrix", "Investment-Opportunität", "Dealflow-Triage"} <= {t.label for t in at.tabs}
@@ -64,10 +65,14 @@ def test_zip_upload_pause_and_stop_keep_finished_results(monkeypatch):
 
     from deal_screener import triage as t
 
-    started = []
+    from deal_screener.config import DEFAULT_MODEL
+
+    monkeypatch.setenv("DEAL_SCREENER_MODEL", "old-model")
+    started, models = [], set()
 
     async def fake_one(doc, settings, emit, *args):
         started.append((doc.name, args[-1]))
+        models.add(settings.model)
         if doc.name != "A.txt":
             await asyncio.sleep(60)
         emit(t.ProgressEvent("note", f"{doc.name}: Prüfen"))
@@ -83,6 +88,7 @@ def test_zip_upload_pause_and_stop_keep_finished_results(monkeypatch):
     at.text_area(key="triage_hints").set_value("Miete prüfen").run()
     _start(at)
     job = at.session_state["triage_job"]
+    assert models == {DEFAULT_MODEL}                       # an old model setting does not change the app
     at.button(key="job_pause").click().run()
     assert job.control.paused and at.button(key="job_pause").label == "Fortsetzen"
     time.sleep(0.5)

@@ -70,9 +70,9 @@ vertiefte Prüfung zu stecken?*
   zu einer änderbaren Kriterienliste. Eine fertige Liste geht auch direkt. Reiner Abgleich, kein Mandat.
 
 **Ablauf in zwei Stufen**
-1. **Triage pro Anfrage:** günstiges Modell (Sonnet), Dokument ist die Hauptquelle, kurze
+1. **Triage pro Anfrage:** Opus, Dokument ist die Hauptquelle, kurze
    Web-Prüfung (Existenz, offensichtliche Red Flags).
-2. **Vertiefung:** Top-Kandidaten per Klick als volles Memo (Opus plus Jahresabschluss).
+2. **Vertiefung:** Top-Kandidaten per Klick als volles Memo (plus Jahresabschluss).
 
 **Ergebnis pro Anfrage (eine Zeile)**
 

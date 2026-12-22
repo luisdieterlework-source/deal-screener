@@ -12,7 +12,7 @@ import streamlit as st
 from deal_screener.agent import ProgressEvent, ScreenResult, screen
 from deal_screener.buyer_box import BuyerBox, generate_buyer_box
 from deal_screener.cli import ICONS, slugify
-from deal_screener.config import ConfigError, Settings
+from deal_screener.config import DEFAULT_MODEL, ConfigError, Settings
 from deal_screener.documents import RECOMMENDED_DOCUMENTS, Document, DocumentError, read_document
 from deal_screener.envfile import load_dotenv
 from deal_screener.job import TriageJob
@@ -28,10 +28,6 @@ from deal_screener.triage_render import (RETURN_LEGEND, SCORE_LEGEND, by_group, 
 from deal_screener.uploads import UPLOAD_TYPES, expand_uploads
 
 EXAMPLES = Path(__file__).parent / "examples"
-MODELS = {
-    "Standard (Sonnet)": "claude-sonnet-5-5",
-    "Gründlich (Opus)": "claude-opus-5-5",
-}
 
 st.set_page_config(page_title="Deal Screener", page_icon="📊", layout="wide")
 
@@ -40,12 +36,17 @@ def _load_secrets_into_env() -> None:
     """Streamlit Cloud stores the key in st.secrets; the agent reads it from the env."""
     load_dotenv()
     try:
-        for key in ("ANTHROPIC_API_KEY", "DEAL_SCREENER_MODEL", "DEAL_SCREENER_MAX_TOOL_CALLS",
+        for key in ("ANTHROPIC_API_KEY", "DEAL_SCREENER_MAX_TOOL_CALLS",
                     "DEAL_SCREENER_MAX_TOKENS", "DEAL_SCREENER_MAX_BUDGET_USD", "DEAL_SCREENER_ACCESS_CODE"):
             if key in st.secrets and key not in os.environ:
                 os.environ[key] = str(st.secrets[key])
     except FileNotFoundError:  # no secrets.toml locally
         pass
+
+
+def _settings() -> Settings:
+    """The app always uses the one tested model, whatever an old secret or .env still says."""
+    return dataclasses.replace(Settings.from_env(), model=DEFAULT_MODEL)
 
 
 def show_memo(memo: Memo, markdown: str) -> None:
@@ -99,8 +100,7 @@ def buyer_box_input(role: Role) -> str:
             elif _access_ok():
                 try:
                     with st.spinner("Ordne den Text …"):
-                        box = asyncio.run(generate_buyer_box(
-                            raw, role, dataclasses.replace(Settings.from_env(), model=next(iter(MODELS.values())))))
+                        box = asyncio.run(generate_buyer_box(raw, role, _settings()))
                     st.session_state[f"box_{role.key}"] = box
                     st.session_state[key] = box.to_markdown(role.label)
                 except Exception as exc:  # the old criteria stay in place
@@ -293,21 +293,19 @@ with tab_memo:
                 "Zahlen aus hochgeladenen Abschlüssen haben Vorrang vor Presseangaben. "
                 "Keine vertraulichen Unterlagen in diese öffentliche Demo laden (Hinweis in der Seitenleiste)."
             )
-        model_label = st.radio("Modell", list(MODELS), horizontal=True)
         submitted = st.form_submit_button("Screen", type="primary")
 
     if submitted:
         try:
             if not _access_ok():
                 st.stop()
-            settings = Settings.from_env()
+            settings = _settings()
         except ConfigError as exc:
             st.error(str(exc))
             st.stop()
         if not url.strip():
             st.info("Bitte eine Firmen-Website eingeben.")
             st.stop()
-        settings = dataclasses.replace(settings, model=MODELS[model_label])
         documents: list[Document] = []
         files, problems = expand_uploads([(up.name, up.getvalue()) for up in uploads or []])
         for problem in problems:
@@ -364,7 +362,6 @@ with tab_triage:
         "Worauf soll das Tool achten? Zum Beispiel: Bei Filialketten prüfen, ob das EBITDA vor oder nach Miete ist."),
         help="Das Tool sieht sich diese Punkte bei jeder Opportunität gezielt an und antwortet darauf. Wünsche zu Region oder "
              "Größe gehören in die Buyer Box und ändern das Urteil nicht.")
-    triage_model = st.radio("Modell", list(MODELS), horizontal=True, key="triage_model")
     job: TriageJob | None = st.session_state.get("triage_job")
     run_triage = st.button("Triage starten", type="primary", disabled=job is not None)
 
@@ -372,7 +369,7 @@ with tab_triage:
         try:
             if not _access_ok():
                 st.stop()
-            t_settings = dataclasses.replace(Settings.from_env(), model=MODELS[triage_model])
+            t_settings = _settings()
         except ConfigError as exc:
             st.error(str(exc))
             st.stop()

@@ -43,7 +43,7 @@ async def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--ohne-zins", action="store_true")
-    parser.add_argument("--model", default="claude-sonnet-5-5")
+    parser.add_argument("--model", default="claude-opus-5-5")
     args = parser.parse_args()
     outcome = json.loads((HERE / "ausgang.json").read_text(encoding="utf-8"))
     failed = {c for c, o in outcome.items() if o == "Ausfall"}

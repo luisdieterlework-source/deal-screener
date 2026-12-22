@@ -31,7 +31,7 @@
 - **Oberfläche:** keine Ampelfarben, keine Testdaten in der App (Tests bleiben im Repo). ZIP-Upload, Pausieren, Beenden und
   ein Feld für zusätzliche Hinweise. Hinweise lenken den Blick, ändern aber nie den Maßstab.
 - **Wenige Entscheidungen:** Der Nutzer soll vor dem Start möglichst wenig wählen und klicken. Keine neuen Optionen ohne klaren
-  Nutzen. Fable wurde getestet und bewusst nicht als dritte Modelloption aufgenommen.
+  Nutzen. Ein Arbeitsmodell für alles: Opus. Keine Modellauswahl in der App (Sonnet und Fable wurden getestet).
 - **Vokabular:** auf PE-/FO-Niveau, ohne Buzzwords. "Opportunität" statt "Anfrage" oder "Unternehmen", "Weiterverfolgen",
   "Wesentliches Risiko", "Diligence-Frage". Reiter: "Investment-Opportunität" und "Dealflow-Triage".
 - **Software (SaaS):** nie am EBITDA messen, sondern an ARR, Wachstum, NRR, GRR, Rule of 40.
