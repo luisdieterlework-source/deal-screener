@@ -144,16 +144,50 @@ def strip_repeated_lines(pages: list[str]) -> list[str]:
     return ["\n".join(l for l in page.splitlines() if norm(l) not in noise).strip() for page in pages]
 
 
+FINANCE_TERMS = re.compile(
+    r"Gewinn- und Verlustrechnung|Bilanz|Kapitalflussrechnung|Umsatzerl[öo]se|EBITDA|EBIT\b|Jahres(?:überschuss|fehlbetrag)"
+    r"|Eigenkapital|Verbindlichkeiten|Finanzinformationen|Lagebericht|Cashflow|Ergebnis vor", re.IGNORECASE)
+_DIGITS = re.compile(r"\d")
+HEAD_SHARE = 0.4   # share of the budget for the opening pages (summary, business model)
+
+
+def _finance_score(page: str) -> float:
+    """How much a page looks like financial statements: key terms plus density of digits."""
+    if not page:
+        return 0.0
+    return len(FINANCE_TERMS.findall(page)) * 2 + len(_DIGITS.findall(page)) / max(len(page), 1) * 100
+
+
 def _truncate(doc: Document, limit: int) -> Document:
-    kept, used = [], 0
-    for page in doc.pages:
-        if used + len(page) > limit:
-            kept.append(page[: max(0, limit - used)])
-            doc.truncated = True
+    """Keep a long document within `limit` characters without losing its numbers.
+
+    Keeps the opening pages (summary, business model) and then the pages that look most like financial
+    statements, which in prospectuses and annual reports sit at the very end. Skipped pages become empty
+    so page numbers stay correct for the sources.
+    """
+    if doc.chars <= limit:
+        return doc
+    doc.truncated = True
+    keep = [False] * len(doc.pages)
+    used, head_budget = 0, int(limit * HEAD_SHARE)
+    for i, page in enumerate(doc.pages):
+        if used + len(page) > head_budget:
             break
-        kept.append(page)
-        used += len(page)
-    doc.pages = kept
+        keep[i], used = True, used + len(page)
+    ranked = sorted((i for i in range(len(doc.pages)) if not keep[i] and doc.pages[i]),
+                    key=lambda i: -_finance_score(doc.pages[i]))
+    for i in ranked:
+        if _finance_score(doc.pages[i]) < 3:
+            break
+        if used + len(doc.pages[i]) <= limit:
+            keep[i], used = True, used + len(doc.pages[i])
+    for i, page in enumerate(doc.pages):          # fill the rest with the next pages in order
+        if not keep[i] and page and used + len(page) <= limit:
+            keep[i], used = True, used + len(page)
+    if used == 0 and doc.pages:                   # a single huge page: cut it
+        doc.pages = [doc.pages[0][:limit]] + [""] * (len(doc.pages) - 1)
+        return doc
+    doc.pages = [page if keep[i] else "" for i, page in enumerate(doc.pages)]
     return doc
 
 
@@ -177,6 +211,6 @@ def format_documents(docs: list[Document]) -> str:
         if doc.is_empty:
             continue
         pages = "\n\n".join(f"--- D{n}, Seite {i} ---\n{text}" for i, text in enumerate(doc.pages, 1) if text)
-        note = " (gekürzt)" if doc.truncated else ""
+        note = ' gekürzt="Seiten ohne Finanzteil ausgelassen; fehlende Seitennummern wurden nicht gelesen"' if doc.truncated else ""
         blocks.append(f'<dokument id="D{n}" name="{doc.name}"{note}>\n{pages}\n</dokument>')
     return "\n\n".join(blocks)

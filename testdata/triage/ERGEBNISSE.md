@@ -117,3 +117,21 @@ nach festen Stufen je Deal-Typ; K.o.-Regel: bei Mandatsverstoß höchstens 2,0 (
 - PE A11 wieder "Prüfen" (Grenzfall an der 20-%-Schwelle, siehe Lauf 7/8).
 - Zahlenprüfung meldet bei A05 erneut "18" (18,1x vom Code, nicht als "berechnet" markiert); Fehlalarm.
 - Lauf 9 FO ist das neue Beispiel in der App.
+
+## Test mit echten öffentlichen Dokumenten (Lauf 10)
+
+9 öffentliche Unterlagen von 2026: 6 Anleihe-Prospekte (57–158 Seiten) und 3 Informationsblätter
+von Crowd-Plattformen. Mandat: MANDAT.md (Family Office), unverändert. Firmennamen stehen bewusst
+nicht hier.
+
+| Prüfpunkt | Ergebnis |
+|---|---|
+| Mandat | 9/9 "passt nicht", alle mit richtigem Grund (Anleihe statt Beteiligung, dazu Größe, Branche, Verluste) |
+| Lange Dokumente | Vor der Reparatur hätte das Tool nur die ersten 120.000 Zeichen gelesen, die Abschlüsse begannen erst nach 230.000–340.000 Zeichen. Jetzt liest es Anfang plus Finanzseiten und zitiert z. B. S. 125 von 141. |
+| Warnsignale | gefunden mit Seitenangabe: Zinsdeckung unter 1, Refinanzierung per Umtausch, "normalisiertes" EBITDA 57 % über berichtetem, Eigenkapital aus Buchgewinnen, Emissionskosten 12 % des Volumens, Abhängigkeit von einer Person, Gewinn nur aus Zinsen einer Tochter mit negativem Eigenkapital |
+| Zahlenprüfung | 22 Fehlalarme, weil Prospekte in TEUR angeben ("160.242") und das Tool in Mio. schreibt ("160,2"). Behoben: Die Prüfung rechnet Einheiten um. Danach 1 Restfall (zwei PDF-Spalten kleben zusammen, Zahl war richtig). |
+| Kosten | 3,78 $ (rund 0,42 $ je langem Prospekt; erfundene Teaser: rund 0,06 $) |
+
+Grenze dieses Tests: Anleihen sind kein Beteiligungs-Deal-Flow. Das Urteil "Aussortieren" ist
+richtig, sagt aber nichts über die Urteilskraft bei passenden Deals. Dafür braucht es echte
+Beteiligungsunterlagen.

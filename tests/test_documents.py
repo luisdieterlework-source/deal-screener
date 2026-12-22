@@ -154,3 +154,21 @@ def test_office_formats_are_read():
 
     with pytest.raises(DocumentError):
         read_document("alt.doc", b"x")
+
+
+def test_truncate_keeps_financial_pages_at_the_end():
+    from deal_screener.documents import Document, _truncate
+
+    filler = ["Risikofaktor " + "x" * 990 for _ in range(30)]
+    guv = "Gewinn- und Verlustrechnung Umsatzerlöse 12.345 EBITDA 2.100 Jahresüberschuss 900 " + "1 234 " * 50
+    doc = _truncate(Document(name="p.pdf", pages=filler + [guv]), 10_000)
+    assert doc.truncated and doc.chars <= 10_000
+    assert doc.pages[-1] == guv                 # statement at page 31 kept, page number unchanged
+    assert len(doc.pages) == 31 and doc.pages[0] == filler[0]
+
+
+def test_truncate_single_huge_page():
+    from deal_screener.documents import Document, _truncate
+
+    doc = _truncate(Document(name="a.txt", pages=["y" * 500]), 100)
+    assert doc.chars == 100 and doc.truncated

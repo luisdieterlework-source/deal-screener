@@ -299,13 +299,28 @@ def _norm_number(s: str) -> str:
     return s
 
 
+def _with_unit_conversions(numbers: set[str]) -> set[str]:
+    """Add rounded unit conversions so "160,2 Mio." matches "160.242" TEUR (and EUR to TEUR or Mio.)."""
+    out = set(numbers)
+    for n in numbers:
+        try:
+            value = float(n)
+        except ValueError:
+            continue
+        for factor in (1_000, 1_000_000):
+            if value >= factor / 100:   # 684.613,77 EUR -> 0,68 Mio.
+                for digits in (0, 1, 2, 3):
+                    out.add(_norm_number(f"{value / factor:.{digits}f}".replace(".", ",")))
+    return out
+
+
 def find_unverified_numbers(item: TriageItem, doc: Document, mandate: str = "") -> list[str]:
     """Numbers in the item's figure fields that appear neither in the document nor in the mandate.
 
     Values marked "(berechnet)" are skipped, as are page references "(S. n)". This is a
     hallucination tripwire, not proof: a number can appear in the document in another context.
     """
-    doc_numbers = {_norm_number(n) for n in _NUMBER.findall(" ".join(doc.pages) + " " + mandate)}
+    doc_numbers = _with_unit_conversions({_norm_number(n) for n in _NUMBER.findall(" ".join(doc.pages) + " " + mandate)})
     fields = [*item.key_figures, item.valuation, item.return_view]
     missing: list[str] = []
     for text in fields:
@@ -313,6 +328,7 @@ def find_unverified_numbers(item: TriageItem, doc: Document, mandate: str = "") 
             if "berechnet" in part:
                 continue
             part = re.sub(r"\(S\.\s*[\d\-–, ]+\)", "", part)
+            part = re.sub(r"\b\d{1,2}\.\d{1,2}\.\d{4}\b", "", part)   # dates are not figures
             for n in _NUMBER.findall(part):
                 if len(n) < 2 and "," not in n:   # skip single digits like "3 Partner"
                     continue

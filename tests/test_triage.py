@@ -207,3 +207,14 @@ def test_model_score_kept_without_model_criteria():
                       score=3)
     apply_scorecard(item)
     assert item.score == 3
+
+
+def test_unverified_numbers_accept_teur_to_millions():
+    from deal_screener.documents import Document
+    from deal_screener.triage import TriageItem, find_unverified_numbers
+
+    doc = Document(name="p.pdf", pages=["Umsatzerlöse TEUR 160.242, EBITDA TEUR 12.517"])
+    item = TriageItem(project="X", deal_type="Direktbeteiligung", mandate_fit="passt", mandate_reason="",
+                      decision="Prüfen", key_figures=["Umsatz 160,2 Mio. € (S. 1)", "EBITDA 12,5 Mio. € (S. 1)",
+                                                      "Marge 99,9 % (S. 1)"])
+    assert find_unverified_numbers(item, doc) == ["99,9"]
