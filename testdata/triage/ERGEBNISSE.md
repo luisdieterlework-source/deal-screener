@@ -117,3 +117,24 @@ nach festen Stufen je Deal-Typ; K.o.-Regel: bei Mandatsverstoß höchstens 2,0 (
 - PE A11 wieder "Prüfen" (Grenzfall an der 20-%-Schwelle, siehe Lauf 7/8).
 - Zahlenprüfung meldet bei A05 erneut "18" (18,1x vom Code, nicht als "berechnet" markiert); Fehlalarm.
 - Lauf 9 FO ist das neue Beispiel in der App.
+
+## Test mit echten öffentlichen Dokumenten (Lauf 10)
+
+9 öffentliche Unterlagen von 2026: 6 Anleihe-Prospekte (57–158 Seiten) und 3 Informationsblätter
+von Crowd-Plattformen. Mandat: MANDAT.md (Family Office), unverändert. Firmennamen stehen bewusst
+nicht hier.
+
+| Prüfpunkt | Ergebnis |
+|---|---|
+| Mandat | 9/9 "passt nicht" (8 Anleihen, 1 kleiner Streubesitz-Anteil statt Beteiligung mit Mitsprache) |
+| Lange Dokumente | Vor der Reparatur las das Tool nur die ersten 120.000 Zeichen. In drei geprüften Prospekten beginnt die GuV erst nach 230.000–340.000 Zeichen. Jetzt liest es Anfang plus Finanzseiten; ausgelassene Seiten bleiben ungelesen. |
+| Warnsignale (Stichprobe am Original) | Die meisten geprüften Aussagen stimmen, z. B. Zinsdeckung 0,86, "normalisiertes" EBITDA 57 % über berichtetem, zwei verschiedene Jahresergebnisse im selben Prospekt, Emissionskosten 12 %. |
+| Fehler des Tools | (1) Ausstehende Alt-Anleihen mit 22,0 statt 16,0 Mio. € angegeben. (2) Widerspruch bei Tranchen gemeldet, den der Prospekt auf derselben Seite auflöst. (3) Kundenabhängigkeit richtig, aber eine der zwei Seitenangaben falsch. |
+| Zahlenprüfung | 25 Markierungen, davon 4 Datumsangaben, viele durch TEUR/Mio. Nach der Korrektur bleibt 1 (im PDF zusammenklebende Spalten, Zahl richtig). Preis dafür: Bei Prospekten rutschen 4–8 % zufällig erfundener Zahlen durch (vorher 2–5 %), bei den Teasern unverändert 1 %. |
+| Kosten | 3,78 $, im Schnitt 0,42 $ je Dokument (erfundene Teaser: rund 0,06 $) |
+
+Offen: Die Zahlenprüfung deckt nur Kernzahlen, Bewertung und Rendite-Einordnung ab, nicht Pro,
+Contra und Warnungen. Fehler (1) blieb deshalb unbemerkt.
+
+Grenze dieses Tests: Anleihen sind kein Beteiligungs-Deal-Flow. "Aussortieren" ist richtig, sagt
+aber nichts über die Urteilskraft bei passenden Deals. Dafür braucht es echte Beteiligungsunterlagen.
