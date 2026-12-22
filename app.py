@@ -20,7 +20,8 @@ from deal_screener.render_md import render_markdown
 from deal_screener.render_pdf import render_pdf
 from deal_screener.roles import ROLES
 from deal_screener.triage import TriageItem, TriageResult, result_from_json, triage
-from deal_screener.triage_render import ICON, render_triage_markdown, render_triage_pdf, render_triage_xlsx
+from deal_screener.triage_render import (ICON, reject_reason, render_triage_markdown, render_triage_pdf,
+                                         render_triage_xlsx, returns_line)
 
 EXAMPLES = Path(__file__).parent / "examples"
 EXAMPLE_TRIAGE = EXAMPLES / "triage" / "family_office.json"
@@ -69,26 +70,8 @@ def _access_ok() -> bool:
     return False
 
 
-def _triage_reason(item: TriageItem) -> str:
-    """Why an item was sorted out: the mandate reason if it does not fit, else the main contra."""
-    if item.error:
-        return f"Fehler: {item.error}"
-    return item.mandate_reason if item.mandate_fit != "passt" else (item.contra or item.mandate_reason)
-
-
 def _md(text: str) -> str:
     return str(text).replace("|", "/").replace("$", "\\$").replace("\n", " ")
-
-
-def _returns_line(item: TriageItem) -> str:
-    r = item.returns
-    if r is None or not r.applicable or r.base is None:
-        return ""
-    irr = f"{r.base.irr * 100:.0f} %" if r.base.irr is not None else "–"
-    line = f"Basisfall {r.base.moic:.1f}x, IRR {irr}".replace(".", ",")
-    if r.target_irr is not None:
-        line += " · " + r.price_limit_text()
-    return line
 
 
 def show_triage(result: TriageResult, seconds: float | None = None) -> None:
@@ -115,7 +98,7 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
             st.markdown(f"**#{i.rank} {i.project}** · {i.deal_type} · {ICON[i.decision]} **{i.decision}** · "
                         f"Score {i.score}/5 · Mandat: {i.mandate_fit}")
             st.markdown(i.investment_case or i.pro)
-            ret = _returns_line(i)
+            ret = returns_line(i)
             if ret:
                 st.markdown(f"📈 **Rendite (Code):** {ret}")
             c1, c2 = st.columns(2)
@@ -127,7 +110,7 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
     st.subheader(f"Aussortiert ({len(out)})")
     if out:
         rows = ["| # | Projekt | Typ | Grund |", "|---|---|---|---|"]
-        rows += [f"| {i.rank} | {_md(i.project)} | {i.deal_type} | {_md(_triage_reason(i))} |" for i in out]
+        rows += [f"| {i.rank} | {_md(i.project)} | {i.deal_type} | {_md(reject_reason(i))} |" for i in out]
         st.markdown("\n".join(rows))
     c1, c2, _ = st.columns([1, 1, 4])
     c1.download_button("⬇ Excel", render_triage_xlsx(result), "triage.xlsx",

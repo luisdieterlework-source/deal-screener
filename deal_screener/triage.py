@@ -58,6 +58,12 @@ class TriageItem(BaseModel):
     rank: int = 0
     error: str = ""
 
+    @field_validator("project", mode="before")
+    @classmethod
+    def _strip_label(cls, v: Any) -> Any:
+        # The model sometimes copies the label from the teaser ("Projektname: Lindenhof").
+        return re.sub(r"^\s*(projektname|projekt-name|name)\s*:\s*", "", v, flags=re.I) if isinstance(v, str) else v
+
     @field_validator("key_figures", "warnings", mode="before")
     @classmethod
     def _drop_empty(cls, v: Any) -> Any:
