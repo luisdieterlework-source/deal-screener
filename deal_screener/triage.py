@@ -23,6 +23,7 @@ from deal_screener.guardrails import Budget, BudgetExceededError
 from deal_screener.parsing import MemoParseError, extract_json
 from deal_screener.returns import DealInputs, ReturnResult, assess_returns
 from deal_screener.roles import FAMILY_OFFICE, Role
+from deal_screener.verify import ClaimCheck, check_claims
 
 DECISIONS = ("Starkes Interesse", "Prüfen", "Aussortieren")
 DEAL_TYPES = ("Direktbeteiligung", "Wachstum", "Seed/Venture", "Fonds", "Sonstiges")
@@ -105,6 +106,8 @@ class TriageItem(BaseModel):
     investment_case: str = ""
     identity_guess: str = ""
     criteria_checks: list[CriterionCheck] = Field(default_factory=list)
+    claim_checks: list[ClaimCheck] = Field(default_factory=list)   # second checker, all claims
+    check_error: str = ""                                          # why the second check is missing
     unverified_numbers: list[str] = Field(default_factory=list)
     returns: ReturnResult | None = None
     deal_inputs: DealInputs | None = None
@@ -348,6 +351,7 @@ def build_triage_prompt(doc: Document) -> str:
 # --- checks done in code ---------------------------------------------------------------------
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+_CHECKER_NOTE = re.compile(r"\s*\[Prüfer: .*?\]", re.S)   # already checked by the second run
 _PAGE_REF = re.compile(r"\bS\.\s*\d+(?:\s*[-–,]\s*\d+)*")
 _AMOUNT = re.compile(r"\d+(?:,\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?")   # no chapter numbers such as 2.2
 _YEAR = re.compile(r"(?:19|20)\d{2}")
@@ -395,7 +399,7 @@ def find_unverified_numbers(item: TriageItem, doc: Document, computed: str = "")
     figures = [part for text in (*item.key_figures, item.valuation, item.return_view) for part in text.split(";")]
     # prose: split into clauses, so "(berechnet)" excuses only its own clause and not the whole sentence
     prose = [part for text in (item.pro, item.contra, *item.warnings, item.investment_case, item.decision_reason)
-             for part in re.split(r"[;:]\s+|,\s+(?!berechnet)|\.\s+(?=[A-ZÄÖÜ])", _PAGE_REF.sub("", text))]
+             for part in re.split(r"[;:]\s+|,\s+(?!berechnet)|\.\s+(?=[A-ZÄÖÜ])", _PAGE_REF.sub("", _CHECKER_NOTE.sub("", text)))]
     missing: list[str] = []
     for part in figures + prose:
         if "berechnet" in part:
@@ -414,6 +418,35 @@ def unverified_in_checks(checks: list[CriterionCheck], doc: Document, known: str
     """The same number check for the notes of the criteria comparison."""
     probe = TriageItem(project="", deal_type="Sonstiges", decision="Prüfen", warnings=[c.note for c in checks])
     return find_unverified_numbers(probe, doc, known)
+
+
+def claims_of(item: TriageItem) -> list[tuple[str, str]]:
+    """Factual statements the second checker looks at."""
+    single = [("Grund", item.decision_reason), ("Pro", item.pro), ("Contra", item.contra)]
+    return [(f, t) for f, t in single if t.strip()] + [("Warnung", w) for w in item.warnings]
+
+
+def apply_claim_checks(item: TriageItem, checks: list[ClaimCheck]) -> None:
+    """Drop warnings the document refutes; append the checker's correction to everything else that is inexact.
+
+    Verdict and score stay as they are: `verdict_doubt` tells the reader when their reasons did not hold.
+    """
+    item.claim_checks = checks
+    found = {(c.field, c.text): c for c in checks}
+
+    def corrected(name: str, text: str) -> str:
+        c = found.get((name, text))
+        return f"{text} [Prüfer: {c.note}]" if c and c.status in ("ungenau", "falsch") and c.note else text
+
+    item.decision_reason = corrected("Grund", item.decision_reason)
+    item.pro, item.contra = corrected("Pro", item.pro), corrected("Contra", item.contra)
+    item.warnings = [corrected("Warnung", w) for w in item.warnings
+                     if not ((c := found.get(("Warnung", w))) and c.status == "falsch")]
+
+
+def verdict_doubt(item: TriageItem) -> list[ClaimCheck]:
+    """Reason, pro and contra that are wrong: the reader should re-check the verdict."""
+    return [c for c in item.claim_checks if c.field != "Warnung" and c.status == "falsch"]
 
 
 def group_of(item: TriageItem) -> str:
@@ -504,6 +537,7 @@ async def triage_one(
     client_factory: Callable[[Any], Any],
     role: Role = FAMILY_OFFICE,
     criteria: str = "",
+    second_check: bool = True,
 ) -> tuple[TriageItem, Budget, float]:
     budget = Budget(max_tool_calls=MAX_TOOL_CALLS_PER_ITEM, max_tokens=MAX_TOKENS_PER_ITEM)
     options = build_options(settings, budget, emit, system_prompt=build_triage_system_prompt(role))
@@ -546,6 +580,12 @@ async def triage_one(
     item.returns, item.deal_inputs = returns, inputs
     apply_scorecard(item)
     if not item.error:
+        if second_check:
+            checks, check_budget, c, item.check_error = await check_claims(
+                doc, claims_of(item), settings, client_factory, returns.summary() if returns else "")
+            apply_claim_checks(item, checks)
+            cost += c
+            budget.tokens += check_budget.tokens
         computed = (returns.summary() if returns else "") + f" Maßstab {role.target_irr * 100:.0f} %"
         item.unverified_numbers = find_unverified_numbers(item, doc, computed)
         item.unverified_numbers += [n for n in unverified_in_checks(item.criteria_checks, doc, computed + criteria)
@@ -562,6 +602,7 @@ async def triage(
     parallel: int = PARALLEL_RUNS,
     role: Role = FAMILY_OFFICE,
     criteria: str = "",
+    second_check: bool = True,
 ) -> TriageResult:
     """Judge every document on its own and return the ranked list. `criteria` are compared, never decisive."""
     settings = settings or Settings.from_env()
@@ -580,7 +621,7 @@ async def triage(
 
     async def run(doc: Document):
         async with sem:
-            return await triage_one(doc, settings, emit, client_factory, role, criteria)
+            return await triage_one(doc, settings, emit, client_factory, role, criteria, second_check)
 
     results = await asyncio.gather(*(run(d) for d in docs))
     items = rank_items([r[0] for r in results])

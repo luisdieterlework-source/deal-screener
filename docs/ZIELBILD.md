@@ -95,6 +95,7 @@ was schiefgehen kann, warum das Chance-Risiko-Verhältnis trotzdem stimmt.
 - Verglichen wird nur Vergleichbares: eigene Rangfolge für Unternehmen, Startups, Fonds und Sonstiges.
 - Score aus Qualität, Preis, Risiko und Datenlage. Preisgrenze je Rolle: Family Office
   12 % pro Jahr ohne Kredit, Private Equity 20 % mit Kredit.
+- Jede Aussage wird von einer zweiten, unabhängigen KI gegen das Dokument geprüft (docs/METHODIK.md).
 - Eigene Kriterien ändern weder Urteil noch Score. Die KI sieht sie erst, wenn das Urteil feststeht.
 - Rollen schließen keinen Deal-Typ aus. Nicht geplant: VC und M&A-Berater.
 - Pro Typ eigene Kriterien. Fonds (einfach in v1): Track Record, Gebühren, Team, Strategie.
@@ -114,12 +115,13 @@ was schiefgehen kann, warum das Chance-Risiko-Verhältnis trotzdem stimmt.
 - Höchstens 2 von 13 klaren Fällen weichen ab; Grenzfälle werden nicht gewertet.
 - Alle eingebauten versteckten Probleme werden gefunden.
 - Kein Urteil wird mit Region, Größe oder Ticket begründet.
+- Zweite Prüfung: Mindestens 90 % der absichtlich eingebauten Fehler werden erkannt, höchstens 1 richtige
+  Aussage wird gestrichen (`evaluate_checker.py`).
 - Zahlen, die der Code nicht im Dokument findet, werden sichtbar markiert.
 - Kosten pro Anfrage höchstens ein Fünftel eines Einzel-Memos, in der App angezeigt.
 
 **Nächste Schritte**
-1. Zweiter Prüfer: Ein eigener KI-Schritt vergleicht jede Warnung mit der genannten Seite.
-2. Rückblick-Test: alte Unterlagen, deren Ausgang heute bekannt ist.
+1. Rückblick-Test: alte Unterlagen, deren Ausgang heute bekannt ist.
 
 **Nicht in v1:** E-Mail-Postfach, Datenbank früherer Deals, Login.
 

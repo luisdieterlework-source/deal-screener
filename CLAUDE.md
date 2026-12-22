@@ -21,6 +21,8 @@
   aus dem Memo gestützt). Das unterscheidet das Tool von einer einfachen Deep-Research-Abfrage.
 - **Red Flags:** aktiv suchen, aber nur mit Quelle. Nichts gefunden = "gesucht, nichts gefunden".
   Keine Halluzinationen.
+- **Zweite Prüfung:** Eine unabhängige KI prüft jede Aussage der Triage gegen das Dokument. Bei Änderungen am
+  Prompt immer `testdata/triage/evaluate_checker.py` laufen lassen.
 - **Umfang:** maximal 2 Seiten inklusive Quellen. Jede Information nur einmal, kein Füllstoff.
 - **Kosten:** Qualität darf kosten, Wiederholung und unnötige Infos nicht. Mehr Kosten sind ok, wenn die
   Einschätzung dadurch besser wird.
