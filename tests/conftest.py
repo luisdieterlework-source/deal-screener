@@ -61,7 +61,6 @@ def fresh_daily_limit(tmp_path, monkeypatch):
 
     monkeypatch.setattr(spend, "FILE", tmp_path / "spend.json")
     monkeypatch.setattr(spend, "_memory", ("", 0.0))
-    monkeypatch.setattr(spend, "_reserved", 0.0)
     monkeypatch.delenv("DEAL_SCREENER_DAILY_LIMIT_USD", raising=False)
 
 

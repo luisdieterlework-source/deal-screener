@@ -16,7 +16,6 @@ from deal_screener.parsing import CitationReport, MemoParseError, parse_memo, ve
 from deal_screener.prompts import SYSTEM_PROMPT, build_repair_prompt, build_user_prompt
 from deal_screener.render_md import render_markdown
 from deal_screener.render_pdf import count_pages, render_pdf
-from deal_screener.spend import MEMO_USD, reserved
 from deal_screener.tools import build_research_server, normalize_url
 
 FETCH_TOOL = "mcp__research__fetch_page"
@@ -182,7 +181,7 @@ async def screen(
     total_cost = 0.0
     research_log: list[str] = []
     prompt = build_user_prompt(url, company_name, today_str, format_documents(docs))
-    async with reserved(settings.daily_limit, MEMO_USD), client_factory(options) as client:
+    async with client_factory(options) as client:
         text, cost = await _run_turn(client, prompt, budget, emit, research_log)
         total_cost += cost or 0.0
         try:

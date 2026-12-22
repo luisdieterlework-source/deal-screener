@@ -23,7 +23,6 @@ from deal_screener.guardrails import Budget, BudgetExceededError
 from deal_screener.parsing import MemoParseError, extract_json
 from deal_screener.returns import DealInputs, ReturnResult, assess_returns
 from deal_screener.roles import FAMILY_OFFICE, Role
-from deal_screener.spend import OPPORTUNITY_USD, DailyLimitError, reserved
 from deal_screener.verify import ClaimCheck, check_claims
 
 Decision = Literal["Starkes Interesse", "Prüfen", "Aussortieren"]
@@ -724,21 +723,11 @@ async def triage(
 
     sem = asyncio.Semaphore(max(1, parallel))
 
-    over_limit: list[str] = []
-
     async def run(doc: Document):
         async with sem:
             if control is not None:
                 await control.wait_while_paused()
-            limit = settings.daily_limit
-            while limit is not None and not limit.allows(OPPORTUNITY_USD) and limit.may_fit_later(OPPORTUNITY_USD):
-                await asyncio.sleep(0.2)
-            try:
-                async with reserved(settings.daily_limit, OPPORTUNITY_USD):
-                    return await triage_one(doc, settings, emit, client_factory, role, criteria, second_check, hints)
-            except DailyLimitError:
-                over_limit.append(doc.name)
-                return None
+            return await triage_one(doc, settings, emit, client_factory, role, criteria, second_check, hints)
 
     tasks = [asyncio.create_task(run(d)) for d in docs]
     pending = set(tasks)
@@ -749,7 +738,7 @@ async def triage(
                 t.cancel()
             await asyncio.gather(*pending, return_exceptions=True)
             break
-    results = [t.result() for t in tasks if not t.cancelled() and t.exception() is None and t.result() is not None]
+    results = [t.result() for t in tasks if not t.cancelled() and t.exception() is None]
     crashed = [(d, t.exception()) for d, t in zip(docs, tasks, strict=True) if not t.cancelled() and t.exception()]
     if crashed and not results:
         raise crashed[0][1]
@@ -758,9 +747,6 @@ async def triage(
     if skipped:
         notes.append(f"Triage beendet, {len(skipped)} von {len(docs)} Opportunitäten nicht bewertet: {', '.join(skipped)}. "
                      "Kosten bereits begonnener Prüfungen sind unten nicht enthalten.")
-    if over_limit:
-        notes.append(f"{settings.daily_limit.message()} {len(over_limit)} von {len(docs)} Opportunitäten nicht bewertet: "
-                     f"{', '.join(over_limit)}.")
     # A technical failure is not a verdict: such documents are listed as "not rated", never as rejected.
     notes += [f"{r[0].file}: Bewertung technisch fehlgeschlagen ({r[0].error}), bitte erneut starten."
               for r in results if r[0].error]

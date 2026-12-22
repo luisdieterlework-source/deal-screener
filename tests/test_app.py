@@ -137,7 +137,7 @@ def test_buyer_box_needs_the_access_code(monkeypatch):
 def test_daily_limit_blocks_every_paid_button(monkeypatch):
     from deal_screener.spend import DailyLimit
 
-    DailyLimit(3).add(2.95)
+    DailyLimit(3).add(3.02)
     monkeypatch.setenv("DEAL_SCREENER_DAILY_LIMIT_USD", "3")
     at = _app(monkeypatch)
     _start(_upload(at, ("A.txt", b"Projekt A")))
@@ -148,4 +148,26 @@ def test_daily_limit_blocks_every_paid_button(monkeypatch):
     assert [e.value for e in at.error] == [DailyLimit(3).message()]
     [t for t in at.text_input if t.label == "Firmen-Website"][0].set_value("https://example.com")
     [b for b in at.button if b.label == "Screen"][0].click().run()
-    assert any("Tageslimit erreicht: heute 2,95 von 3,00" in e.value for e in at.error)
+    assert any("Tageslimit erreicht: heute 3,02 von 3,00" in e.value for e in at.error)
+
+
+def test_page_is_reduced_to_what_the_user_needs(monkeypatch):
+    from deal_screener.spend import DailyLimit
+
+    monkeypatch.setenv("DEAL_SCREENER_DAILY_LIMIT_USD", "3")
+    monkeypatch.setenv("DEAL_SCREENER_MAX_BUDGET_USD", "0.01")     # an old cap per run must not cut off long documents
+    DailyLimit(3).add(2.99)                                        # below the limit: a run may start
+    at = _app(monkeypatch)
+    hints = at.text_area(key="triage_hints")
+    assert hints.label == "Zusätzliche Hinweise" and not hints.placeholder and not hints.help
+    assert not at.sidebar.button and not any("Rendite" in e.label for e in at.expander)
+    budgets = []
+
+    async def fake_box(raw, role, settings):
+        budgets.append(settings.max_budget_usd)
+        raise RuntimeError("Test")
+
+    monkeypatch.setattr("deal_screener.buyer_box.generate_buyer_box", fake_box)
+    at.text_area(key="raw_fo").set_value("DACH")
+    [b for b in at.button if b.label == "Generate Buyer Box"][0].click().run()
+    assert budgets == [None] and not any("Tageslimit" in e.value for e in at.error)

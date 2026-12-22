@@ -1,4 +1,4 @@
-"""Daily cost limit: counts every paid turn, survives a restart, stops new runs, keeps finished results."""
+"""Daily cost limit: counts every paid turn, survives a page reload, never cuts off a started run."""
 
 import asyncio
 import dataclasses
@@ -12,7 +12,7 @@ from deal_screener.agent import _run_turn, build_options
 from deal_screener.config import ConfigError, Settings, daily_limit_from_env
 from deal_screener.documents import Document
 from deal_screener.guardrails import Budget
-from deal_screener.spend import DailyLimit, DailyLimitError
+from deal_screener.spend import DailyLimit
 from deal_screener.triage import triage
 from test_triage import item, reply
 
@@ -38,23 +38,14 @@ def test_counts_even_if_the_file_is_broken_or_not_writable(monkeypatch, tmp_path
     assert DailyLimit(10).spent() == pytest.approx(2)
 
 
-def test_runs_at_once_cannot_overshoot_together():
-    limit = DailyLimit(1.0)
-    with limit.reserve(0.4), limit.reserve(0.4):
-        assert not limit.allows(0.4)
-        with pytest.raises(DailyLimitError, match="Tageslimit erreicht: heute 0,00 von 1,00"), limit.reserve(0.4):
-            pass
-    assert limit.allows(0.4)                                   # released after the runs
-
-
 def test_limit_setting():
-    assert daily_limit_from_env({}).limit_usd == 10 and daily_limit_from_env({"DEAL_SCREENER_DAILY_LIMIT_USD": "3"}).limit_usd == 3
+    assert daily_limit_from_env({}).limit_usd == 50 and daily_limit_from_env({"DEAL_SCREENER_DAILY_LIMIT_USD": "3"}).limit_usd == 3
     with pytest.raises(ConfigError):
         daily_limit_from_env({"DEAL_SCREENER_DAILY_LIMIT_USD": "0"})
     assert SETTINGS.daily_limit is None                        # the command line has no limit
 
 
-def _triage(limit: float, n: int, parallel: int = 1):
+def _triage(limit: float, n: int):
     def factory(options):
         data = item()
         return FakeClient(options, [reply({"applicable": False, "reason": "x"}, 1), reply(data, 2), reply({"checks": []}, 3),
@@ -62,7 +53,7 @@ def _triage(limit: float, n: int, parallel: int = 1):
 
     docs = [Document(name=f"{k}.txt", pages=["Projekt"]) for k in range(n)]
     settings = dataclasses.replace(SETTINGS, daily_limit=DailyLimit(limit))
-    return asyncio.run(triage(docs, settings, client_factory=factory, parallel=parallel))
+    return asyncio.run(triage(docs, settings, client_factory=factory, parallel=2))
 
 
 def test_triage_counts_all_turns_including_the_second_check():
@@ -71,16 +62,12 @@ def test_triage_counts_all_turns_including_the_second_check():
     assert DailyLimit(10).spent() == pytest.approx(result.cost_usd)
 
 
-def test_triage_stops_at_the_limit_and_keeps_finished_results():
-    result = _triage(0.35, 4)
-    assert 1 <= len(result.items) < 4
-    note = next(n for n in result.notes if "Tageslimit" in n)
-    assert f"{4 - len(result.items)} von 4 Opportunitäten nicht bewertet" in note and "3.txt" in note
-
-
-def test_documents_wait_for_running_checks_instead_of_being_refused():
-    result = _triage(0.75, 4, parallel=4)                      # room for two reservations, but all four are cheap
-    assert len(result.items) == 4 and not any("Tageslimit" in n for n in result.notes)
+def test_a_started_triage_always_finishes_even_past_the_limit():
+    result = _triage(0.05, 6)
+    assert len(result.items) == 6 and not result.notes
+    limit = DailyLimit(0.05)
+    assert limit.spent() > 0.05 and limit.reached()            # only the next run has to wait
+    assert limit.message().startswith("Tageslimit erreicht: heute 0,") and "von 0,05 US-Dollar" in limit.message()
 
 
 def test_a_stopped_turn_is_not_free():

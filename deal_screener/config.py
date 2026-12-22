@@ -11,7 +11,7 @@ from deal_screener.spend import DailyLimit
 DEFAULT_MODEL = "claude-opus-5-5"
 DEFAULT_MAX_TOOL_CALLS = 30
 DEFAULT_MAX_TOKENS = 400_000
-DEFAULT_DAILY_LIMIT_USD = 10.0     # web app only, about 50 opportunities
+DEFAULT_DAILY_LIMIT_USD = 50.0     # web app only, about 250 opportunities
 
 
 class ConfigError(RuntimeError):

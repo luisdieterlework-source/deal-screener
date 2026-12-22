@@ -30,6 +30,8 @@
   Klarnamen testen: Das Modell kennt den Ausgang alter Fälle, das Ergebnis wäre wertlos.
 - **Oberfläche:** keine Ampelfarben, keine Testdaten in der App (Tests bleiben im Repo). ZIP-Upload, Pausieren, Beenden und
   ein Feld für zusätzliche Hinweise. Hinweise lenken den Blick, ändern aber nie den Maßstab.
+- **Aufgeräumt:** Buyer Box, Dealflow, "Zusätzliche Hinweise" (leeres Feld ohne Erklärung), Start. Keine Beispiel-Memos und keine
+  Erklärung der Renditerechnung in der App.
 - **Wenige Entscheidungen:** Der Nutzer soll vor dem Start möglichst wenig wählen und klicken. Keine neuen Optionen ohne klaren
   Nutzen. Ein Arbeitsmodell für alles: Opus. Keine Modellauswahl in der App (Sonnet und Fable wurden getestet).
 - **Vokabular:** auf PE-/FO-Niveau, ohne Buzzwords. "Opportunität" statt "Anfrage" oder "Unternehmen", "Weiterverfolgen",
@@ -38,8 +40,8 @@
 - **Umfang:** maximal 2 Seiten inklusive Quellen. Jede Information nur einmal, kein Füllstoff.
 - **Kosten:** Qualität darf kosten, Wiederholung und unnötige Infos nicht. Mehr Kosten sind ok, wenn die
   Einschätzung dadurch besser wird.
-- **Tageslimit:** Die App startet nichts Neues, wenn das Limit pro Tag (Standard 10 US-Dollar, für alle Nutzer zusammen)
-  ausgeschöpft ist. Jeder neue kostenpflichtige Schritt muss über `build_options` und `_run_turn` laufen, sonst zählt er nicht mit.
+- **Tageslimit:** Locker (Standard 50 US-Dollar pro Tag, alle Nutzer zusammen). Es wird nur vor dem Start geprüft. Ein gestarteter
+  Lauf wird **nie** abgebrochen oder gekürzt, auch nicht bei langen Dokumenten, vielen Dateien oder Hinweisen. Jeder neue kostenpflichtige Schritt muss über `build_options` und `_run_turn` laufen, sonst zählt er nicht mit.
 - **Daten:** Bundesanzeiger/Handelsregister blockieren automatische Abfragen (Captcha). Keine Captchas
   umgehen. Stattdessen: Upload von Dokumenten (Jahresabschluss, Teaser) oder lizenzierte Datenanbieter.
 
