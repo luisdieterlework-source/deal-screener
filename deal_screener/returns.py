@@ -92,7 +92,7 @@ class ReturnResult(BaseModel):
         return "; ".join(parts)
 
     def price_limit_text(self) -> str:
-        goal = f"Preisgrenze für {_pct(self.target_irr)} IRR (Basisfall)"
+        goal = f"Preisgrenze für {_pct(self.target_irr)} IRR"
         asked = f"verlangt {_de(self.entry_multiple)}x"
         m = self.max_entry_multiple
         if m is None:
@@ -100,7 +100,7 @@ class ReturnResult(BaseModel):
         if m >= PRICE_SEARCH[1]:
             return f"{goal}: über {_de(PRICE_SEARCH[1])}x ({asked})"
         verdict = "Preis passt" if (self.entry_multiple or 0) <= m + 1e-9 else "Preis zu hoch"
-        return f"{goal}: bis {_de(m)}x EBITDA, {asked}, {verdict}"
+        return f"{goal}: bis {_de(m)}x, {asked}, {verdict}"
 
 
 def _de(x: float | None, digits: int = 1) -> str:

@@ -28,6 +28,25 @@ def _esc(text: object) -> str:
     return str(text).replace("|", "/").replace("$", "\\$").replace("\n", " ")
 
 
+def reject_reason(item: TriageItem) -> str:
+    """Why an item was sorted out: the mandate reason if it does not fit, else the main contra."""
+    if item.error:
+        return f"Fehler: {item.error}"
+    return item.mandate_reason if item.mandate_fit != "passt" else (item.contra or item.mandate_reason)
+
+
+def returns_line(item: TriageItem) -> str:
+    """Short return line for cards and the PDF: base case and price limit from the code."""
+    r = item.returns
+    if r is None or not r.applicable or r.base is None:
+        return ""
+    irr = f"{r.base.irr * 100:.0f} %" if r.base.irr is not None else "–"
+    line = f"Basisfall {r.base.moic:.1f}x, IRR {irr}".replace(".", ",")
+    if r.target_irr is not None:
+        line += " · " + r.price_limit_text()
+    return line
+
+
 def top_items(result: TriageResult) -> list[TriageItem]:
     return [i for i in result.items if i.decision != "Aussortieren" and not i.error][:TOP_N]
 
@@ -105,6 +124,7 @@ def render_triage_xlsx(result: TriageResult) -> bytes:
 
 
 def render_triage_pdf(result: TriageResult) -> bytes:
+    """One page for a typical week: deals worth a deeper look in detail, rejections in one line each."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.styles import ParagraphStyle
@@ -114,32 +134,51 @@ def render_triage_pdf(result: TriageResult) -> bytes:
     def p(text: object, style) -> Paragraph:
         return Paragraph(str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"), style)
 
-    base = ParagraphStyle("b", fontName="Helvetica", fontSize=7.2, leading=8.8)
+    base = ParagraphStyle("b", fontName="Helvetica", fontSize=6.8, leading=8.2)
+    small = ParagraphStyle("s", parent=base, fontSize=6.2, leading=7.4, textColor=colors.HexColor("#555555"))
     bold = ParagraphStyle("bb", parent=base, fontName="Helvetica-Bold")
+    h2 = ParagraphStyle("h2", parent=base, fontName="Helvetica-Bold", fontSize=9, leading=11)
     title = ParagraphStyle("t", parent=base, fontName="Helvetica-Bold", fontSize=13, leading=16)
     color = {"Starkes Interesse": "#2e7d32", "Prüfen": "#b26a00", "Aussortieren": "#c62828"}
-    rows = [[p(h, bold) for h in ("#", "Projekt", "Typ", "Mandat", "Urteil", "Score", "Pro", "Contra")]]
-    for i in result.items:
-        mandate = i.mandate_fit if i.mandate_fit == "passt" else f"{i.mandate_fit}: {i.mandate_reason}"
-        rows.append([p(i.rank, base), p(i.project, bold), p(i.deal_type, base), p(mandate, base),
-                     Paragraph(f'<font color="{color[i.decision]}"><b>{i.decision}</b></font>', base),
-                     p(f"{i.score}/5", base), p(i.pro, base), p(i.contra, base)])
     width = landscape(A4)[0] - 20 * mm
-    table = Table(rows, colWidths=[w * width for w in (0.03, 0.12, 0.08, 0.16, 0.08, 0.04, 0.245, 0.245)],
-                  repeatRows=1)
-    table.setStyle(TableStyle([
+    style = TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e8eef6")),
         ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#b0b8c4")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-    ]))
-    story = [p(f"Deal-Flow-Triage ({result.role})", title), Spacer(1, 4), table]
-    tops = top_items(result)
-    if tops:
-        story += [Spacer(1, 6), p("Top-Kandidaten: Investment Case", bold)]
-        story += [p(f"{i.rank}. {i.project}: {i.investment_case}", base) for i in tops if i.investment_case]
-    story += [Spacer(1, 4), p("Automatische Erstsichtung. Keine Anlageberatung. Aussagen aus Teasern sind "
-                               "Angaben des Verkäufers.", base)]
+        ("TOPPADDING", (0, 0), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+    ])
+
+    def project_cell(i: TriageItem) -> list:
+        return [p(i.project, bold), p(i.deal_type, small)]
+
+    def verdict_cell(i: TriageItem) -> list:
+        return [Paragraph(f'<font color="{color[i.decision]}"><b>{i.decision}</b></font>', base),
+                p(f"Score {i.score}/5 · Mandat {i.mandate_fit}", small)]
+
+    items = result.items
+    keep = [i for i in items if i.decision != "Aussortieren" and not i.error]
+    out = [i for i in items if i not in keep]
+    counts = " · ".join(f"{sum(1 for i in items if i.decision == d)}× {d}" for d in color)
+    story = [p(f"Deal-Flow-Triage ({result.role})", title), p(f"{len(items)} Anfragen: {counts}", base),
+             Spacer(1, 4)]
+    if keep:
+        rows = [[p(h, bold) for h in ("#", "Projekt", "Urteil", "Rendite (Code) und Preisgrenze", "Pro",
+                                      "Contra", "Nächste Frage")]]
+        rows += [[p(i.rank, base), project_cell(i), verdict_cell(i), p(returns_line(i) or f"nicht berechnet ({i.deal_type})", base),
+                  p(i.pro, base), p(i.contra, base), p(i.next_question, base)] for i in keep]
+        story += [p(f"Lohnt die Vertiefung ({len(keep)})", h2), Spacer(1, 2),
+                  Table(rows, colWidths=[w * width for w in (0.025, 0.115, 0.095, 0.145, 0.2, 0.21, 0.21)],
+                        repeatRows=1, style=style)]
+    if out:
+        rows = [[p(h, bold) for h in ("#", "Projekt", "Grund")]]
+        rows += [[p(i.rank, base), project_cell(i), p(reject_reason(i), base)] for i in out]
+        story += [Spacer(1, 6), p(f"Aussortiert ({len(out)})", h2), Spacer(1, 2),
+                  Table(rows, colWidths=[w * width for w in (0.025, 0.16, 0.815)], repeatRows=1, style=style)]
+    story += [Spacer(1, 4), p("Ersteinschätzung, keine Investitionsentscheidung und keine Anlageberatung. "
+                               "Aussagen aus Teasern sind Angaben des Verkäufers. Rendite: vereinfachtes Modell "
+                               "(5 Jahre, Exit höchstens 8x EBITDA), Details im Excel und in docs/METHODIK.md.",
+                               small)]
     buf = io.BytesIO()
     SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=10 * mm, rightMargin=10 * mm,
-                      topMargin=9 * mm, bottomMargin=9 * mm, title="Deal-Flow-Triage", invariant=True).build(story)
+                      topMargin=8 * mm, bottomMargin=8 * mm, title="Deal-Flow-Triage", invariant=True).build(story)
     return buf.getvalue()

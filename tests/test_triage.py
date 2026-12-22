@@ -117,3 +117,30 @@ def test_roles_change_the_system_prompt():
     assert "Family Office" in fo and "Ausschüttungsrendite" in fo
     assert "Private-Equity" in pe and "Exit" in pe and fo != pe
     assert all(r.load_example_mandate() for r in ROLES.values())
+
+
+def test_project_label_is_stripped():
+    from deal_screener.triage import TriageItem
+
+    item = TriageItem(project="Projektname: Lindenhof", deal_type="Direktbeteiligung", mandate_fit="passt",
+                      mandate_reason="", decision="Prüfen", score=3)
+    assert item.project == "Lindenhof"
+    keep = TriageItem(project="Projekt Alpenblick", deal_type="Direktbeteiligung", mandate_fit="passt",
+                      mandate_reason="", decision="Prüfen", score=3)
+    assert keep.project == "Projekt Alpenblick"
+
+
+def test_example_triage_pdf_fits_one_page_with_price_limit():
+    import io
+    from pathlib import Path
+
+    from pypdf import PdfReader
+
+    from deal_screener.triage import result_from_json
+    from deal_screener.triage_render import render_triage_pdf
+
+    example = Path(__file__).resolve().parent.parent / "examples" / "triage" / "family_office.json"
+    pdf = PdfReader(io.BytesIO(render_triage_pdf(result_from_json(example.read_text(encoding="utf-8")))))
+    assert len(pdf.pages) == 1
+    text = pdf.pages[0].extract_text()
+    assert "Preisgrenze" in text and "Aussortiert" in text and "Projektname:" not in text
