@@ -221,3 +221,6 @@ __marimo__/
 
 # Deal Screener outputs
 memos/
+
+# Private documents for local tests, never commit
+privat/

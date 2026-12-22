@@ -57,6 +57,8 @@ REGELN
 - Prüfe jede einzelne Zahl, jeden Namen und jede Richtung (steigt/fällt, unter/über, vor/nach).
 - Einschätzungen ("kann riskant sein", "dünn", "großzügig") sind erlaubt. Prüfe nur die Tatsachen, auf denen sie beruhen.
   Eine Einschätzung ohne falsche Tatsache ist "belegt".
+- Allgemeines Fachwissen (marktübliche Gebühren, Rangfolge von Nachrangdarlehen, Rechtslage, übliche Branchenrisiken) muss
+  nicht im Dokument stehen. Das ist kein Fehler. Prüfe nur, ob die Angaben zu DIESEM Dokument darin stimmen.
 - Werte aus <renditerechnung> gelten als belegt; sie kommen vom Code und stehen nicht im Dokument.
 - "quotes": 1-3 kurze wörtliche Zitate aus dem Dokument (je höchstens 12 Wörter), die dein Urteil belegen. Nichts
   verändern oder kürzen. Leer nur, wenn die Aussage eine fehlende Angabe betrifft oder nichts dazu im Dokument steht.

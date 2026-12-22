@@ -59,7 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
 def build_triage_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="deal_screener triage",
                                 description="Judge many opportunities on their own merits and rank them.")
-    p.add_argument("docs", nargs="+", type=Path, help="one document per opportunity (PDF/DOCX/PPTX/XLSX/TXT/MD)")
+    p.add_argument("docs", nargs="+", type=Path, help="one document per opportunity (PDF/DOCX/PPTX/XLSX/TXT/MD/EML)")
     p.add_argument("--role", choices=["fo", "pe"], default="fo", help="point of view: fo (family office) or pe")
     p.add_argument("--criteria", type=Path, help="your criteria (Markdown/TXT); compared after the verdict, never decisive")
     p.add_argument("--no-second-check", action="store_true", help="skip the second checker (cheaper, less reliable)")
@@ -82,11 +82,21 @@ def triage_main(argv: list[str]) -> int:
         settings = Settings.from_env()
         if args.model:
             settings = dataclasses.replace(settings, model=args.model)
-        docs = [read_document(f.name, f.read_bytes()) for f in args.docs]
+        docs, unreadable = [], []
+        for f in args.docs:
+            try:
+                docs.append(read_document(f.name, f.read_bytes()))
+            except DocumentError as exc:      # one broken file must not stop the other opportunities
+                unreadable.append(str(exc))
+        if not docs:
+            raise DocumentError("; ".join(unreadable))
         criteria = args.criteria.read_text(encoding="utf-8") if args.criteria else ""
         result = asyncio.run(triage(docs, settings, role=ROLES[args.role], criteria=criteria,
                                     second_check=not args.no_second_check,
                                     on_event=_print_event, parallel=args.parallel))
+        result.notes = unreadable + result.notes
+        for note in result.notes:
+            print(f"Not rated: {note}", file=sys.stderr)
     except (ConfigError, DocumentError, OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
@@ -103,10 +113,45 @@ def triage_main(argv: list[str]) -> int:
     return 0
 
 
+def buyer_box_main(argv: list[str]) -> int:
+    import dataclasses
+
+    from deal_screener.buyer_box import generate_buyer_box
+    from deal_screener.parsing import MemoParseError
+    from deal_screener.roles import ROLES
+
+    p = argparse.ArgumentParser(prog="deal_screener buyer-box",
+                                description="Turn raw text about an investor into criteria for `triage --criteria`.")
+    p.add_argument("text", type=Path, help="raw text (website, e-mail, notes) as TXT/MD")
+    p.add_argument("--role", choices=["fo", "pe"], default="fo")
+    p.add_argument("--out", type=Path, default=Path("buyer_box.md"))
+    p.add_argument("--model", help="override DEAL_SCREENER_MODEL")
+    args = p.parse_args(argv)
+    try:
+        load_dotenv()
+        settings = Settings.from_env()
+        if args.model:
+            settings = dataclasses.replace(settings, model=args.model)
+        role = ROLES[args.role]
+        box = asyncio.run(generate_buyer_box(args.text.read_text(encoding="utf-8"), role, settings))
+    except (ConfigError, AgentRunError, BudgetExceededError, MemoParseError, OSError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    args.out.write_text(box.to_markdown(role.label), encoding="utf-8")
+    hints = [f"Nicht angegeben: {', '.join(box.missing)}"] if box.missing else []
+    hints += [f"Bitte prüfen: {q}" for q in box.questions]
+    hints += [f"Ohne Beleg, nicht übernommen: {e.field}: {e.value}" for e in box.rejected]
+    print("\n".join(hints), file=sys.stderr)
+    print(args.out)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "triage":
         return triage_main(argv[1:])
+    if argv and argv[0] == "buyer-box":
+        return buyer_box_main(argv[1:])
     args = build_parser().parse_args(argv)
     try:
         if args.render:

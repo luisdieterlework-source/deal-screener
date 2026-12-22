@@ -37,3 +37,32 @@ def test_access_code_blocks_runs_but_not_examples(monkeypatch):
     assert any("Zugangscode" in e.value for e in at.error)
     [b for b in at.sidebar.button if b.label == "Beispiel-Triage ansehen"][0].click().run()
     assert not at.exception
+
+
+def test_buyer_box_fills_the_criteria_and_failure_keeps_them(monkeypatch):
+    from deal_screener import buyer_box
+    from deal_screener.buyer_box import BoxEntry, BuyerBox
+
+    async def fake(raw, role, settings, client_factory=None):
+        if raw == "kaputt":
+            raise ValueError("leer")
+        return BuyerBox(entries=[BoxEntry(field="Region", value="Süddeutschland", quote=raw)], questions=["Welche Größe?"])
+
+    monkeypatch.setattr(buyer_box, "generate_buyer_box", fake)
+    at = _app(monkeypatch)
+    assert "Kriterien Family Office" in at.text_area(key="criteria_fo").value      # example is prefilled
+    for raw in ("nur Süddeutschland", "kaputt"):
+        at.text_area(key="raw_fo").set_value(raw).run()
+        at.button(key="make_box_fo").click().run()
+        assert not at.exception
+        assert "- Region: Süddeutschland" in at.text_area(key="criteria_fo").value
+    assert any("bleiben stehen" in e.value for e in at.error)
+    assert any("Eigenkapital pro Investment" in i.value for i in at.info)          # missing fields are named
+    assert any("Welche Größe?" in w.value for w in at.warning)
+
+
+def test_buyer_box_needs_the_access_code(monkeypatch):
+    at = _app(monkeypatch, code="geheim")
+    at.text_area(key="raw_fo").set_value("DACH").run()
+    at.button(key="make_box_fo").click().run()
+    assert any("Zugangscode" in e.value for e in at.error)

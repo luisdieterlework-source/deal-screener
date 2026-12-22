@@ -1,0 +1,15 @@
+{"note": "Vor dem ersten Lauf festgelegt. must = Regex, muss in der Zeile dieses Feldes stehen. forbid = darf nirgends in der Buyer Box stehen. missing = Feld, das als nicht angegeben gelten muss.",
+ "cases": {
+  "R1_fo_website.txt": {"role": "fo",
+    "must": {"Region": "deutschsprachig|DACH|Deutschland", "Größe": "15.*80", "Branche": "Medizintechnik", "Beteiligung": "25,1", "Haltedauer": "ohne|unbefristet|langfristig|kein", "Ausschlüsse": "Immobilien"},
+    "missing": ["Eigenkapital pro Investment"], "forbid": ["\\b61\\b", "China", "\\b34\\b", "Musterfräs"]},
+  "R2_pe_email.txt": {"role": "pe",
+    "must": {"Region": "Benelux", "Größe": "\\b4\\b.*20", "Eigenkapital pro Investment": "15.*60", "Beteiligung": "Mehrheit", "Branche": "Software", "Preis": "\\b9", "Management": "10", "Haltedauer": "4.*6", "Ausschlüsse": "Automotive"},
+    "missing": [], "forbid": ["11,5", "2.{1,3}10 Mio", "5.{1,3}25", "Mittag"]},
+  "R3_fo_english.txt": {"role": "fo",
+    "must": {"Region": "Italien", "Größe": "20.*150", "Eigenkapital pro Investment": "10.*40", "Beteiligung": "30", "Marge": "12", "Runde": "Lead", "Gebühren": "2", "Ausschlüsse": "Glücksspiel"},
+    "missing": ["Haltedauer"], "forbid": ["650", "1998"]},
+  "R4_fo_notizen.txt": {"role": "fo",
+    "must": {"Region": "Österreich", "Branche": "Maschinenbau", "Kunden": "33|1/3|Drittel", "Ausschlüsse": "Startup|Start-up"},
+    "missing": ["Größe", "Eigenkapital pro Investment", "Beteiligung"], "forbid": ["Krypto", "\\b40\\b"]}
+ }}

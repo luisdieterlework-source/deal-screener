@@ -26,6 +26,7 @@ COLUMNS = [
     ("Renditerechnung (Code)", lambda i: i.returns.summary() if i.returns else ""),
     ("Rendite-Einordnung", lambda i: i.return_view),
     ("Pro", lambda i: i.pro), ("Contra", lambda i: i.contra), ("Warnungen", lambda i: "; ".join(i.warnings)),
+    ("Dublette", lambda i: duplicate_note(i)),
     ("Zweite Prüfung", lambda i: "\n".join([check_line(i), *check_findings(i)]).strip()),
     ("Nächste Frage", lambda i: i.next_question), ("Investment Case", lambda i: i.investment_case),
     ("Identität (unbestätigt)", lambda i: i.identity_guess),
@@ -106,7 +107,7 @@ def criteria_line(item: TriageItem) -> str:
 
 
 def check_line(item: TriageItem) -> str:
-    """Second checker in one line: '9 Aussagen geprüft: 8 belegt, 1 Warnung gestrichen'."""
+    """Second checker in one line: '9 Aussagen geprüft: 8 belegt, 1 Warnung bestritten'."""
     if item.check_error:
         return f"Zweite Prüfung fehlt ({item.check_error})"
     checks = item.claim_checks
@@ -114,17 +115,21 @@ def check_line(item: TriageItem) -> str:
         return ""
     def count(status: str, warnings: bool | None = None) -> int:
         return sum(c.status == status and (warnings is None or (c.field == "Warnung") == warnings) for c in checks)
-    parts = [f"{count('belegt')} belegt", f"{count('ungenau')} korrigiert", f"{count('falsch', True)} Warnung(en) gestrichen",
+    parts = [f"{count('belegt')} belegt", f"{count('ungenau')} korrigiert", f"{count('falsch', True)} Warnung(en) bestritten",
              f"{count('falsch', False)} Begründung(en) falsch", f"{count('nicht geprüft')} nicht geprüft"]
     text = f"{len(checks)} Aussagen geprüft: " + ", ".join(x for x in parts if not x.startswith("0 "))
     return text + (". Urteil bitte selbst prüfen" if verdict_doubt(item) else "")
 
 
 def check_findings(item: TriageItem) -> list[str]:
-    """What the second checker objected to, including the dropped warnings."""
+    """What the second checker objected to, including the disputed warnings."""
     label = {"falsch": "falsch", "ungenau": "ungenau"}
-    return [f"{c.field} {label[c.status]}{' (gestrichen)' if c.status == 'falsch' and c.field == 'Warnung' else ''}: "
+    return [f"{c.field} {label[c.status]}{' (bestritten)' if c.status == 'falsch' and c.field == 'Warnung' else ''}: "
             f"{c.text} → {c.note or 'nicht im Dokument'}" for c in item.claim_checks if c.status in label]
+
+
+def duplicate_note(item: TriageItem) -> str:
+    return f"Vermutlich dieselbe Opportunity wie {', '.join(item.duplicate_of)} (gleiche Zahlen)" if item.duplicate_of else ""
 
 
 def no_return_reason(item: TriageItem) -> str:
@@ -163,6 +168,8 @@ def render_triage_markdown(result: TriageResult) -> str:
         "## Rangliste",
         "",
     ]
+    if result.notes:
+        out[4:4] = [f"**Nicht bewertet ({len(result.notes)}):**", "", *(f"- {_esc(n)}" for n in result.notes), ""]
     for group, sub in by_group(items):
         out += [f"### {group}", "", "| # | Projekt | Fakten | Urteil | Score | Kriterien | Grund | Pro | Contra |",
                 "|---|---|---|---|---|---|---|---|---|"]
@@ -178,6 +185,8 @@ def render_triage_markdown(result: TriageResult) -> str:
                 f"- **Wachstumsstory:** {_esc(i.growth_story or 'nicht genannt')}",
                 f"- **Renditerechnung (Code):** {_esc(i.returns.summary() if i.returns else 'nicht berechnet')}",
                 f"- **Einordnung:** {_esc(i.return_view)}"]
+        if i.duplicate_of:
+            out.append(f"- **Dublette:** {_esc(duplicate_note(i))}")
         out += [f"- ⚠ {_esc(w)}" for w in i.warnings]
         if check_line(i):
             out.append(f"- **Zweite Prüfung:** {_esc(check_line(i))}")
@@ -221,6 +230,11 @@ def render_triage_xlsx(result: TriageResult) -> bytes:
         row[URTEIL_COL].fill = PatternFill("solid", fgColor=fills.get(row[URTEIL_COL].value, "FFFFFF"))
         for cell in row:
             cell.alignment = Alignment(wrap_text=True, vertical="top")
+    if result.notes:
+        extra = wb.create_sheet("Nicht bewertet")
+        for note in result.notes:
+            extra.append([note])
+        extra.column_dimensions["A"].width = 120
     from openpyxl.utils import get_column_letter
 
     for idx, (name, _) in enumerate(COLUMNS, start=1):
@@ -263,7 +277,7 @@ def render_triage_pdf(result: TriageResult) -> bytes:
 
     def project_cell(i: TriageItem) -> list:
         return [p(i.project, bold), p(" · ".join(x for x in (i.deal_type, i.country if i.country != "nicht genannt" else "") if x),
-                                     small)]
+                                     small)] + ([p(duplicate_note(i), small)] if i.duplicate_of else [])
 
     def verdict_cell(i: TriageItem) -> list:
         return [Paragraph(f'<font color="{color[i.decision]}"><b>{i.decision}</b></font>', base),
@@ -276,6 +290,8 @@ def render_triage_pdf(result: TriageResult) -> bytes:
     counts = " · ".join(f"{sum(1 for i in items if i.decision == d)}× {d}" for d in color)
     story = [p(f"Deal-Flow-Triage ({result.role})", title), p(f"{len(items)} Anfragen: {counts}", base),
              Spacer(1, 4)]
+    if result.notes:
+        story += [p("Nicht bewertet: " + " · ".join(result.notes), bold), Spacer(1, 4)]
     if keep:
         rows = [[p(h, bold) for h in ("#", "Projekt", "Urteil", "Rendite-Check (Code)", "Pro",
                                       "Contra", "Nächste Frage")]]
@@ -308,7 +324,7 @@ def render_triage_pdf(result: TriageResult) -> bytes:
         dropped = sum(c.status == "falsch" and c.field == "Warnung" for i in items for c in i.claim_checks)
         fixed = sum(c.status == "ungenau" for i in items for c in i.claim_checks)
         story += [Spacer(1, 4), p(f"Zweite Prüfung: {total} Aussagen gegen das Dokument geprüft, {fixed} korrigiert, "
-                                  f"{dropped} Warnung(en) gestrichen."
+                                  f"{dropped} Warnung(en) bestritten."
                                   + (f" Begründung falsch, Urteil bitte selbst prüfen: {', '.join(bad)}." if bad else "")
                                   + " Details im Excel.", small)]
     story += [Spacer(1, 4), p(RETURN_LEGEND, small),

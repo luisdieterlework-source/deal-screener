@@ -66,7 +66,8 @@ vertiefte Prüfung zu stecken?*
 **Eingabe**
 - Pro Anfrage ein Dokument (Teaser, Info-Memorandum, Pitch-Deck, Fonds-Factsheet), optional eine URL.
 - Rolle: Family Office oder Private Equity (Blickwinkel und Rendite-Maßstab).
-- Eigene Kriterien: einfach ins Feld kopieren. Ein Beispiel pro Rolle ist vorausgefüllt.
+- Buyer Box: Investmentprofil als Rohtext hineinkopieren (Website, E-Mail, Notizen), "Generate Buyer Box" ordnet es
+  zu einer änderbaren Kriterienliste. Eine fertige Liste geht auch direkt. Reiner Abgleich, kein Mandat.
 
 **Ablauf in zwei Stufen**
 1. **Triage pro Anfrage:** günstiges Modell (Sonnet), Dokument ist die Hauptquelle, kurze
@@ -116,12 +117,14 @@ was schiefgehen kann, warum das Chance-Risiko-Verhältnis trotzdem stimmt.
 - Alle eingebauten versteckten Probleme werden gefunden.
 - Kein Urteil wird mit Region, Größe oder Ticket begründet.
 - Zweite Prüfung: Mindestens 90 % der absichtlich eingebauten Fehler werden erkannt, höchstens 1 richtige
-  Aussage wird gestrichen (`evaluate_checker.py`).
+  Aussage gilt als falsch (`evaluate_checker.py`).
 - Zahlen, die der Code nicht im Dokument findet, werden sichtbar markiert.
 - Kosten pro Anfrage höchstens ein Fünftel eines Einzel-Memos, in der App angezeigt.
 
 **Nächste Schritte**
-1. Rückblick-Test: alte Unterlagen, deren Ausgang heute bekannt ist.
+1. Erledigt: Stresstest Stufe 2, Rückblick-Test mit 15 echten Prospekten (`testdata/rueckblick/`). Das Tool trennt
+   spätere Ausfälle klar besser als Raten, aber nicht besser als der Zinssatz allein.
+2. Stresstest Stufe 3: alte, schon entschiedene Anfragen des Nutzers (ohne NDA), blind bewertet.
 
 **Nicht in v1:** E-Mail-Postfach, Datenbank früherer Deals, Login.
 

@@ -92,14 +92,14 @@ async def test_triage_runs_each_document_and_ranks():
     assert render_triage_pdf(res).startswith(b"%PDF") and render_triage_xlsx(res)[:2] == b"PK"
 
 
-async def test_broken_reply_becomes_error_item_not_crash():
+async def test_broken_reply_is_listed_as_not_rated_never_as_rejected():
     class Broken(FakeClient):
         async def query(self, prompt):
             await super().query(prompt)
             self.turns = [reply({"oops": 1})]
     res = await triage([Document("X.pdf", ["text"])], SETTINGS,
                        client_factory=lambda o: Broken(o, []))
-    assert res.items[0].error and res.items[0].decision == "Aussortieren"
+    assert res.items == [] and "X.pdf" in res.notes[0] and "fehlgeschlagen" in res.notes[0]
 
 
 def test_evaluator_scores_answer_key_as_pass():

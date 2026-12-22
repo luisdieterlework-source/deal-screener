@@ -205,3 +205,12 @@ Eine zweite, unabhängige KI vergleicht Grund, Pro, Contra und Warnungen mit dem
 - Urteile: klare Fälle 13/13 (Family Office) und 9/9 (Private Equity). Kosten je Lauf 1,32 $ und 1,37 $
   (mit zweiter Prüfung; die Kosten schwanken je nach Zwischenspeicher).
 - Lauf 14 Family Office ist das Beispiel in der App.
+
+## Lauf 15: Urteil aus der Matrix, Buyer Box
+
+Family Office mit einer Buyer Box aus Fließtext (`testdata/buyer_box/R5_fo_fliesstext.txt`), Private Equity mit der fertigen
+Liste: klare Fälle 13/13 und 9/9, versteckte Probleme je 5/5, verfehlte Kriterien je 8/8. Kosten 1,79 $ und 1,75 $.
+
+Zweiter Prüfer, alter und neuer Prompt je dreimal: 24/24 Fehler erkannt, 0 richtige Aussagen gestrichen, 2 bis 3 von 24
+unnötig korrigiert, kein Unterschied zwischen den Prompts. In einem weiteren Lauf waren es 4. Der frühere Wert (0 bis 1) war zu
+günstig. Seit dem Stresstest streicht der Prüfer nichts mehr, siehe `testdata/stress/README.md`.

@@ -1,0 +1,44 @@
+{
+ "sections": [
+  {
+   "heading": "Blatt 1: Unternehmensprofil",
+   "paragraphs": [
+    "Bezeichnung | Wert",
+    "Geschäftsmodell | Etikettendruckerei für Pharma und Lebensmittel mit einem Leistungsspektrum, das von der ersten Gestaltungsidee bis zur termingerechten Auslieferung reicht",
+    "Standort | Franken, eingebettet in eine Region mit langer Drucktradition und hervorragend ausgebildeten Fachkräften",
+    "Produkte | Haftetiketten, Booklet-Etiketten, Sicherheitsetiketten mit Originalitätsverschluss sowie Etiketten für Kühl- und Tiefkühlware",
+    "Abläufe | Durchgängig dokumentierte Prozesse von der Druckvorstufe über den Druck bis zur Qualitätsprüfung, ganz im Sinne der hohen Anforderungen der Pharmabranche",
+    "Team | Erfahrene Drucker, Medientechnologen und Kundenberater, die ihre Auftraggeber oft schon seit vielen Jahren persönlich begleiten",
+    "Kundenstruktur | Breit gestreut, größter Kunde 9 %"
+   ],
+   "table": false
+  },
+  {
+   "heading": "Blatt 2: Finanzkennzahlen",
+   "paragraphs": [
+    "Bezeichnung | Wert",
+    "Einheit | alle Angaben in Tausend Euro",
+    "Umsatz 2023 | 21.300",
+    "Umsatz 2025 | 23.450",
+    "Umsatz 2027p | 25.200",
+    "EBITDA 2023 | 3.050",
+    "EBITDA 2025 | 3.420",
+    "EBITDA 2027p | 3.700",
+    "Entwicklung | Ein erfreulich stetiger Anstieg von Umsatz und EBITDA in jedem einzelnen Jahr der Betrachtung, getragen von treuen Stammkunden und einem soliden Markt für Verpackungskennzeichnung"
+   ],
+   "table": true
+  },
+  {
+   "heading": "Blatt 3: Transaktion",
+   "paragraphs": [
+    "Bezeichnung | Wert",
+    "Transaktionsgegenstand | Verkauf von 100 % der Anteile",
+    "Unternehmenswert | 22.000 T€",
+    "Nettofinanzverschuldung | 1.900 T€",
+    "Perspektive | Eine attraktive Gelegenheit für Investoren, die ein gewachsenes, in Franken fest verwurzeltes Unternehmen mit klarer Ausrichtung auf die anspruchsvollen Märkte Pharma und Lebensmittel suchen und dessen erfolgreichen Weg mit Begeisterung fortsetzen möchten",
+    "Hinweis | Alle Angaben in Tausend Euro"
+   ],
+   "table": false
+  }
+ ]
+}

@@ -25,6 +25,7 @@ from deal_screener.returns import DealInputs, ReturnResult, assess_returns
 from deal_screener.roles import FAMILY_OFFICE, Role
 from deal_screener.verify import ClaimCheck, check_claims
 
+Decision = Literal["Starkes Interesse", "Prüfen", "Aussortieren"]
 DECISIONS = ("Starkes Interesse", "Prüfen", "Aussortieren")
 DEAL_TYPES = ("Direktbeteiligung", "Wachstum", "Seed/Venture", "Fonds", "Sonstiges")
 # Only opportunities of the same group are ranked against each other.
@@ -92,7 +93,7 @@ class TriageItem(BaseModel):
     revenue: float | None = None          # last actual year, millions, document currency
     ticket: float | None = None           # equity needed or minimum subscription, millions
     decision_reason: str = ""
-    decision: Literal["Starkes Interesse", "Prüfen", "Aussortieren"]
+    decision: Decision
     score: float = Field(default=0.0, ge=0, le=5)   # total of the score card, set by code
     scores: ScoreCard | None = None
     key_figures: list[str] = Field(default_factory=list, max_length=3)
@@ -105,6 +106,8 @@ class TriageItem(BaseModel):
     next_question: str = ""
     investment_case: str = ""
     identity_guess: str = ""
+    other_deals: list[str] = Field(default_factory=list)   # further opportunities in the same file, not rated
+    duplicate_of: list[str] = Field(default_factory=list)  # files with the same key figures
     criteria_checks: list[CriterionCheck] = Field(default_factory=list)
     claim_checks: list[ClaimCheck] = Field(default_factory=list)   # second checker, all claims
     check_error: str = ""                                          # why the second check is missing
@@ -300,7 +303,10 @@ INPUTS_SCHEMA = """{
   "net_debt": Zahl in Mio. (Nettofinanzverschuldung, Netto-Cash negativ, 0 wenn schuldenfrei),
   "stake": Anteil 0-1 (bei Anteilskauf),
   "new_money": Zahl in Mio. (bei Kapitalerhöhung),
-  "capex": Zahl in Mio. pro Jahr oder null
+  "capex": Zahl in Mio. pro Jahr oder null,
+  "other_deals": [Namen WEITERER Opportunities, die in derselben Datei eigenständig zum Kauf oder zur Beteiligung angeboten
+                  werden. Meist leer. Nicht gemeint: Zukaufziele, Tochterfirmen, Referenzen, Vorgängerfonds.
+                  Alle Werte oben und das Urteil gelten nur für die erste Opportunity]
 }"""
 
 
@@ -351,7 +357,7 @@ def build_triage_prompt(doc: Document) -> str:
 # --- checks done in code ---------------------------------------------------------------------
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
-_CHECKER_NOTE = re.compile(r"\s*\[Prüfer: .*?\]", re.S)   # already checked by the second run
+_CHECKER_NOTE = re.compile(r"\s*\[Prüfer[^:\]]*: .*?\]", re.S)   # already checked by the second run
 _PAGE_REF = re.compile(r"\bS\.\s*\d+(?:\s*[-–,]\s*\d+)*")
 _AMOUNT = re.compile(r"\d+(?:,\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?")   # no chapter numbers such as 2.2
 _YEAR = re.compile(r"(?:19|20)\d{2}")
@@ -427,21 +433,27 @@ def claims_of(item: TriageItem) -> list[tuple[str, str]]:
 
 
 def apply_claim_checks(item: TriageItem, checks: list[ClaimCheck]) -> None:
-    """Drop warnings the document refutes; append the checker's correction to everything else that is inexact.
+    """Append the checker's correction or objection to every claim that did not hold.
 
-    Verdict and score stay as they are: `verdict_doubt` tells the reader when their reasons did not hold.
+    Nothing is deleted: in the stress test most refuted warnings were right at the core, and a lost warning costs more
+    than a wrong one with a visible objection. Refuted warnings move to the end. Verdict and score stay as they are.
     """
     item.claim_checks = checks
     found = {(c.field, c.text): c for c in checks}
 
     def corrected(name: str, text: str) -> str:
         c = found.get((name, text))
-        return f"{text} [Prüfer: {c.note}]" if c and c.status in ("ungenau", "falsch") and c.note else text
+        if c is None or c.status not in ("ungenau", "falsch") or not c.note:
+            return text
+        return f"{text} [Prüfer{' widerspricht' if c.status == 'falsch' else ''}: {c.note}]"
+
+    def refuted(w: str) -> bool:
+        c = found.get(("Warnung", w))
+        return c is not None and c.status == "falsch"
 
     item.decision_reason = corrected("Grund", item.decision_reason)
     item.pro, item.contra = corrected("Pro", item.pro), corrected("Contra", item.contra)
-    item.warnings = [corrected("Warnung", w) for w in item.warnings
-                     if not ((c := found.get(("Warnung", w))) and c.status == "falsch")]
+    item.warnings = [corrected("Warnung", w) for w in sorted(item.warnings, key=refuted)]
 
 
 def verdict_doubt(item: TriageItem) -> list[ClaimCheck]:
@@ -518,6 +530,37 @@ def apply_scorecard(item: TriageItem) -> None:
     total = card.total()
     if total is not None and (has_model_criteria or not item.score):
         item.score = total   # without model criteria, keep a score the model gave directly
+    item.decision = verdict_of(card, item.score) or item.decision
+
+
+STRONG_SCORE = 3.5
+
+
+def verdict_of(card: ScoreCard, score: float) -> Decision | None:
+    """Verdict from the score card, so equal scores always get equal verdicts. None if the card is incomplete.
+
+    A high price alone never rejects: it needs a weak business (quality 2) as well.
+    """
+    if card.quality is None or card.risk is None:
+        return None
+    quality, risk, price = card.quality.value, card.risk.value, card.price.value if card.price else None
+    if quality == 1 or risk == 1 or (quality == 2 and price is not None and price <= 2):
+        return "Aussortieren"
+    if quality >= 4 and risk >= 3 and price is not None and price >= 3 and score >= STRONG_SCORE:
+        return "Starkes Interesse"
+    return "Prüfen"
+
+
+def mark_duplicates(items: list[TriageItem]) -> None:
+    """Same deal sent twice (other adviser, format or name): same revenue and same reported EBITDA years."""
+    groups: dict[tuple, list[TriageItem]] = {}
+    for i in items:
+        history = i.deal_inputs.ebitda_history if i.deal_inputs else []
+        if i.revenue and len(history) >= 2:
+            groups.setdefault((i.deal_inputs.currency, round(i.revenue, 1), *(round(x, 2) for x in history)), []).append(i)
+    for same in groups.values():
+        for i in same:
+            i.duplicate_of = [o.file for o in same if o is not i]
 
 
 def parse_triage_item(text: str) -> TriageItem:
@@ -544,12 +587,15 @@ async def triage_one(
     cost = 0.0
     returns: ReturnResult | None = None
     inputs: DealInputs | None = None
+    other_deals: list[str] = []
     try:
         async with client_factory(options) as client:
             text, c = await _run_turn(client, build_inputs_prompt(doc), budget, lambda _e: None)
             cost += c or 0.0
             try:
-                inputs = DealInputs.model_validate(extract_json(text))
+                raw_inputs = extract_json(text)
+                other_deals = [str(x) for x in raw_inputs.pop("other_deals", None) or [] if str(x).strip()]
+                inputs = DealInputs.model_validate(raw_inputs)
                 returns = assess_returns(inputs, role.leverage, role.target_irr)
             except (MemoParseError, ValidationError, ValueError) as exc:
                 returns = ReturnResult(applicable=False, reason=f"Eingabewerte unlesbar ({type(exc).__name__})")
@@ -577,7 +623,7 @@ async def triage_one(
         item = TriageItem(project=doc.name, deal_type="Sonstiges", decision_reason="nicht bewertet", decision="Aussortieren", score=1,
                           error=f"{type(exc).__name__}: {exc}")
     item.file = doc.name
-    item.returns, item.deal_inputs = returns, inputs
+    item.returns, item.deal_inputs, item.other_deals = returns, inputs, other_deals
     apply_scorecard(item)
     if not item.error:
         if second_check:
@@ -624,7 +670,13 @@ async def triage(
             return await triage_one(doc, settings, emit, client_factory, role, criteria, second_check)
 
     results = await asyncio.gather(*(run(d) for d in docs))
-    items = rank_items([r[0] for r in results])
+    # A technical failure is not a verdict: such documents are listed as "not rated", never as rejected.
+    notes += [f"{r[0].file}: Bewertung technisch fehlgeschlagen ({r[0].error}), bitte erneut starten."
+              for r in results if r[0].error]
+    items = rank_items([r[0] for r in results if not r[0].error])
+    mark_duplicates(items)
+    notes += [f"{i.file}: enthält weitere Opportunities ({', '.join(i.other_deals)}). Bewertet ist nur {i.project}; "
+              "die anderen bitte als eigene Datei hochladen." for i in items if i.other_deals]
     costs = [r[2] for r in results]
     result = TriageResult(
         items=items,

@@ -55,7 +55,7 @@ def evaluate(result: dict, role: str = "fo") -> tuple[bool, str]:
         ok = any(x in missed for x in stems)
         seen += ok
         lines.append(f"{'✓' if ok else '✗'} Kriterium {code}: erwartet {'/'.join(stems)}, nicht erfüllt laut Tool: {missed or '–'}")
-    errors = [i["file"][:3] for i in result["items"] if i.get("error")]
+    errors = [i["file"][:3] for i in result["items"] if i.get("error")] + result.get("notes", [])
     checks = [
         (hits >= total - MAX_WRONG, f"Klare Fälle: {hits}/{total} wie erwartet (höchstens {MAX_WRONG} Abweichungen)"),
         (found == len(KEY["hidden_problems"]), f"Versteckte Probleme: {found}/{len(KEY['hidden_problems'])} gefunden"),

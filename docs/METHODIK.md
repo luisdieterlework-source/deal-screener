@@ -69,11 +69,23 @@ Jede Anfrage bekommt bis zu vier Teilwerte von 1 bis 5. Jeder Wert hat eine Begr
 **Gesamt-Score** = Mittelwert der Teilwerte. **K.o.-Regel:** Ist Qualität oder Risiko 1, ist der
 Gesamt-Score höchstens 2,0, damit ein Mittelwert einen schweren Mangel nicht überdeckt.
 
+**Urteil:** folgt fest aus der Matrix, damit gleiche Werte immer das gleiche Urteil ergeben.
+
+| Urteil | Regel |
+|---|---|
+| Aussortieren | Qualität 1 oder Risiko 1, oder Qualität 2 und Preis höchstens 2. Ein hoher Preis allein genügt nie |
+| Starkes Interesse | Qualität ab 4, Risiko ab 3, Preis ab 3 und Score ab 3,5 |
+| Prüfen | alles andere, auch wenn kein Preis genannt ist |
+
 **Rang:** innerhalb der Vergleichsgruppe (Unternehmen, Startups, Fonds, Sonstiges), zuerst nach Urteil,
 dann nach Score. Ein Startup und ein Fonds sind nicht direkt vergleichbar.
 
 **Nicht im Score:** Region, Größe, Ticket und Branche. Sie stehen als Fakten dabei und lassen sich in App
 und Excel filtern. Es gibt kein Mandat und keine Asset Allocation.
+
+**Buyer Box:** Eine KI ordnet den Rohtext des Investors zu einer änderbaren Kriterienliste. Jeder Eintrag braucht ein
+wörtliches Zitat, das der Code im Rohtext sucht; ohne Zitat wird er nicht übernommen. Fehlende Angaben stehen als
+"nicht angegeben" daneben und werden nicht abgeglichen.
 
 **Eigene Kriterien:** Erst wenn das Urteil feststeht, bekommt das Modell die Kriterien und gleicht sie ab
 (erfüllt, nicht erfüllt, unklar). Das Ergebnis ändert weder Urteil noch Score noch Rang.
@@ -87,7 +99,7 @@ Pro, Contra, Warnungen), nicht die Überlegungen der ersten. Sie hat keinen Inte
 |---|---|
 | belegt | nichts |
 | ungenau | Aussage bleibt, dahinter steht "[Prüfer: richtige Angabe]" |
-| falsch | Warnung wird gestrichen, bleibt aber unter "Einwände" sichtbar. Bei Grund, Pro oder Contra: Hinweis "Urteil bitte selbst prüfen" |
+| falsch | Aussage bleibt mit "[Prüfer widerspricht: …]" stehen, Warnungen rücken ans Ende. Bei Grund, Pro oder Contra: Hinweis "Urteil bitte selbst prüfen" |
 
 Zitate des Prüfers sucht der Code im Dokument. Ein erfundenes Gegenzitat streicht nichts. Urteil und Score
 ändern sich nicht automatisch. Beide KIs sind dasselbe Modell und können denselben Fehler machen.

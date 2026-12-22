@@ -41,17 +41,18 @@ def test_status_rules():
     assert out[3].status == "nicht geprüft"
 
 
-def test_refuted_warning_is_dropped_but_stays_visible_and_verdict_is_flagged():
+def test_refuted_warning_stays_with_the_objection_and_verdict_is_flagged():
     item = TriageItem(project="X", deal_type="Wachstum", decision="Prüfen", score=3, contra="Marge fällt.",
                       warnings=["Vertrag endet 2026.", "Kein Beirat."])
     checks = parse_checks(answer({"id": 1, "status": "falsch", "note": "Marge steigt", "quotes": []},
                                  {"id": 2, "status": "falsch", "note": "Ende 2027", "quotes": []},
                                  {"id": 3, "status": "belegt", "quotes": []}), claims_of(item), DOC)
     apply_claim_checks(item, checks)
-    assert item.warnings == ["Kein Beirat."] and item.contra == "Marge fällt. [Prüfer: Marge steigt]"
+    assert item.warnings == ["Kein Beirat.", "Vertrag endet 2026. [Prüfer widerspricht: Ende 2027]"]
+    assert item.contra == "Marge fällt. [Prüfer widerspricht: Marge steigt]"
     assert (item.decision, item.score) == ("Prüfen", 3) and len(verdict_doubt(item)) == 1
-    assert "1 Warnung(en) gestrichen" in check_line(item) and "selbst prüfen" in check_line(item)
-    assert any("Vertrag endet 2026" in x and "gestrichen" in x for x in check_findings(item))
+    assert "1 Warnung(en) bestritten" in check_line(item) and "selbst prüfen" in check_line(item)
+    assert any("Vertrag endet 2026" in x and "bestritten" in x for x in check_findings(item))
 
     from deal_screener.triage import TriageResult
     assert render_triage_pdf(TriageResult(items=[item])).startswith(b"%PDF")
