@@ -312,12 +312,21 @@ INPUTS_SCHEMA = """{
   "reason": "nur wenn false: warum nicht berechenbar (Fonds, Startup ohne EBITDA, Immobilie, Angaben fehlen)",
   "structure": "Anteilskauf" | "Kapitalerhöhung",
   "currency": "EUR" | "CHF" | "USD",
-  "enterprise_value": Zahl in Mio. (Unternehmenswert beim Einstieg; Mitte, wenn eine Spanne genannt ist),
+  "enterprise_value": Zahl in Mio. (Unternehmenswert beim Einstieg, genau wie verlangt, OHNE Pensionen, Mieten oder andere Posten
+            dazuzurechnen; das macht der Code. Mitte, wenn eine Spanne genannt ist),
   "ebitda": Zahl in Mio. (Basis für den Einstiegsmultiple: letztes Ist-Jahr, BERICHTET; zusätzlich
-            anfallende Kosten wie Standalone-Kosten abziehen; Bereinigungen NICHT hinzurechnen),
-  "ebitda_history": [Ist-Werte EBITDA berichtet, ältestes zuerst],
+            anfallende Kosten wie Standalone-Kosten abziehen; einmalige Erträge abziehen, z. B. aus einem Grundstücksverkauf;
+            Bereinigungen NICHT hinzurechnen),
+  "ebitda_history": [Ist-Werte EBITDA berichtet, ältestes zuerst; einmalige Erträge im betroffenen Jahr abziehen, sonst sehen sie
+            wie Wachstum aus],
   "ebitda_plan": [Planwerte EBITDA nach dem letzten Ist-Jahr],
-  "net_debt": Zahl in Mio. (Nettofinanzverschuldung, Netto-Cash negativ, 0 wenn schuldenfrei),
+  "net_debt": Zahl in Mio. (Nettofinanzverschuldung, Netto-Cash negativ, 0 wenn schuldenfrei; genau wie genannt),
+  "debt_like": [{"name": "Pensionen", "amount": Zahl in Mio.}] (Verpflichtungen, die der Käufer übernimmt und die laut Dokument NICHT in
+            der Nettofinanzverschuldung stecken: Pensionsrückstellungen, Gesellschafterdarlehen, offene Kaufpreisraten.
+            Keine Mieten, keine operativen Rückstellungen, keine Schätzung. Sonst leere Liste),
+  "lease_obligations": Summe fester Mietverpflichtungen in Mio., wenn genannt und nicht in der Nettofinanzverschuldung, sonst 0,
+  "ebitda_before_rent": true nur, wenn das Dokument sagt, dass das EBITDA vor Miete gerechnet ist (z. B. IFRS 16); false nur, wenn es
+            nach Miete gerechnet ist (z. B. HGB-Abschluss); sonst null,
   "stake": Anteil 0-1 (bei Anteilskauf),
   "new_money": Zahl in Mio. (bei Kapitalerhöhung),
   "capex": Zahl in Mio. pro Jahr oder null,
@@ -358,7 +367,7 @@ def build_hints_block(hints: str) -> str:
 def build_verdict_prompt(result: ReturnResult, hints: str = "") -> str:
     return (
         "SCHRITT 2: Ergebnis der Renditerechnung (vom Code berechnet, Methodik: 5 Jahre Haltedauer, "
-        "Exit-Multiple gleich Einstieg, höchstens 8x EBITDA, Basisfall = vorsichtigeres Wachstum aus Historie und Plan; Software mit Abonnements: "
+        "4 % Kaufnebenkosten, Pensionen und ähnliche Posten zählen zum Preis, Exit-Multiple gleich Einstieg, höchstens 8x EBITDA, Basisfall = vorsichtigeres Wachstum aus Historie und Plan; Software mit Abonnements: "
         "Multiple auf ARR, Exit höchstens 4,5x ARR, Wachstum nimmt jedes Jahr ab):\n"
         f"{result.summary()}\n\n" + build_hints_block(hints) +
         "Bewerte jetzt die Anfrage. Nutze diese Werte, rechne nicht selbst nach. Antworte NUR mit dem "

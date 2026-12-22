@@ -12,18 +12,18 @@ def test_cagr():
 
 
 def test_no_growth_no_debt_returns_only_cash():
-    # EV 70 = equity, EBITDA 10, capex 0: FCF 7.5 p.a. (25 % tax), 5 years -> 37.5 cash.
+    # EV 70 = equity, EBITDA 10, capex 0: FCF 7.5 p.a. (25 % tax), 5 years -> 37.5 cash. Purchase costs 4 % = 2.8.
     r = compute_returns(DealInputs(enterprise_value=70, ebitda=10, ebitda_history=[10, 10], capex=0, stake=1), 0)
-    assert r.equity_ticket == 70 and r.entry_multiple == 7 and r.leverage == 0
-    assert r.base.moic == pytest.approx(107.5 / 70) and r.cash_yield == pytest.approx(7.5 / 70)
+    assert r.equity_ticket == pytest.approx(72.8) and r.entry_multiple == 7 and r.leverage == 0
+    assert r.base.moic == pytest.approx(107.5 / 72.8) and r.cash_yield == pytest.approx(7.5 / 70)
 
 
 def test_buyout_leverage_only_for_majority():
     inputs = dict(enterprise_value=60, ebitda=10, ebitda_history=[10, 10], capex=0)
     major = compute_returns(DealInputs(stake=0.7, **inputs), leverage=3.5)
     minor = compute_returns(DealInputs(stake=0.3, **inputs), leverage=3.5)
-    assert major.leverage == 3.5 and major.equity_ticket == pytest.approx((60 - 35) * 0.7)
-    assert minor.leverage == 0 and minor.equity_ticket == pytest.approx(60 * 0.3)
+    assert major.leverage == 3.5 and major.equity_ticket == pytest.approx((60 - 35 + 2.4) * 0.7)
+    assert minor.leverage == 0 and minor.equity_ticket == pytest.approx((60 + 2.4) * 0.3)
     assert major.base.moic > minor.base.moic
 
 
@@ -50,7 +50,7 @@ def test_summary_is_german_and_complete():
     r = compute_returns(DealInputs(enterprise_value=74.8, ebitda=9.7, ebitda_history=[10.2, 10.9, 11.5],
                                    stake=1, capex=1.2), 3.5)
     text = r.summary()
-    assert "Ticket 40,9 Mio. €" in text and "7,7x" in text and "IRR" in text
+    assert "Ticket 43,8 Mio. €" in text and "7,7x" in text and "IRR" in text
 
 
 def test_inputs_accept_null_for_optional_amounts():
@@ -156,3 +156,41 @@ def test_without_arr_growth_or_arr_the_ebitda_yardstick_stays():
     for extra in ({}, {"arr": 6}, {"arr_growth": 0.24}):
         r = assess_returns(DealInputs(enterprise_value=48, ebitda=6, stake=1.0, **extra), 0.0, 0.12)
         assert r.basis == "EBITDA" and not r.saas_kpis
+
+
+KARTON = dict(enterprise_value=81, ebitda=10.8, ebitda_history=[9.5, 10.1, 10.8], net_debt=6, stake=0.8)
+
+
+def test_pensions_count_as_part_of_the_price():
+    plain = assess_returns(DealInputs(**KARTON), 0.0, 0.12)
+    full = assess_returns(DealInputs(debt_like=[{"name": "Pensionen", "amount": 14.2}], **KARTON), 0.0, 0.12)
+    assert full.asked_multiple == pytest.approx(7.5) and full.entry_multiple == pytest.approx(95.2 / 10.8)
+    assert full.no_credit_irr < plain.no_credit_irr
+    assert "8,8-faches EBITDA (7,5x laut Dokument plus Pensionen 14,2 Mio.)" in full.plain_text()
+    credit = compute_returns(DealInputs(debt_like=[{"name": "Pensionen", "amount": 14.2}], **KARTON), 3.5)
+    assert credit.debt_at_entry == pytest.approx(3.5 * 10.8 + 14.2)          # bank credit cannot replace pensions
+
+
+def test_rents_count_only_if_ebitda_is_before_rent():
+    gym = dict(enterprise_value=50.4, ebitda=7.2, ebitda_history=[5.5, 6.4, 7.2], stake=0.65, lease_obligations=22)
+    unknown = assess_returns(DealInputs(**gym), 0.0, 0.12)
+    assert unknown.entry_multiple == pytest.approx(7.0) and "wären es 10,1x" in unknown.plain_text()
+    before = assess_returns(DealInputs(ebitda_before_rent=True, **gym), 0.0, 0.12)
+    assert before.entry_multiple == pytest.approx(72.4 / 7.2) and "Mieten 22,0 Mio." in before.plain_text()
+    after = assess_returns(DealInputs(ebitda_before_rent=False, **gym), 0.0, 0.12)
+    assert after.entry_multiple == pytest.approx(7.0) and not after.rent_note
+
+
+def test_paying_more_does_not_raise_the_exit():
+    r = compute_returns(DealInputs(enterprise_value=50, ebitda=10, ebitda_history=[9, 10], stake=1), 0, target_irr=0.12)
+    m = r.max_entry_multiple
+    assert m > 5
+    capped = compute_returns(DealInputs(enterprise_value=m * 10, ebitda=10, ebitda_history=[9, 10], stake=1), 0, max_exit_multiple=5)
+    assert capped.base.irr == pytest.approx(0.12, abs=1e-4)
+
+
+def test_no_growth_case_is_shown_only_when_the_base_case_grows():
+    grows = compute_returns(DealInputs(**KARTON), 0)
+    flat = compute_returns(DealInputs(**KARTON | {"ebitda_history": [10.8, 10.8]}), 0)
+    assert grows.no_growth_irr == pytest.approx(flat.base.irr) and grows.no_growth_irr < grows.base.irr
+    assert "Ohne Wachstum:" in grows.plain_text() and flat.no_growth_irr is None

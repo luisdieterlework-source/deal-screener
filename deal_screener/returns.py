@@ -17,6 +17,7 @@ DEFAULT_CAPEX_SHARE = 0.15  # of EBITDA, if the document gives no capex
 MAX_DEBT_SHARE_OF_EV = 0.65
 GROWTH_CAP = (-0.15, 0.15)  # base-case growth is clipped to this range
 DEFAULT_MAX_EXIT_MULTIPLE = 8.0  # exit at the entry multiple, but never above this (x EBITDA)
+TRANSACTION_COSTS = 0.04         # of the price: due diligence, advisers, notary, taxes (share purchases only)
 CREDIT_LEVERAGE = 3.5            # x EBITDA, for the return figure "with credit"
 PRICE_SEARCH = (1.0, 30.0)       # range for the price limit search (x EBITDA or x ARR)
 # Software with subscriptions is priced on recurring revenue (ARR), not on EBITDA (sources: docs/METHODIK.md).
@@ -24,6 +25,13 @@ MAX_EXIT_ARR_MULTIPLE = 4.5      # median EV/revenue of private SaaS acquisition
 ARR_GROWTH_KEPT = 0.75           # share of last year's growth rate that is kept each year
 ARR_GROWTH_CAP = (-0.15, 0.50)
 SAAS_KPIS = {"nrr": "NRR", "grr": "GRR", "gross_margin": "Bruttomarge", "cac_payback_months": "CAC-Payback"}
+
+
+class DebtLikeItem(BaseModel):
+    """An obligation the buyer takes over that the stated net debt leaves out (pensions, shareholder loans)."""
+
+    name: str
+    amount: float = Field(ge=0)
 
 
 class DealInputs(BaseModel):
@@ -41,6 +49,9 @@ class DealInputs(BaseModel):
     stake: float | None = None              # share bought, 0-1 (Anteilskauf)
     new_money: float = 0.0                  # capital increase (Kapitalerhöhung)
     capex: float | None = None              # per year
+    debt_like: list[DebtLikeItem] = Field(default_factory=list)  # not in net_debt; added to price and debt
+    lease_obligations: float = 0.0          # fixed rents outside net debt
+    ebitda_before_rent: bool | None = None  # True only if the document says so (IFRS 16); None = not stated
     arr: float | None = None                # software with subscriptions only: annual recurring revenue
     arr_growth: float | None = None         # last year, 0.24 = 24 %
     nrr: float | None = None                # net revenue retention, 1.03 = 103 %
@@ -48,13 +59,13 @@ class DealInputs(BaseModel):
     gross_margin: float | None = None       # 0-1
     cac_payback_months: float | None = None
 
-    @field_validator("net_debt", "new_money", mode="before")
+    @field_validator("net_debt", "new_money", "lease_obligations", mode="before")
     @classmethod
     def _none_is_zero(cls, v: object) -> object:
         # The model writes null for "not in the document"; for these fields that means 0.
         return 0.0 if v is None else v
 
-    @field_validator("ebitda_history", "ebitda_plan", mode="before")
+    @field_validator("ebitda_history", "ebitda_plan", "debt_like", mode="before")
     @classmethod
     def _none_is_empty(cls, v: object) -> object:
         return [] if v is None else v
@@ -73,7 +84,11 @@ class ReturnResult(BaseModel):
     basis: Literal["EBITDA", "ARR"] = "EBITDA"   # what the multiples refer to
     saas_kpis: str = ""                          # recurring-revenue metrics, stated and missing
     leverage: float = 0.0
-    entry_multiple: float | None = None
+    entry_multiple: float | None = None      # including debt-like items
+    asked_multiple: float | None = None      # as stated in the document
+    debt_like: str = ""                      # what was added to the price, e.g. "Pensionen 14,2 Mio."
+    rent_note: str = ""                      # what fixed rents would mean if EBITDA is before rent
+    no_growth_irr: float | None = None       # same deal, EBITDA (or ARR) stays flat; same debt as the yardstick
     exit_multiple: float | None = None
     equity_ticket: float | None = None
     stake: float | None = None
@@ -93,13 +108,15 @@ class ReturnResult(BaseModel):
             return f"nicht berechnet ({self.reason})" if self.reason else "nicht berechnet"
         c = "Mio. €" if self.currency.upper() in ("EUR", "€") else f"Mio. {self.currency}"
         parts = [f"Ticket {_de(self.equity_ticket)} {c} für {_pct(self.stake)}",
-                 f"Einstieg {_de(self.entry_multiple)}x {self.basis}",
+                 f"Einstieg {_de(self.entry_multiple)}x {self.basis}{self._price_parts()}",
                  f"Exit {_de(self.exit_multiple)}x"
                  + (" (gedeckelt)" if (self.exit_multiple or 0) < (self.entry_multiple or 0) - 1e-9 else ""),
                  f"Fremdkapital {_de(self.leverage)}x EBITDA" if self.leverage else "ohne Akquisitionsfinanzierung"]
         if self.base:
             parts.append(f"Basisfall ({_pct(self.base.growth)} Wachstum {'im ersten Jahr, danach abnehmend' if self.basis == 'ARR' else 'p. a.'}): {_de(self.base.moic)}x, "
                          f"IRR {_pct(self.base.irr)}")
+        if self.no_growth_irr is not None:
+            parts.append(f"ohne Wachstum: IRR {_pct(self.no_growth_irr)}")
         if self.plan:
             parts.append(f"Planfall ({_pct(self.plan.growth)} p. a.): {_de(self.plan.moic)}x, IRR {_pct(self.plan.irr)}")
         if self.cash_yield is not None:
@@ -110,9 +127,14 @@ class ReturnResult(BaseModel):
             parts.append(f"ohne Kredit: IRR {_pct(self.no_credit_irr)}")
         elif self.credit_irr is not None:
             parts.append(f"mit Kredit ({_de(self.credit_leverage)}x EBITDA): IRR {_pct(self.credit_irr)}")
+        if self.rent_note:
+            parts.append(self.rent_note)
         if self.saas_kpis:
             parts.append(self.saas_kpis)
         return "; ".join(parts)
+
+    def _price_parts(self) -> str:
+        return f" ({_de(self.asked_multiple)}x laut Dokument plus {self.debt_like})" if self.debt_like else ""
 
     def plain_text(self) -> str:
         """The return check in plain language, for readers without a finance model in their head."""
@@ -121,14 +143,16 @@ class ReturnResult(BaseModel):
         plain = self.no_credit_irr if self.leverage else self.base.irr
         irr = f"Rund {_pct(plain)} pro Jahr" if plain is not None else "Kein Gewinn"
         text = f"{irr} ohne Kredit" + (f", {_pct(self.credit_irr)} mit Kredit." if self.credit_irr is not None else ".")
-        text += f" Verlangt: {_de(self.entry_multiple)}-faches {self.basis}."
+        if self.no_growth_irr is not None:
+            text += f" Ohne Wachstum: {_pct(self.no_growth_irr)}{' mit Kredit' if self.leverage else ''}."
+        text += f" Verlangt: {_de(self.entry_multiple)}-faches {self.basis}{self._price_parts()}."
         if self.target_irr is None:
             return text
         m, goal = self.max_entry_multiple, _pct(self.target_irr)
         if m is None:
             return text + f" {goal} pro Jahr sind zu keinem sinnvollen Preis erreichbar."
         limit = f"über dem {_de(PRICE_SEARCH[1])}-fachen" if m >= PRICE_SEARCH[1] else f"beim {_de(m)}-fachen"
-        return text + f" Preisgrenze für {goal}{' mit Kredit' if self.leverage else ''}: {limit}. {self.price_verdict()}." + (f" {self.saas_kpis}." if self.saas_kpis else "")
+        return text + f" Preisgrenze für {goal}{' mit Kredit' if self.leverage else ''}: {limit}. {self.price_verdict()}." + (f" {self.rent_note}." if self.rent_note else "") + (f" {self.saas_kpis}." if self.saas_kpis else "")
 
     def price_verdict(self) -> str:
         """Asking price against the limit; differences that vanish in rounding count as 'at the limit'."""
@@ -205,8 +229,35 @@ def compute_returns(inputs: DealInputs, leverage: float,
     The exit happens at the entry multiple, capped at `max_exit_multiple`, so an expensive entry
     does not turn into an equally expensive exit.
     With `target_irr`, it also searches the highest entry multiple at which the base case still
-    reaches that IRR (same growth, debt rules and exit cap), to compare with the asking price.
+    reaches that IRR (same growth and debt rules), to compare with the asking price. Paying more never
+    raises the exit: it stays at the asked multiple at most.
+    Debt-like items the document leaves out of net debt are added to price and debt first.
     """
+    extra = list(inputs.debt_like)
+    if inputs.lease_obligations and inputs.ebitda_before_rent:
+        extra.append(DebtLikeItem(name="Mieten", amount=inputs.lease_obligations))
+    fixed = sum(i.amount for i in extra)
+    if fixed and inputs.enterprise_value:
+        full = inputs.model_copy(update={"enterprise_value": inputs.enterprise_value + fixed,
+                                         "net_debt": inputs.net_debt + fixed})
+    else:
+        full, fixed = inputs, 0.0
+    result = _compute(full, leverage, max_exit_multiple, target_irr, fixed)
+    if not result.applicable:
+        return result
+    unit = "Mio."
+    result.asked_multiple = result.entry_multiple * inputs.enterprise_value / full.enterprise_value
+    result.debt_like = ", ".join(f"{i.name} {_de(i.amount)} {unit}" for i in extra if i.amount) if fixed else ""
+    if inputs.lease_obligations and inputs.ebitda_before_rent is None and result.basis == "EBITDA":
+        with_rent = (full.enterprise_value + inputs.lease_obligations) / inputs.ebitda
+        result.rent_note = (f"Feste Mieten {_de(inputs.lease_obligations)} {unit} nicht eingerechnet; nur falls das EBITDA vor Miete "
+                            f"gerechnet ist (IFRS 16), wären es {_de(with_rent)}x")
+    return result
+
+
+def _compute(inputs: DealInputs, leverage: float, max_exit_multiple: float, target_irr: float | None,
+             fixed_debt: float, max_exit_arr: float = MAX_EXIT_ARR_MULTIPLE) -> ReturnResult:
+    """The model itself. `fixed_debt` is the part of the debt that acquisition credit cannot replace."""
     base = dict(currency=inputs.currency)
     if not inputs.applicable:
         return ReturnResult(applicable=False, reason=inputs.reason, **base)
@@ -216,7 +267,7 @@ def compute_returns(inputs: DealInputs, leverage: float,
     saas = bool(inputs.arr and inputs.arr > 0 and inputs.arr_growth is not None)
     size = inputs.arr if saas else ebitda
     multiple = ev / size
-    exit_multiple = min(multiple, MAX_EXIT_ARR_MULTIPLE if saas else max_exit_multiple)
+    exit_multiple = min(multiple, max_exit_arr if saas else max_exit_multiple)
     if saas:
         base |= dict(basis="ARR", saas_kpis=saas_kpis(inputs))
     capex = inputs.capex if inputs.capex is not None else DEFAULT_CAPEX_SHARE * ebitda
@@ -231,12 +282,13 @@ def compute_returns(inputs: DealInputs, leverage: float,
     else:
         stake = inputs.stake if inputs.stake else 1.0
         if stake > 0.5 and leverage > 0:
-            debt = min(leverage * ebitda, MAX_DEBT_SHARE_OF_EV * ev)   # existing debt is refinanced
-            used_leverage = debt / ebitda
+            credit = max(min(leverage * ebitda, MAX_DEBT_SHARE_OF_EV * ev - fixed_debt), 0.0)
+            debt = credit + fixed_debt                                 # bank debt is refinanced, pensions stay
+            used_leverage = credit / ebitda
         else:
             debt, used_leverage = inputs.net_debt, 0.0
         equity_100 = ev - debt
-        ticket = equity_100 * stake
+        ticket = (equity_100 + TRANSACTION_COSTS * ev) * stake if equity_100 > 0 else 0.0
     if ticket <= 0:
         return ReturnResult(applicable=False, reason="kein positives Eigenkapital", **base)
 
@@ -253,12 +305,15 @@ def compute_returns(inputs: DealInputs, leverage: float,
     plan_case = None
     if plan_growth is not None:
         plan_case, _ = _simulate(ebitda, plan_growth, debt, capex, exit_multiple * size, stake, ticket)
+    flat = None
+    if base_growth > 0:
+        flat, _ = _simulate(ebitda, 0.0, debt, capex, exit_multiple * size, stake, ticket)
     price_limit = None
     if target_irr is not None:
-        price_limit = _price_limit(inputs, leverage, max_exit_multiple, target_irr)
+        price_limit = _price_limit(inputs, leverage, exit_multiple, target_irr, fixed_debt, size)
     return ReturnResult(applicable=True, leverage=used_leverage, target_irr=target_irr,
                         max_entry_multiple=price_limit, entry_multiple=multiple, exit_multiple=exit_multiple,
-                        equity_ticket=ticket,
+                        equity_ticket=ticket, no_growth_irr=flat.irr if flat else None,
                         stake=stake, debt_at_entry=debt, base=base_case, plan=plan_case,
                         cash_yield=fcf1 / equity_100 if equity_100 > 0 else None, **base)
 
@@ -280,15 +335,15 @@ def assess_returns(inputs: DealInputs, leverage: float, target_irr: float) -> Re
     return result
 
 
-def _price_limit(inputs: DealInputs, leverage: float, max_exit_multiple: float, target_irr: float) -> float | None:
+def _price_limit(inputs: DealInputs, leverage: float, exit_cap: float, target_irr: float, fixed_debt: float,
+                 size: float) -> float | None:
     """Highest entry multiple whose base-case IRR still reaches `target_irr`; None if even the floor fails.
 
-    Bisection on the entry multiple: a higher price means a lower IRR (same EBITDA, growth and exit cap).
+    Bisection on the entry multiple: a higher price means a lower IRR (same EBITDA and growth).
+    The exit is at most `exit_cap`, the exit multiple at the asking price: a buyer who pays more does not sell for more.
     """
-    size = inputs.arr if compute_returns(inputs, leverage, max_exit_multiple).basis == "ARR" else inputs.ebitda
-
     def irr_at(m: float) -> float | None:
-        r = compute_returns(inputs.model_copy(update={"enterprise_value": m * size}), leverage, max_exit_multiple)
+        r = _compute(inputs.model_copy(update={"enterprise_value": m * size}), leverage, exit_cap, None, fixed_debt, exit_cap)
         if not (r.applicable and r.base):
             return None                      # e.g. net debt above the price: no equity to buy
         return r.base.irr if r.base.irr is not None else -1.0

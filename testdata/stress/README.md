@@ -45,3 +45,11 @@ Recht. Mit neutralem Fülltext in 3 von 3 Wiederholungen gefunden.
 Ein Lauf mit Opus nach Einführung des ARR-Maßstabs: kein guter Deal verloren, kein schwacher Fall durchgewinkt, 14 von 14
 Problemen gefunden, beide Dubletten erkannt, 6,90 $. Prüfer-Test: 24/24 Fehler erkannt, 24/24 richtige Aussagen bestätigt
 (Sonnet am gleichen Stand: 24/24 und 22/24). Buyer-Box-Test: 44/44.
+
+## Strengere Renditerechnung (Dezember 2026)
+
+Preisgrenze ohne steigenden Verkaufspreis, Pensionen im Preis, 4 % Kaufnebenkosten, Fall ohne Wachstum, einmalige Erträge nicht als
+Wachstum. Ein Lauf mit Opus: 0 gute Deals verloren, 0 schwache durchgewinkt, 14/14 Probleme, 7,05 $. Bei gleichen Eingaben änderte
+die neue Rechnung 1 von 22 Urteilen: C12 (Pensionen nicht in den Schulden) von "Starkes Interesse" auf "Prüfen".
+Prüfer-Test 24/24 und 24/24. Private-Equity-Sicht auf die 16 Teaser: klare Fälle 8/9. A05 bekam "Prüfen" statt "Aussortieren",
+weil Opus die Qualität mit 3 statt 2 bewertete; die Rechnung selbst änderte dort kein Urteil.

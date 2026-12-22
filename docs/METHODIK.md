@@ -10,24 +10,30 @@ Due Diligence.
 | Eingabe | Regel |
 |---|---|
 | Unternehmenswert (EV) beim Einstieg | Bei einer Spanne die Mitte |
-| EBITDA | Letztes Ist-Jahr, **berichtet**. Fehlende Kosten (z. B. Standalone-Kosten) werden abgezogen, „Bereinigungen“ nicht hinzugerechnet |
-| EBITDA-Historie und -Plan | Für die Wachstumsrate |
+| EBITDA | Letztes Ist-Jahr, **berichtet**. Fehlende Kosten (z. B. Standalone-Kosten) werden abgezogen, „Bereinigungen“ nicht hinzugerechnet, einmalige Erträge abgezogen |
+| EBITDA-Historie und -Plan | Für die Wachstumsrate, ohne einmalige Erträge |
 | Nettofinanzverschuldung | Netto-Cash negativ |
+| Schuldähnliche Posten | Pensionen, Gesellschafterdarlehen, offene Kaufpreisraten, sofern sie laut Dokument **nicht** in der Nettofinanzverschuldung stecken |
+| Feste Mieten | Zählen nur zum Preis, wenn das Dokument sagt, dass das EBITDA vor Miete gerechnet ist (IFRS 16). Nach HGB ist die Miete schon abgezogen |
 | Anteil bzw. Kapitalerhöhung | Anteilskauf: gekaufter Anteil. Kapitalerhöhung: Betrag, Anteil = Betrag / (Pre-Money + Betrag) |
 | Capex | Falls nicht genannt: 15 % des EBITDA |
 
 ## Rechnung
 
-1. **Einstiegsmultiple** = EV / EBITDA.
+1. **Einstiegsmultiple** = (EV + schuldähnliche Posten) / EBITDA. Grund: Der Käufer übernimmt sie, also gehören sie zum Preis.
+   Beispiel: 7,5x laut Dokument plus 14,2 Mio. Pensionen bei 10,8 Mio. EBITDA sind 8,8x. Ist die Mietfrage offen, nennt die Zeile
+   den Multiple, der bei IFRS 16 gelten würde, rechnet aber ohne.
 2. **Zwei Rechnungen, beide werden angezeigt:**
    - *Ohne Kredit:* kein zusätzliches Fremdkapital für den Kaufpreis, bestehende Schulden bleiben.
      Maßstab für Preisgrenze und Score beim Family Office.
    - *Mit Kredit:* nur beim Mehrheitskauf. 3,5x EBITDA (höchstens 65 % des EV), bestehende Schulden werden
-     refinanziert. Maßstab bei Private Equity. Kredit hebt die Rendite, aber auch das Risiko.
-3. **Ticket (Eigenkapital)** = (EV − Fremdkapital) × Anteil. Bei Kapitalerhöhung: der Betrag.
+     refinanziert, Pensionen bleiben zusätzlich bestehen. Maßstab bei Private Equity. Kredit hebt die Rendite, aber auch das Risiko.
+3. **Ticket (Eigenkapital)** = (EV − Fremdkapital + 4 % Kaufnebenkosten) × Anteil. Die Nebenkosten (Prüfung, Berater, Notar, Steuern)
+   sind eine Annahme und fließen beim Verkauf nicht zurück. Bei Kapitalerhöhung: der Betrag, ohne Nebenkosten.
 4. **Wachstum:**
    - Basisfall: das niedrigere aus historischem und geplantem EBITDA-Wachstum p. a., begrenzt auf ±15 %. Die Historie kann Zukäufe enthalten, der Plan kann geschönt sein, deshalb das vorsichtigere.
    - Planfall: das Planwachstum.
+   - Ohne Wachstum: gleicher Deal, Ergebnis bleibt auf heutigem Stand. Wird nur angezeigt, ändert den Score nicht.
 5. **Jahr für Jahr, 5 Jahre:** EBITDA wächst. Freier Cashflow = (EBITDA − Capex − 7 % Zinsen auf das
    Fremdkapital) × (1 − 25 % Steuern). Der freie Cashflow tilgt Schulden, ein Überschuss sammelt sich
    als Cash an. Es gibt keine Ausschüttungen während der Haltedauer.
@@ -41,8 +47,9 @@ Due Diligence.
 9. **Preisgrenze:** der höchste Einstiegsmultiple, bei dem der Basisfall den
    Maßstab der Rolle erreicht: Family Office 12 % pro Jahr ohne Kredit, Private Equity 20 % mit Kredit
    (Minderheiten ohne Kredit). Beide Werte sind Annahmen des Tools und folgen nicht dem Kriterientext. Gleiche Annahmen wie oben, nur
-   der Kaufpreis wird verändert. Liegt der verlangte Preis darüber, steht "Preis zu hoch". Das ist ein
-   Verhandlungspunkt, kein automatischer Ausschluss. Beispiel: verlangt 18,8x, Grenze 11,9x.
+   der Kaufpreis wird verändert. Der Verkauf bleibt dabei höchstens beim verlangten Multiple: Wer mehr zahlt, verkauft nicht
+   automatisch teurer. Liegt der verlangte Preis darüber, steht "Preis zu hoch". Das ist ein
+   Verhandlungspunkt, kein automatischer Ausschluss. Beispiel: verlangt 18,8x, Grenze 11,5x.
 
 ## Software mit Abonnements (SaaS)
 
@@ -62,10 +69,11 @@ Ohne ARR, ohne ARR-Wachstum oder bei Verlusten gilt der Weg nicht. Verlustreiche
 
 ## Bewusste Vereinfachungen
 
-- Working Capital, Transaktionskosten, Steuereffekte und Management-Beteiligung werden nicht modelliert.
+- Working Capital, Verkaufskosten, Steuereffekte und Management-Beteiligung werden nicht modelliert.
 - Zukäufe (Buy-and-Build) sind nur im Planfall enthalten, wenn sie im Plan stehen. Sonst nennt das
   Modell sie qualitativ als Upside.
 - Für Fonds, Startups ohne EBITDA und Immobilien wird nicht gerechnet. Die Tabelle zeigt dann den Grund.
+- Pensionen werden wie Bankschulden mit 7 % verzinst. Das ist eher vorsichtig.
 
 **Zweck:** Vergleichbarkeit in der Erstsichtung. Vor jeder Investitionsentscheidung braucht es ein
 eigenes Finanzmodell.

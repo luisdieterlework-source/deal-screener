@@ -79,7 +79,7 @@ def reject_reason(item: TriageItem) -> str:
 
 FUND_NOTE = ("Keine Rendite berechnet (Fonds). Track Record ist Selbstauskunft des Managers; "
              "Vergleich mit Fonds desselben Jahrgangs (Vintage) fehlt.")
-RETURN_LEGEND = ("Renditeindikation: vom Code gerechnet, nicht vom Sprachmodell. Annahmen: 5 Jahre halten, Gewinn "
+RETURN_LEGEND = ("Renditeindikation: vom Code gerechnet, nicht vom Sprachmodell. Annahmen: 5 Jahre halten, 4 % Kaufnebenkosten, Pensionen zählen zum Preis, Gewinn "
                  "wächst wie in der Vergangenheit oder laut Plan (das Vorsichtigere), Verkauf zum Einstiegspreis, "
                  "höchstens zum 8-fachen EBITDA. Software mit Abonnements: Multiple auf ARR statt EBITDA, Verkauf höchstens zum 4,5-fachen ARR. Preisgrenze: Family Office 12 % pro Jahr ohne "
                  "Kredit, Private Equity 20 % mit Kredit. Kredit: bis zum 3,5-fachen EBITDA, nur bei Mehrheiten. Details: docs/METHODIK.md.")
