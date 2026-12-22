@@ -29,10 +29,13 @@ def test_triage_result_renders_without_test_data_or_traffic_lights(monkeypatch):
     at.run()
     assert not at.exception
     headers = [s.value for s in at.subheader]
-    assert any(h.startswith("Lohnt die Vertiefung") for h in headers)
-    assert any(h.startswith("Aussortiert") for h in headers)
+    assert any(h.startswith("Weiterverfolgen") for h in headers)
+    assert any(h.startswith("Nicht weiterverfolgen") for h in headers)
     assert any("nicht im Dokument gefunden" in c.value for c in at.caption)
     shown = " ".join([m.value for m in at.markdown] + [m.label for m in at.metric])
+    cards = [e.label for e in at.expander if "· Score" in e.label]
+    assert len(cards) == len(at.session_state["triage_result"].items)      # every opportunity folds on its own
+    assert {"Score-Matrix", "Investment-Opportunität", "Dealflow-Triage"} <= {t.label for t in at.tabs}
     assert not set("🟢🟡🔴✅⛔") & set(shown)
 
 
@@ -90,7 +93,7 @@ def test_zip_upload_pause_and_stop_keep_finished_results(monkeypatch):
     result = at.session_state["triage_result"]
     assert not at.exception and "triage_job" not in at.session_state
     assert [i.file for i in result.items] == ["A.txt"] and result.hints == "Miete prüfen"
-    assert "6 von 7 Anfragen nicht bewertet" in result.notes[0]
+    assert "6 von 7 Opportunitäten nicht bewertet" in result.notes[0]
 
 
 def test_buyer_box_fills_the_criteria_and_failure_keeps_them(monkeypatch):

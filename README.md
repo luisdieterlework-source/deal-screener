@@ -214,7 +214,7 @@ tests/            pytest suite, agent mocked; no network or key needed
 pip install -e ".[dev]" && pytest -q
 ```
 
-139 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
+142 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
 rendering, budget limits, settings, HTML parsing, the SSRF guard, document readers, the return
 calculator (cap, price limit, net debt edge cases), the triage flow, the CLI, the Streamlit app
 (example triage, access code), and the full agent loop against a fake SDK client (happy path,

@@ -18,7 +18,12 @@ MAX_DEBT_SHARE_OF_EV = 0.65
 GROWTH_CAP = (-0.15, 0.15)  # base-case growth is clipped to this range
 DEFAULT_MAX_EXIT_MULTIPLE = 8.0  # exit at the entry multiple, but never above this (x EBITDA)
 CREDIT_LEVERAGE = 3.5            # x EBITDA, for the return figure "with credit"
-PRICE_SEARCH = (1.0, 30.0)       # range for the price limit search (x EBITDA)
+PRICE_SEARCH = (1.0, 30.0)       # range for the price limit search (x EBITDA or x ARR)
+# Software with subscriptions is priced on recurring revenue (ARR), not on EBITDA (sources: docs/METHODIK.md).
+MAX_EXIT_ARR_MULTIPLE = 4.5      # median EV/revenue of private SaaS acquisitions 2015-2025
+ARR_GROWTH_KEPT = 0.75           # share of last year's growth rate that is kept each year
+ARR_GROWTH_CAP = (-0.15, 0.50)
+SAAS_KPIS = {"nrr": "NRR", "grr": "GRR", "gross_margin": "Bruttomarge", "cac_payback_months": "CAC-Payback"}
 
 
 class DealInputs(BaseModel):
@@ -36,6 +41,12 @@ class DealInputs(BaseModel):
     stake: float | None = None              # share bought, 0-1 (Anteilskauf)
     new_money: float = 0.0                  # capital increase (Kapitalerhöhung)
     capex: float | None = None              # per year
+    arr: float | None = None                # software with subscriptions only: annual recurring revenue
+    arr_growth: float | None = None         # last year, 0.24 = 24 %
+    nrr: float | None = None                # net revenue retention, 1.03 = 103 %
+    grr: float | None = None                # gross revenue retention, 0.96 = 96 % (4 % gross churn)
+    gross_margin: float | None = None       # 0-1
+    cac_payback_months: float | None = None
 
     @field_validator("net_debt", "new_money", mode="before")
     @classmethod
@@ -59,6 +70,8 @@ class ReturnResult(BaseModel):
     applicable: bool
     reason: str = ""
     currency: str = "EUR"
+    basis: Literal["EBITDA", "ARR"] = "EBITDA"   # what the multiples refer to
+    saas_kpis: str = ""                          # recurring-revenue metrics, stated and missing
     leverage: float = 0.0
     entry_multiple: float | None = None
     exit_multiple: float | None = None
@@ -80,12 +93,12 @@ class ReturnResult(BaseModel):
             return f"nicht berechnet ({self.reason})" if self.reason else "nicht berechnet"
         c = "Mio. €" if self.currency.upper() in ("EUR", "€") else f"Mio. {self.currency}"
         parts = [f"Ticket {_de(self.equity_ticket)} {c} für {_pct(self.stake)}",
-                 f"Einstieg {_de(self.entry_multiple)}x EBITDA",
+                 f"Einstieg {_de(self.entry_multiple)}x {self.basis}",
                  f"Exit {_de(self.exit_multiple)}x"
                  + (" (gedeckelt)" if (self.exit_multiple or 0) < (self.entry_multiple or 0) - 1e-9 else ""),
                  f"Fremdkapital {_de(self.leverage)}x EBITDA" if self.leverage else "ohne Akquisitionsfinanzierung"]
         if self.base:
-            parts.append(f"Basisfall ({_pct(self.base.growth)} Wachstum p. a.): {_de(self.base.moic)}x, "
+            parts.append(f"Basisfall ({_pct(self.base.growth)} Wachstum {'im ersten Jahr, danach abnehmend' if self.basis == 'ARR' else 'p. a.'}): {_de(self.base.moic)}x, "
                          f"IRR {_pct(self.base.irr)}")
         if self.plan:
             parts.append(f"Planfall ({_pct(self.plan.growth)} p. a.): {_de(self.plan.moic)}x, IRR {_pct(self.plan.irr)}")
@@ -97,6 +110,8 @@ class ReturnResult(BaseModel):
             parts.append(f"ohne Kredit: IRR {_pct(self.no_credit_irr)}")
         elif self.credit_irr is not None:
             parts.append(f"mit Kredit ({_de(self.credit_leverage)}x EBITDA): IRR {_pct(self.credit_irr)}")
+        if self.saas_kpis:
+            parts.append(self.saas_kpis)
         return "; ".join(parts)
 
     def plain_text(self) -> str:
@@ -106,14 +121,14 @@ class ReturnResult(BaseModel):
         plain = self.no_credit_irr if self.leverage else self.base.irr
         irr = f"Rund {_pct(plain)} pro Jahr" if plain is not None else "Kein Gewinn"
         text = f"{irr} ohne Kredit" + (f", {_pct(self.credit_irr)} mit Kredit." if self.credit_irr is not None else ".")
-        text += f" Verlangt: {_de(self.entry_multiple)}-faches EBITDA."
+        text += f" Verlangt: {_de(self.entry_multiple)}-faches {self.basis}."
         if self.target_irr is None:
             return text
         m, goal = self.max_entry_multiple, _pct(self.target_irr)
         if m is None:
             return text + f" {goal} pro Jahr sind zu keinem sinnvollen Preis erreichbar."
         limit = f"über dem {_de(PRICE_SEARCH[1])}-fachen" if m >= PRICE_SEARCH[1] else f"beim {_de(m)}-fachen"
-        return text + f" Preisgrenze für {goal}{' mit Kredit' if self.leverage else ''}: {limit}. {self.price_verdict()}."
+        return text + f" Preisgrenze für {goal}{' mit Kredit' if self.leverage else ''}: {limit}. {self.price_verdict()}." + (f" {self.saas_kpis}." if self.saas_kpis else "")
 
     def price_verdict(self) -> str:
         """Asking price against the limit; differences that vanish in rounding count as 'at the limit'."""
@@ -148,23 +163,37 @@ def cagr(series: list[float]) -> float | None:
     return (series[-1] / series[0]) ** (1 / (len(series) - 1)) - 1
 
 
-def _simulate(ebitda: float, growth: float, debt: float, capex: float, multiple: float,
-              stake: float, ticket: float, years: int = HOLD_YEARS) -> tuple[ReturnCase, float]:
-    """Grow EBITDA, pay down debt from free cash flow, exit at `multiple`."""
+def _simulate(ebitda: float, growth: float, debt: float, capex: float, exit_value: float,
+              stake: float, ticket: float, years: int = HOLD_YEARS, growth_kept: float = 1.0) -> tuple[ReturnCase, float]:
+    """Grow the business, pay down debt from free cash flow, exit at `exit_value` (today's size) grown alike."""
     first_fcf = None
-    e = ebitda
+    e, g = ebitda, growth
     for _ in range(years):
-        e *= 1 + growth
+        e *= 1 + g
+        g *= growth_kept
         capex_t = capex * e / ebitda
         interest = INTEREST_RATE * max(debt, 0.0)
         pre_tax = e - capex_t - interest
         fcf = pre_tax - TAX_RATE * max(pre_tax, 0.0)
         first_fcf = fcf if first_fcf is None else first_fcf
         debt -= fcf                       # negative debt = cash pile
-    exit_equity = e * multiple - debt
+    exit_equity = exit_value * e / ebitda - debt
     moic = stake * exit_equity / ticket
     irr = moic ** (1 / years) - 1 if moic > 0 else None
     return ReturnCase(growth=growth, moic=moic, irr=irr), first_fcf or 0.0
+
+
+def saas_kpis(inputs: DealInputs) -> str:
+    """Rule of 40 (computed), the stated recurring-revenue metrics and the names of the missing ones."""
+    margin = inputs.ebitda / inputs.arr
+    parts = [f"Rule of 40: {_pct(inputs.arr_growth + margin)} ({_pct(inputs.arr_growth)} ARR-Wachstum + "
+             f"{_pct(margin)} EBITDA auf ARR)"]
+    for key, label in SAAS_KPIS.items():
+        value = getattr(inputs, key)
+        if value is not None:
+            parts.append(f"{label} {value:.0f} Monate" if key == "cac_payback_months" else f"{label} {_pct(value)}")
+    missing = [label for key, label in SAAS_KPIS.items() if getattr(inputs, key) is None]
+    return ", ".join(parts) + (f"; nicht genannt: {', '.join(missing)}" if missing else "")
 
 
 def compute_returns(inputs: DealInputs, leverage: float,
@@ -184,8 +213,12 @@ def compute_returns(inputs: DealInputs, leverage: float,
     ev, ebitda = inputs.enterprise_value, inputs.ebitda
     if not ev or not ebitda or ebitda <= 0 or ev <= 0:
         return ReturnResult(applicable=False, reason="Unternehmenswert oder EBITDA fehlt", **base)
-    multiple = ev / ebitda
-    exit_multiple = min(multiple, max_exit_multiple)
+    saas = bool(inputs.arr and inputs.arr > 0 and inputs.arr_growth is not None)
+    size = inputs.arr if saas else ebitda
+    multiple = ev / size
+    exit_multiple = min(multiple, MAX_EXIT_ARR_MULTIPLE if saas else max_exit_multiple)
+    if saas:
+        base |= dict(basis="ARR", saas_kpis=saas_kpis(inputs))
     capex = inputs.capex if inputs.capex is not None else DEFAULT_CAPEX_SHARE * ebitda
 
     if inputs.structure == "Kapitalerhöhung":
@@ -212,10 +245,14 @@ def compute_returns(inputs: DealInputs, leverage: float,
     # Base case is the more cautious of history and plan (history may contain acquisitions).
     candidates = [g for g in (hist, plan_growth) if g is not None]
     base_growth = min(max(min(candidates) if candidates else 0.0, GROWTH_CAP[0]), GROWTH_CAP[1])
-    base_case, fcf1 = _simulate(ebitda, base_growth, debt, capex, exit_multiple, stake, ticket)
+    if saas:
+        base_growth = min(max(inputs.arr_growth, ARR_GROWTH_CAP[0]), ARR_GROWTH_CAP[1]) * ARR_GROWTH_KEPT
+        plan_growth = None                   # EBITDA plans say little about the value of recurring revenue
+    base_case, fcf1 = _simulate(ebitda, base_growth, debt, capex, exit_multiple * size, stake, ticket,
+                                growth_kept=ARR_GROWTH_KEPT if saas else 1.0)
     plan_case = None
     if plan_growth is not None:
-        plan_case, _ = _simulate(ebitda, plan_growth, debt, capex, exit_multiple, stake, ticket)
+        plan_case, _ = _simulate(ebitda, plan_growth, debt, capex, exit_multiple * size, stake, ticket)
     price_limit = None
     if target_irr is not None:
         price_limit = _price_limit(inputs, leverage, max_exit_multiple, target_irr)
@@ -248,8 +285,10 @@ def _price_limit(inputs: DealInputs, leverage: float, max_exit_multiple: float, 
 
     Bisection on the entry multiple: a higher price means a lower IRR (same EBITDA, growth and exit cap).
     """
+    size = inputs.arr if compute_returns(inputs, leverage, max_exit_multiple).basis == "ARR" else inputs.ebitda
+
     def irr_at(m: float) -> float | None:
-        r = compute_returns(inputs.model_copy(update={"enterprise_value": m * inputs.ebitda}), leverage, max_exit_multiple)
+        r = compute_returns(inputs.model_copy(update={"enterprise_value": m * size}), leverage, max_exit_multiple)
         if not (r.applicable and r.base):
             return None                      # e.g. net debt above the price: no equity to buy
         return r.base.irr if r.base.irr is not None else -1.0

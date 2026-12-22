@@ -7,6 +7,11 @@ import io
 from deal_screener.triage import DECISIONS, GROUPS, TriageItem, TriageResult, group_of, ticket_of, verdict_doubt
 
 
+def verdict_label(decision: str) -> str:
+    """Reader's wording; the stored verdict stays "Aussortieren"."""
+    return decision.replace("Aussortieren", "Nicht weiterverfolgen")
+
+
 def _round(x: float | None) -> float | None:
     return None if x is None else round(x, 1)
 
@@ -15,7 +20,7 @@ COLUMNS = [
     ("Vergleichsgruppe", lambda i: group_of(i)), ("Rang", lambda i: i.rank), ("Projekt", lambda i: i.project), ("Datei", lambda i: i.file),
     ("Typ", lambda i: i.deal_type), ("Land", lambda i: i.country), ("Branche", lambda i: i.sector),
     ("Umsatz (Mio.)", lambda i: i.revenue), ("Ticket (Mio.)", lambda i: _round(ticket_of(i))),
-    ("Urteil", lambda i: i.decision), ("Grund", lambda i: i.decision_reason), ("Score", lambda i: i.score),
+    ("Urteil", lambda i: verdict_label(i.decision)), ("Grund", lambda i: i.decision_reason), ("Score", lambda i: i.score),
     ("Score-Matrix", lambda i: scores_detail(i)),
     ("Kriterien (nur Abgleich)", lambda i: criteria_line(i)),
     ("Kriterien im Detail", lambda i: "\n".join(f"{c.name}: {c.status} ({c.note})" for c in i.criteria_checks)),
@@ -23,11 +28,11 @@ COLUMNS = [
     ("Wachstumsstory", lambda i: i.growth_story),
     ("Renditerechnung (Code)", lambda i: i.returns.summary() if i.returns else ""),
     ("Rendite-Einordnung", lambda i: i.return_view),
-    ("Pro", lambda i: i.pro), ("Contra", lambda i: i.contra), ("Warnungen", lambda i: "; ".join(i.warnings)),
+    ("Kernargument", lambda i: i.pro), ("Wesentliches Risiko", lambda i: i.contra), ("Warnungen", lambda i: "; ".join(i.warnings)),
     ("Ihre Hinweise", lambda i: "\n".join(i.hint_notes)),
     ("Dublette", lambda i: duplicate_note(i)),
     ("Zweite Prüfung", lambda i: "\n".join([check_line(i), *check_findings(i)]).strip()),
-    ("Nächste Frage", lambda i: i.next_question), ("Investment Case", lambda i: i.investment_case),
+    ("Diligence-Frage", lambda i: i.next_question), ("Investment Case", lambda i: i.investment_case),
     ("Identität (unbestätigt)", lambda i: i.identity_guess),
     ("Zahlen nicht im Dokument", lambda i: ", ".join(i.unverified_numbers)), ("Fehler", lambda i: i.error),
 ]
@@ -38,9 +43,9 @@ COLUMN_WIDTHS = {"Vergleichsgruppe": 16, "Rang": 6, "Projekt": 22, "Datei": 26, 
                  "Umsatz (Mio.)": 10, "Ticket (Mio.)": 10, "Urteil": 16, "Grund": 35,
                  "Score": 7, "Score-Matrix": 60, "Kriterien (nur Abgleich)": 30,
                  "Kriterien im Detail": 45, "Kernzahlen": 40, "Bewertung": 30, "Wachstumsstory": 35,
-                 "Renditerechnung (Code)": 50, "Rendite-Einordnung": 35, "Pro": 40, "Contra": 40, "Warnungen": 50, "Ihre Hinweise": 40,
+                 "Renditerechnung (Code)": 50, "Rendite-Einordnung": 35, "Kernargument": 40, "Wesentliches Risiko": 40, "Warnungen": 50, "Ihre Hinweise": 40,
                  "Zweite Prüfung": 45,
-                 "Nächste Frage": 35, "Investment Case": 50, "Identität (unbestätigt)": 25,
+                 "Diligence-Frage": 35, "Investment Case": 50, "Identität (unbestätigt)": 25,
                  "Zahlen nicht im Dokument": 20, "Fehler": 25}
 
 
@@ -74,9 +79,9 @@ def reject_reason(item: TriageItem) -> str:
 
 FUND_NOTE = ("Keine Rendite berechnet (Fonds). Track Record ist Selbstauskunft des Managers; "
              "Vergleich mit Fonds desselben Jahrgangs (Vintage) fehlt.")
-RETURN_LEGEND = ("Rendite-Check: vom Code gerechnet, nicht vom Sprachmodell. Annahmen: 5 Jahre halten, Gewinn "
+RETURN_LEGEND = ("Renditeindikation: vom Code gerechnet, nicht vom Sprachmodell. Annahmen: 5 Jahre halten, Gewinn "
                  "wächst wie in der Vergangenheit oder laut Plan (das Vorsichtigere), Verkauf zum Einstiegspreis, "
-                 "höchstens zum 8-fachen EBITDA. Preisgrenze: Family Office 12 % pro Jahr ohne "
+                 "höchstens zum 8-fachen EBITDA. Software mit Abonnements: Multiple auf ARR statt EBITDA, Verkauf höchstens zum 4,5-fachen ARR. Preisgrenze: Family Office 12 % pro Jahr ohne "
                  "Kredit, Private Equity 20 % mit Kredit. Kredit: bis zum 3,5-fachen EBITDA, nur bei Mehrheiten. Details: docs/METHODIK.md.")
 SCORE_LEGEND = ("Score: Mittelwert aus Preis (vom Code, falls ein Kaufpreis genannt ist), Qualität, Risiko und "
                 "Datenlage (vom Modell nach festen Stufen). Ist Qualität oder Risiko 1, höchstens 2,0. Rang gilt "
@@ -161,9 +166,9 @@ def render_triage_markdown(result: TriageResult) -> str:
     items = result.items
     counts = {d: sum(1 for i in items if i.decision == d) for d in DECISIONS}
     out = [
-        f"# Deal-Flow-Triage ({result.role})",
+        f"# Dealflow-Triage ({result.role})",
         "",
-        f"**{len(items)} Anfragen:** " + " · ".join(f"{n}× {d}" for d, n in counts.items()),
+        f"**{len(items)} Opportunitäten:** " + " · ".join(f"{n}× {verdict_label(d)}" for d, n in counts.items()),
         "",
         "## Rangliste",
         "",
@@ -173,9 +178,9 @@ def render_triage_markdown(result: TriageResult) -> str:
     if result.hints:
         out[4:4] = [f"**Hinweise für diesen Lauf:** {_esc(result.hints)}", ""]
     for group, sub in by_group(items):
-        out += [f"### {group}", "", "| # | Projekt | Fakten | Urteil | Score | Kriterien | Grund | Pro | Contra |",
+        out += [f"### {group}", "", "| # | Projekt | Fakten | Urteil | Score | Kriterien | Grund | Kernargument | Wesentliches Risiko |",
                 "|---|---|---|---|---|---|---|---|---|"]
-        out += [f"| {i.rank} | **{_esc(i.project)}** | {_esc(facts_line(i))} | {i.decision} | "
+        out += [f"| {i.rank} | **{_esc(i.project)}** | {_esc(facts_line(i))} | {verdict_label(i.decision)} | "
                 f"{score_text(i)} | {_esc(criteria_line(i) or '–')} | {_esc(reject_reason(i))} | {_esc(i.pro)} | {_esc(i.contra)} |" for i in sub]
         out.append("")
     for i in kept(items):
@@ -193,10 +198,10 @@ def render_triage_markdown(result: TriageResult) -> str:
         out += [f"- ⚠ {_esc(w)}" for w in i.warnings]
         if check_line(i):
             out.append(f"- **Zweite Prüfung:** {_esc(check_line(i))}")
-        out.append(f"- **Nächste Frage:** {_esc(i.next_question)}")
+        out.append(f"- **Diligence-Frage:** {_esc(i.next_question)}")
     flagged = [i for i in items if i.warnings and i not in kept(items)]
     if flagged:
-        out += ["", "## Warnungen bei den übrigen Anfragen", ""]
+        out += ["", "## Warnungen bei den übrigen Opportunitäten", ""]
         out += [f"- **{_esc(i.project)}:** {_esc('; '.join(i.warnings))}" for i in flagged]
     objections = [(i, f) for i in items for f in check_findings(i)]
     if objections:
@@ -289,16 +294,16 @@ def render_triage_pdf(result: TriageResult) -> bytes:
     items = result.items
     keep = kept(items)
     out = [i for i in items if i not in keep]
-    counts = " · ".join(f"{sum(1 for i in items if i.decision == d)}× {d}" for d in DECISIONS)
-    story = [p(f"Deal-Flow-Triage ({result.role})", title), p(f"{len(items)} Anfragen: {counts}", base),
+    counts = " · ".join(f"{sum(1 for i in items if i.decision == d)}× {verdict_label(d)}" for d in DECISIONS)
+    story = [p(f"Dealflow-Triage ({result.role})", title), p(f"{len(items)} Opportunitäten: {counts}", base),
              Spacer(1, 4)]
     if result.hints:
         story += [p(f"Hinweise für diesen Lauf: {result.hints}", small), Spacer(1, 4)]
     if result.notes:
         story += [p("Nicht bewertet: " + " · ".join(result.notes), bold), Spacer(1, 4)]
     if keep:
-        rows = [[p(h, bold) for h in ("#", "Projekt", "Urteil", "Rendite-Check (Code)", "Pro",
-                                      "Contra", "Nächste Frage")]]
+        rows = [[p(h, bold) for h in ("#", "Projekt", "Urteil", "Renditeindikation (Code)", "Kernargument",
+                                      "Wesentliches Risiko", "Diligence-Frage")]]
         keep_style = TableStyle(style_cmds)
         for group, sub in by_group(keep):
             n = len(rows)
@@ -310,14 +315,14 @@ def render_triage_pdf(result: TriageResult) -> bytes:
             rows += [[p(i.rank, base), project_cell(i), verdict_cell(i),
                       p(returns_line(i) or f"Keine Rendite berechnet ({no_return_reason(i)}).", base),
                       p(i.pro, base), p(i.contra, base), p(i.next_question, base)] for i in sub]
-        story += [p(f"Lohnt die Vertiefung ({len(keep)})", h2), Spacer(1, 2),
+        story += [p(f"Weiterverfolgen ({len(keep)})", h2), Spacer(1, 2),
                   Table(rows, colWidths=[w * width for w in (0.022, 0.115, 0.13, 0.155, 0.19, 0.193, 0.195)],
                         repeatRows=1, style=keep_style)]
     if out:
         rows = [[p(h, bold) for h in ("Projekt · Typ", "Grund")]]
         rows += [[Paragraph(f"<b>{_x(i.project)}</b> · {_x(i.deal_type)}", base),
                   p(reject_reason(i), base)] for i in out]
-        story += [Spacer(1, 6), p(f"Aussortiert ({len(out)})", h2), Spacer(1, 2),
+        story += [Spacer(1, 6), p(f"Nicht weiterverfolgen ({len(out)})", h2), Spacer(1, 2),
                   Table(rows, colWidths=[w * width for w in (0.268, 0.732)], repeatRows=1, style=style)]
     flagged = " · ".join(f"{i.project} {'; '.join(i.unverified_numbers)}" for i in items if i.unverified_numbers)
     if flagged:
@@ -337,5 +342,5 @@ def render_triage_pdf(result: TriageResult) -> bytes:
                 "sind Angaben des Verkäufers.", small)]
     buf = io.BytesIO()
     SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=10 * mm, rightMargin=10 * mm,
-                      topMargin=5 * mm, bottomMargin=5 * mm, title="Deal-Flow-Triage", invariant=True).build(story)
+                      topMargin=5 * mm, bottomMargin=5 * mm, title="Dealflow-Triage", invariant=True).build(story)
     return buf.getvalue()

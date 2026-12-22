@@ -62,6 +62,12 @@ def test_filter_hides_rows_but_keeps_unknown_and_rank():
     assert filter_items(items) == items and before == [(i.project, i.rank, i.score) for i in items]
 
 
+def test_english_decimals_are_recognised():
+    doc = Document("a.txt", ["ARR is EUR 6.0m, EBITDA is EUR 1.1m. See chapter 7.3."])
+    item = TriageItem(project="P", deal_type="Wachstum", decision="Prüfen", key_figures=["ARR 6,0 Mio. €", "EBITDA 1,1 Mio. €"], pro="7,3 Mio. €")
+    assert find_unverified_numbers(item, doc) == ["7,3"]
+
+
 def test_unverified_numbers_flags_invented_values_only():
     doc = Document("t.pdf", ["Umsatz 42,3 Mio. €, EBITDA 7,1 Mio. €, 1.150 Mitarbeiter"])
     good = TriageItem(**item(key_figures=["Umsatz 42,3 Mio. € (S. 1)", "1.150 Mitarbeiter (S. 1)"],
@@ -88,7 +94,7 @@ async def test_triage_runs_each_document_and_ranks():
     assert res.items[0].returns is not None and not res.items[0].returns.applicable
     assert any("scan.pdf" in e.message for e in events)
     md = render_triage_markdown(res)
-    assert "| 1 | **Beta**" in md and "### Unternehmen" in md and "> Lohnt sich." in md
+    assert "| 1 | **Beta**" in md and "### Direktbeteiligungen" in md and "> Lohnt sich." in md
     assert render_triage_pdf(res).startswith(b"%PDF") and render_triage_xlsx(res)[:2] == b"PK"
 
 
@@ -149,9 +155,9 @@ def test_example_triage_pdf_has_at_most_two_pages():
     pdf = PdfReader(io.BytesIO(render_triage_pdf(result_from_json(example.read_text(encoding="utf-8")))))
     assert len(pdf.pages) <= 2
     first, text = pdf.pages[0].extract_text(), " ".join(p.extract_text() for p in pdf.pages)
-    assert text.index("Stadtquartier") < text.index("Aussortiert (")   # keepers first
+    assert text.index("Stadtquartier") < text.index("Nicht weiterverfolgen (")   # keepers first
     assert not first.rstrip().endswith("Sonstiges")   # no group title alone at the page end
-    assert "Preisgrenze für 12 %" in first and "Aussortiert" in text and "Projektname:" not in text
+    assert "Preisgrenze für 12 %" in first and "Nicht weiterverfolgen" in text and "Projektname:" not in text
 
 
 def test_fund_gets_self_reported_note():

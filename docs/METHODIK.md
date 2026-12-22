@@ -44,6 +44,22 @@ Due Diligence.
    der Kaufpreis wird verändert. Liegt der verlangte Preis darüber, steht "Preis zu hoch". Das ist ein
    Verhandlungspunkt, kein automatischer Ausschluss. Beispiel: verlangt 18,8x, Grenze 11,9x.
 
+## Software mit Abonnements (SaaS)
+
+Nennt das Dokument ARR und ARR-Wachstum und ist das EBITDA positiv, misst der Code den Preis am **ARR** (jährlich
+wiederkehrender Umsatz), nicht am EBITDA. Alles andere (5 Jahre, Steuern, Zinsen, Maßstab der Rolle) bleibt gleich.
+
+| Annahme | Wert | Herkunft |
+|---|---|---|
+| Exit | Einstiegsmultiple, höchstens 4,5x ARR | Median 2015–2025 aus 274 Käufen privater SaaS-Firmen, EV/Umsatz ([Aventis Advisors](https://aventis-advisors.com/?p=2197)). Unter 50 Mio. $ Kaufpreis lag er bei 3,3x, die Spanne der mittleren Hälfte bei 2,6x bis 7,2x |
+| Wachstum | jedes Jahr 75 % der Rate des Vorjahres, Start höchstens 50 % | Annahme. 80 % gelten bereits als Spitzenwert ([Growth Unhinged](https://www.growthunhinged.com/p/saas-growth-benchmarks-2026)) |
+| EBITDA-Marge | bleibt auf dem heutigen Stand | Annahme, eher vorsichtig |
+
+Angezeigt werden Rule of 40 (ARR-Wachstum + EBITDA auf ARR), NRR, GRR, Bruttomarge und CAC-Payback. Was fehlt, steht als "nicht
+genannt" da. Richtwerte für die Qualität: NRR 103 %, GRR 91 %, Wachstum 15 % (Median, eigenfinanzierte Anbieter mit 3–20 Mio. $
+ARR, [SaaS Capital 2026](https://www.saas-capital.com/blog-posts/benchmarking-metrics-for-bootstrapped-saas-companies/)).
+Ohne ARR, ohne ARR-Wachstum oder bei Verlusten gilt der Weg nicht. Verlustreiche Startups bewertet weiter das Modell.
+
 ## Bewusste Vereinfachungen
 
 - Working Capital, Transaktionskosten, Steuereffekte und Management-Beteiligung werden nicht modelliert.
@@ -77,7 +93,7 @@ Gesamt-Score höchstens 2,0, damit ein Mittelwert einen schweren Mangel nicht ü
 | Starkes Interesse | Qualität ab 4, Risiko ab 3, Preis ab 3 und Score ab 3,5 |
 | Prüfen | alles andere, auch wenn kein Preis genannt ist |
 
-**Rang:** innerhalb der Vergleichsgruppe (Unternehmen, Startups, Fonds, Sonstiges), zuerst nach Urteil,
+**Rang:** innerhalb der Vergleichsgruppe (Direktbeteiligungen, Venture Capital, Fondsbeteiligungen, Sonstige Opportunitäten), zuerst nach Urteil,
 dann nach Score. Ein Startup und ein Fonds sind nicht direkt vergleichbar.
 
 **Nicht im Score:** Region, Größe, Ticket und Branche. Sie stehen als Fakten dabei und lassen sich in App

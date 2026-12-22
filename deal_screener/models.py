@@ -173,7 +173,7 @@ class Memo(BaseModel):
     def all_claims(self) -> list[tuple[str, Claim]]:
         """Every factual claim in the memo, labelled with its section, for citation checks."""
         out: list[tuple[str, Claim]] = []
-        out += [(f"verdict.reasons", c) for c in self.verdict.reasons]
+        out += [("verdict.reasons", c) for c in self.verdict.reasons]
         out += [(f"key_facts.{k.label}", Claim(text=k.value, sources=k.sources)) for k in self.key_facts]
         out += [("business", c) for c in self.business]
         out += [("ownership", c) for c in self.ownership]

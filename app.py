@@ -20,17 +20,17 @@ from deal_screener.models import Memo
 from deal_screener.render_md import render_markdown
 from deal_screener.render_pdf import render_pdf
 from deal_screener.roles import ROLES, Role
-from deal_screener.triage import DEAL_TYPES, DECISIONS, TriageResult, filter_items
+from deal_screener.triage import DEAL_TYPES, DECISIONS, TriageItem, TriageResult, filter_items
 from deal_screener.triage_render import (RETURN_LEGEND, SCORE_LEGEND, by_group, check_findings, check_line,
-                                         criteria_line, duplicate_note, facts_line, kept, number_note,
+                                         duplicate_note, facts_line, kept, number_note,
                                          reject_reason, render_triage_markdown, render_triage_pdf,
-                                         render_triage_xlsx, returns_line, score_text)
+                                         render_triage_xlsx, returns_line, score_text, verdict_label)
 from deal_screener.uploads import UPLOAD_TYPES, expand_uploads
 
 EXAMPLES = Path(__file__).parent / "examples"
 MODELS = {
-    "Standard (Sonnet): Triage, günstiger": "claude-sonnet-5-5",
-    "Gründlich (Opus): Deals vertiefen, teurer": "claude-opus-5-5",
+    "Standard (Sonnet)": "claude-sonnet-5-5",
+    "Gründlich (Opus)": "claude-opus-5-5",
 }
 
 st.set_page_config(page_title="Deal Screener", page_icon="📊", layout="wide")
@@ -134,14 +134,54 @@ def buyer_box_input(role: Role) -> str:
     return text
 
 
+def show_opportunity(i: TriageItem) -> None:
+    """One opportunity: the case in short, then all evidence in a single box with tabs."""
+    st.caption(_md(" · ".join(x for x in (i.deal_type, facts_line(i)) if x)))
+    if i.duplicate_of:
+        st.info(_md(duplicate_note(i)))
+    st.markdown(_md(i.investment_case or i.pro))
+    for hint in i.hint_notes:
+        st.markdown(f"**Ihr Hinweis:** {_md(hint)}")
+    ret = returns_line(i)
+    if ret:
+        st.markdown(f"**Renditeindikation:** {ret}", help=RETURN_LEGEND)
+    c1, c2 = st.columns(2)
+    c1.markdown(f"**Wesentliches Risiko:** {_md(i.contra)}")
+    c2.markdown(f"**Diligence-Frage:** {_md(i.next_question)}")
+
+    details: list[tuple[str, str, str]] = []      # tab title, content, caption
+    if i.scores is not None and i.scores.criteria():
+        rows = ["| Kriterium | Wert | Quelle | Begründung |", "|---|---|---|---|"]
+        rows += [f"| {label} | {c.value} | {c.source} | {_md(c.reason)} |" for label, c in i.scores.criteria()]
+        details.append(("Score-Matrix", "\n".join(rows),
+                        "Gesamt-Score = Mittelwert der Kriterien; ist Qualität oder Risiko 1, höchstens 2,0."))
+    if i.criteria_checks:
+        rows = ["| Kriterium | Ergebnis | Fakt |", "|---|---|---|"]
+        rows += [f"| {_md(c.name)} | {c.status} | {_md(c.note)} |" for c in i.criteria_checks]
+        details.append((f"Buyer Box ({sum(c.status == 'erfüllt' for c in i.criteria_checks)} von {len(i.criteria_checks)})",
+                        "\n".join(rows), "Nur ein Abgleich. Ändert weder Urteil noch Score."))
+    if i.warnings or number_note(i):
+        details.append((f"Prüfhinweise ({len(i.warnings)})", "\n".join(f"- {_md(w)}" for w in i.warnings), number_note(i)))
+    if check_line(i):
+        details.append(("Zweite Prüfung", "\n".join(f"- {_md(x)}" for x in check_findings(i)) or "Keine Einwände.",
+                        check_line(i) + ". Eine zweite, unabhängige KI vergleicht jede Aussage mit dem Dokument."))
+    if details:
+        with st.container(border=True):
+            for tab, (_, content, note) in zip(st.tabs([d[0] for d in details]), details, strict=True):
+                with tab:
+                    st.markdown(content)
+                    if note:
+                        st.caption(_md(note))
+
+
 def show_triage(result: TriageResult, seconds: float | None = None) -> None:
     items = result.items
     counts = {d: sum(1 for i in items if i.decision == d) for d in DECISIONS}
     m = st.columns(4)
-    m[0].metric("Anfragen", len(items))
+    m[0].metric("Opportunitäten", len(items))
     m[1].metric("Starkes Interesse", counts["Starkes Interesse"])
     m[2].metric("Prüfen", counts["Prüfen"])
-    m[3].metric("Aussortiert", counts["Aussortieren"])
+    m[3].metric("Nicht weiterverfolgen", counts["Aussortieren"])
     info = []
     if seconds:
         info.append(f"{seconds / 60:.1f} Min.".replace(".", ","))
@@ -161,62 +201,28 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
         countries = f[1].multiselect("Land", sorted({i.country for i in items}), placeholder="alle", key="f_countries")
         max_ticket = f[2].number_input("Ticket bis (Mio., 0 = egal)", min_value=0.0, step=1.0, key="f_ticket")
         min_revenue = f[3].number_input("Umsatz ab (Mio., 0 = egal)", min_value=0.0, step=1.0, key="f_revenue")
-        st.caption("Beträge in der Währung des Dokuments. Anfragen ohne Angabe bleiben sichtbar.")
+        st.caption("Beträge in der Währung des Dokuments. Opportunitäten ohne Angabe bleiben sichtbar.")
     shown = filter_items(items, types, countries, max_ticket, min_revenue)
     if len(shown) < len(items):
-        st.caption(f"Filter aktiv: {len(shown)} von {len(items)} Anfragen sichtbar. Die Downloads enthalten alle.")
+        st.caption(f"Filter aktiv: {len(shown)} von {len(items)} Opportunitäten sichtbar. Die Downloads enthalten alle.")
 
     keep = kept(shown)
     out = [i for i in shown if i not in keep]
-    st.subheader(f"Lohnt die Vertiefung ({len(keep)})")
-    st.caption("Ersteinschätzung, keine Investitionsentscheidung. Jede Opportunity zählt für sich; der Rang gilt "
+    head, switch = st.columns([4, 1], vertical_alignment="bottom")
+    head.subheader(f"Weiterverfolgen ({len(keep)})")
+    open_all = switch.toggle("Alle aufklappen", key="open_all")
+    st.caption("Ersteinschätzung, keine Investitionsentscheidung. Jede Opportunität zählt für sich; der Rang gilt "
                "innerhalb der Gruppe.", help=SCORE_LEGEND)
-    for group, i in [(g, i) for g, sub in by_group(keep) for i in sub]:
-        with st.container(border=True):
-            st.markdown(f"**{group} #{i.rank}: {i.project}** · **{i.decision}** · "
-                        f"Score {score_text(i)}")
-            st.caption(_md(" · ".join(x for x in (i.deal_type, facts_line(i)) if x)))
-            if i.duplicate_of:
-                st.info(_md(duplicate_note(i)))
-            st.markdown(i.investment_case or i.pro)
-            for hint in i.hint_notes:
-                st.markdown(f"💬 **Ihr Hinweis:** {_md(hint)}")
-            ret = returns_line(i)
-            if ret:
-                st.markdown(f"📈 **Rendite-Check:** {ret}", help=RETURN_LEGEND)
-            if i.criteria_checks:
-                st.markdown(f"☑ **Ihre Kriterien:** {_md(criteria_line(i))}",
-                            help="Nur ein Abgleich. Ändert weder Urteil noch Score.")
-            c1, c2 = st.columns(2)
-            c1.markdown(f"**Contra:** {i.contra}")
-            c2.markdown(f"**Nächste Frage:** {i.next_question}")
-            if check_line(i):
-                st.caption(f"🛡 {_md(check_line(i))}",
-                           help="Eine zweite, unabhängige KI vergleicht jede Aussage mit dem Dokument.")
-            if number_note(i):
-                st.caption(f"🔎 {number_note(i)}")
-            if i.scores is not None and i.scores.criteria():
-                with st.expander(f"Score-Matrix ({score_text(i)})"):
-                    rows = ["| Kriterium | Wert | Quelle | Begründung |", "|---|---|---|---|"]
-                    rows += [f"| {label} | {c.value} | {c.source} | {_md(c.reason)} |" for label, c in i.scores.criteria()]
-                    st.markdown("\n".join(rows))
-                    st.caption("Gesamt-Score = Mittelwert der Kriterien; ist Qualität oder Risiko 1, höchstens 2,0.")
-            if i.criteria_checks:
-                with st.expander(f"Kriterien im Detail ({len(i.criteria_checks)})"):
-                    rows = ["| Kriterium | Ergebnis | Fakt |", "|---|---|---|"]
-                    rows += [f"| {_md(c.name)} | {c.status} | {_md(c.note)} |" for c in i.criteria_checks]
-                    st.markdown("\n".join(rows))
-            if i.warnings:
-                with st.expander(f"⚠ Prüfhinweise ({len(i.warnings)})"):
-                    st.markdown("\n".join(f"- {w}" for w in i.warnings))
-            if check_findings(i):
-                with st.expander(f"🛡 Einwände der zweiten Prüfung ({len(check_findings(i))})"):
-                    st.markdown("\n".join(f"- {_md(x)}" for x in check_findings(i)))
-    st.subheader(f"Aussortiert ({len(out)})")
-    if out:
-        rows = ["| Projekt | Typ | Grund |", "|---|---|---|"]
-        rows += [f"| {_md(i.project)} | {i.deal_type} | {_md(reject_reason(i))} |" for i in out]
-        st.markdown("\n".join(rows))
+    for group, sub in by_group(keep):
+        st.markdown(f"**{group}**")
+        for i in sub:
+            with st.expander(f"{i.rank}. **{_md(i.project)}** · {i.decision} · Score {score_text(i)}", expanded=open_all):
+                show_opportunity(i)
+    st.subheader(f"Nicht weiterverfolgen ({len(out)})")
+    for i in out:
+        with st.expander(f"**{_md(i.project)}** · {i.deal_type} · Score {score_text(i)}", expanded=open_all):
+            st.markdown(f"**Ausschlaggebend:** {_md(reject_reason(i))}")
+            show_opportunity(i)
     c1, c2, _ = st.columns([1, 1, 4])
     c1.download_button("⬇ Excel", render_triage_xlsx(result), "triage.xlsx",
                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -239,21 +245,21 @@ def show_job(job: TriageJob) -> None:
         st.rerun()
     control = job.control
     state = "Wird beendet …" if control.stopped else "Pausiert" if control.paused else "Läuft"
-    st.progress(min(len(job.done) / job.total, 1.0), text=f"{state}: {len(job.done)} von {job.total} Anfragen bewertet")
+    st.progress(min(len(job.done) / job.total, 1.0), text=f"{state}: {len(job.done)} von {job.total} Opportunitäten bewertet")
     c1, c2, _ = st.columns([1, 1, 3])
     c1.button("Fortsetzen" if control.paused else "Pausieren", key="job_pause", width="stretch", disabled=control.stopped,
               on_click=lambda: setattr(control, "paused", not control.paused))
     c2.button("Beenden", key="job_stop", width="stretch", disabled=control.stopped,
               on_click=lambda: setattr(control, "stopped", True))
-    st.caption("Pausieren: Begonnene Anfragen laufen noch zu Ende, neue starten nicht. "
+    st.caption("Pausieren: Begonnene Prüfungen laufen noch zu Ende, neue starten nicht. "
                "Beenden: Stoppt in wenigen Sekunden, fertige Ergebnisse bleiben.")
     for file_name, verdict in list(job.done):
-        st.markdown(f"- {_md(file_name)}: **{_md(verdict)}**")
+        st.markdown(f"- {_md(file_name)}: **{_md(verdict_label(verdict))}**")
 
 
 _load_secrets_into_env()
 st.title("📊 Deal Screener")
-st.caption("Viele Opportunities schnell einordnen, die guten vertiefen. Deal-Flow-Triage und quellengeprüfte Investment-Memos.")
+st.caption("Dealflow priorisieren, attraktive Opportunitäten vertiefen.")
 
 with st.sidebar:
     st.subheader("Beispiel-Memos")
@@ -268,9 +274,10 @@ with st.sidebar:
                "enthalten; jede Zahl nennt ihre Quelle. Unbekanntes wird als unbekannt markiert.")
     st.caption(DATA_NOTICE)
 
-tab_memo, tab_triage = st.tabs(["Einzel-Memo", "Deal-Flow-Triage"])
+tab_memo, tab_triage = st.tabs(["Investment-Opportunität", "Dealflow-Triage"])
 
 with tab_memo:
+    st.markdown("Eine einzelne Opportunität vertiefen: Website und Unterlagen rein, Investment-Memo mit Quellen raus.")
     with st.form("screen"):
         col_url, col_name = st.columns([3, 2])
         url = col_url.text_input("Firmen-Website", placeholder="https://www.firma.de")
@@ -334,8 +341,8 @@ with tab_memo:
 
 with tab_triage:
     st.markdown(
-        "Deal-Flow einer Woche hochladen (ein Dokument pro Anfrage: Teaser, Info-Memorandum, Pitch-Deck, "
-        "Fonds-Unterlage). Das Tool bewertet jede Opportunity für sich und sortiert sie: Welche lohnen die "
+        "Dealflow hochladen (ein Dokument pro Opportunität: Teaser, Info-Memorandum, Pitch-Deck, "
+        "Fonds-Unterlage). Das Tool bewertet jede Opportunität für sich und sortiert sie: Welche lohnen die "
         "vertiefte Prüfung, und warum?"
     )
     role_label = st.radio("Ihre Rolle", [r.label for r in ROLES.values()], horizontal=True,
@@ -344,18 +351,18 @@ with tab_triage:
     role = next(r for r in ROLES.values() if r.label == role_label)
     st.markdown("**1. Buyer Box**")
     criteria = buyer_box_input(role)
-    st.markdown("**2. Anfragen**")
-    triage_uploads = st.file_uploader("Anfragen (PDF, Word, PowerPoint, Excel, E-Mail als .eml, oder alles zusammen als ZIP)",
+    st.markdown("**2. Dealflow**")
+    triage_uploads = st.file_uploader("Unterlagen (PDF, Word, PowerPoint, Excel, E-Mail als .eml, oder alles zusammen als ZIP)",
                                       type=list(UPLOAD_TYPES), accept_multiple_files=True, key="triage_uploads")
     files, problems = expand_uploads([(up.name, up.getvalue()) for up in triage_uploads or []])
     if any(up.name.lower().endswith(".zip") for up in triage_uploads or []):
-        chosen = st.multiselect("Diese Dateien bewerten (alles, was keine Anfrage ist, hier entfernen)",
+        chosen = st.multiselect("Diese Dateien bewerten (alles, was keine Opportunität ist, hier entfernen)",
                                 [n for n, _ in files], default=[n for n, _ in files], key="triage_files")
         files = [f for f in files if f[0] in chosen]
     st.caption("Keine vertraulichen Unterlagen in diese öffentliche Demo laden (Hinweis in der Seitenleiste).")
     hints = st.text_area("Zusätzliche Hinweise (optional)", key="triage_hints", height=100, placeholder=(
         "Worauf soll das Tool achten? Zum Beispiel: Bei Filialketten prüfen, ob das EBITDA vor oder nach Miete ist."),
-        help="Das Tool sieht sich diese Punkte bei jeder Anfrage gezielt an und antwortet darauf. Wünsche zu Region oder "
+        help="Das Tool sieht sich diese Punkte bei jeder Opportunität gezielt an und antwortet darauf. Wünsche zu Region oder "
              "Größe gehören in die Buyer Box und ändern das Urteil nicht.")
     triage_model = st.radio("Modell", list(MODELS), horizontal=True, key="triage_model")
     job: TriageJob | None = st.session_state.get("triage_job")

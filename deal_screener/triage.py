@@ -29,8 +29,8 @@ Decision = Literal["Starkes Interesse", "Prüfen", "Aussortieren"]
 DECISIONS = ("Starkes Interesse", "Prüfen", "Aussortieren")
 DEAL_TYPES = ("Direktbeteiligung", "Wachstum", "Seed/Venture", "Fonds", "Sonstiges")
 # Only opportunities of the same group are ranked against each other.
-GROUPS = {"Unternehmen": ("Direktbeteiligung", "Wachstum"), "Startups": ("Seed/Venture",),
-          "Fonds": ("Fonds",), "Sonstiges": ("Sonstiges",)}
+GROUPS = {"Direktbeteiligungen": ("Direktbeteiligung", "Wachstum"), "Venture Capital": ("Seed/Venture",),
+          "Fondsbeteiligungen": ("Fonds",), "Sonstige Opportunitäten": ("Sonstiges",)}
 
 MAX_TOOL_CALLS_PER_ITEM = 4
 MAX_TOKENS_PER_ITEM = 80_000
@@ -222,6 +222,9 @@ VORGEHEN
 2. Qualität nach typ-spezifischen Kriterien:
    - Direkt/Wachstum: Marge (berichtet, nicht bereinigt), Wiederkehr, Kunden, Management, Preis,
      Cashflow nach Investitionen.
+   - Software mit Abonnements (SaaS), egal in welchem Typ: ARR-Wachstum, NRR, GRR bzw. Churn, Bruttomarge, CAC-Payback,
+     Rule of 40, Kundenkonzentration. Nicht am EBITDA-Multiple messen. Richtwerte privater Anbieter: NRR um 103 %,
+     GRR um 91 %, Wachstum um 15 %. Fehlt eine dieser Kennzahlen, ist das eine Lücke der Datenlage, kein Mangel des Geschäfts.
    - Seed/Venture: Team, Traktion, Lead-Investor, Bewertung, Runway.
    - Fonds: Track Record (TVPI, IRR, DPI der Vorgängerfonds), Gebühren, Team, Strategie.
    - Sonstiges (z. B. Anleihe, Immobilie, Token): Substanz, Ertrag im Verhältnis zum Risiko, Rang und
@@ -318,6 +321,12 @@ INPUTS_SCHEMA = """{
   "stake": Anteil 0-1 (bei Anteilskauf),
   "new_money": Zahl in Mio. (bei Kapitalerhöhung),
   "capex": Zahl in Mio. pro Jahr oder null,
+  "arr": NUR bei Software mit Abonnements: jährlich wiederkehrender Umsatz (ARR) in Mio., nur wenn als ARR oder MRR x 12 genannt, sonst null,
+  "arr_growth": ARR-Wachstum des letzten Ist-Jahres als Zahl (0.24 = 24 %) oder null,
+  "nrr": Net Revenue Retention als Zahl (1.03 = 103 %) oder null,
+  "grr": Gross Revenue Retention als Zahl (4 % Gross Churn = 0.96) oder null,
+  "gross_margin": Bruttomarge 0-1 oder null,
+  "cac_payback_months": Zahl oder null,
   "other_deals": [Namen WEITERER Opportunities, die in derselben Datei eigenständig zum Kauf oder zur Beteiligung angeboten
                   werden. Meist leer. Nicht gemeint: Zukaufziele, Tochterfirmen, Referenzen, Vorgängerfonds.
                   Alle Werte oben und das Urteil gelten nur für die erste Opportunity]
@@ -349,7 +358,8 @@ def build_hints_block(hints: str) -> str:
 def build_verdict_prompt(result: ReturnResult, hints: str = "") -> str:
     return (
         "SCHRITT 2: Ergebnis der Renditerechnung (vom Code berechnet, Methodik: 5 Jahre Haltedauer, "
-        "Exit-Multiple gleich Einstieg, höchstens 8x, Basisfall = vorsichtigeres Wachstum aus Historie und Plan):\n"
+        "Exit-Multiple gleich Einstieg, höchstens 8x EBITDA, Basisfall = vorsichtigeres Wachstum aus Historie und Plan; Software mit Abonnements: "
+        "Multiple auf ARR, Exit höchstens 4,5x ARR, Wachstum nimmt jedes Jahr ab):\n"
         f"{result.summary()}\n\n" + build_hints_block(hints) +
         "Bewerte jetzt die Anfrage. Nutze diese Werte, rechne nicht selbst nach. Antworte NUR mit dem "
         "```json Block nach dem Triage-Schema."
@@ -390,6 +400,7 @@ _PAGE_REF = re.compile(r"\bS\.\s*\d+(?:\s*[-–,]\s*\d+)*")
 _AMOUNT = re.compile(r"\d+(?:,\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?")   # no chapter numbers such as 2.2
 _YEAR = re.compile(r"(?:19|20)\d{2}")
 _INT_WITH_UNIT = re.compile(r"(?<![\d.,])(\d{1,3})\s*(?:Mio|Mrd|Tsd|TEUR|T€|%|x\b|€|EUR|Jahre|Prozent)")
+_ENGLISH = re.compile(r"(?<![\d.,])(\d{1,3}\.\d{1,2})\s*(?:m\b|bn\b|k\b|million|x\b|%)")   # "EUR 6.0m" in an English document
 _DATE = re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{4}\b")
 
 
@@ -424,12 +435,13 @@ def find_unverified_numbers(item: TriageItem, doc: Document, computed: str = "")
     """
     source = " ".join(doc.pages) + " " + computed
     tokens = _NUMBER.findall(source)
+    english = {_norm_number(n.replace(".", ",")) for n in _ENGLISH.findall(source)}
     years = set(_YEAR.findall(source))        # also years inside dates such as 30.06.2028
-    doc_numbers = _with_unit_conversions({_norm_number(n) for n in tokens}) | years
+    doc_numbers = _with_unit_conversions({_norm_number(n) for n in tokens} | english) | years
     # "22,0 Mio." is not backed by a bare 22 or a chapter 2.2: it needs 22,0, a unit or a conversion
     amounts = _with_unit_conversions({_norm_number(n) for n in tokens
                                       if _AMOUNT.fullmatch(n) and not (n.isdigit() and len(n) < 4)}
-                                     | set(_INT_WITH_UNIT.findall(source)))
+                                     | set(_INT_WITH_UNIT.findall(source)) | english)
     figures = [part for text in (*item.key_figures, item.valuation, item.return_view) for part in text.split(";")]
     # prose: split into clauses, so "(berechnet)" excuses only its own clause and not the whole sentence
     prose = [part for text in (item.pro, item.contra, *item.warnings, *item.hint_notes, item.investment_case, item.decision_reason)
@@ -698,7 +710,7 @@ async def triage(
     notes = [f"{d.name}: kein lesbarer Text (Scan?), übersprungen." for d in documents if d.is_empty]
     for n in notes:
         emit(ProgressEvent("note", n))
-    emit(ProgressEvent("start", f"Triage von {len(docs)} Anfragen als {role.label} mit {settings.model}"))
+    emit(ProgressEvent("start", f"Triage von {len(docs)} Opportunitäten als {role.label} mit {settings.model}"))
 
     sem = asyncio.Semaphore(max(1, parallel))
 
@@ -724,8 +736,8 @@ async def triage(
     notes += [f"{d.name}: Bewertung technisch fehlgeschlagen ({type(e).__name__}: {e}), bitte erneut starten." for d, e in crashed]
     skipped = [d.name for d, t in zip(docs, tasks, strict=True) if t.cancelled()]
     if skipped:
-        notes.append(f"Triage beendet, {len(skipped)} von {len(docs)} Anfragen nicht bewertet: {', '.join(skipped)}. "
-                     "Kosten bereits begonnener Anfragen sind unten nicht enthalten.")
+        notes.append(f"Triage beendet, {len(skipped)} von {len(docs)} Opportunitäten nicht bewertet: {', '.join(skipped)}. "
+                     "Kosten bereits begonnener Prüfungen sind unten nicht enthalten.")
     # A technical failure is not a verdict: such documents are listed as "not rated", never as rejected.
     notes += [f"{r[0].file}: Bewertung technisch fehlgeschlagen ({r[0].error}), bitte erneut starten."
               for r in results if r[0].error]
@@ -743,5 +755,5 @@ async def triage(
         role=role.label,
         hints=hints.strip(),
     )
-    emit(ProgressEvent("done", f"Fertig: {len(items)} Anfragen, ~{result.tokens:,} Tokens"))
+    emit(ProgressEvent("done", f"Fertig: {len(items)} Opportunitäten, ~{result.tokens:,} Tokens"))
     return result
