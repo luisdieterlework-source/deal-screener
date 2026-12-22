@@ -126,12 +126,15 @@ nicht hier.
 
 | Prüfpunkt | Ergebnis |
 |---|---|
-| Mandat | 9/9 "passt nicht", alle mit richtigem Grund (Anleihe statt Beteiligung, dazu Größe, Branche, Verluste) |
-| Lange Dokumente | Vor der Reparatur hätte das Tool nur die ersten 120.000 Zeichen gelesen, die Abschlüsse begannen erst nach 230.000–340.000 Zeichen. Jetzt liest es Anfang plus Finanzseiten und zitiert z. B. S. 125 von 141. |
-| Warnsignale | gefunden mit Seitenangabe: Zinsdeckung unter 1, Refinanzierung per Umtausch, "normalisiertes" EBITDA 57 % über berichtetem, Eigenkapital aus Buchgewinnen, Emissionskosten 12 % des Volumens, Abhängigkeit von einer Person, Gewinn nur aus Zinsen einer Tochter mit negativem Eigenkapital |
-| Zahlenprüfung | 22 Fehlalarme, weil Prospekte in TEUR angeben ("160.242") und das Tool in Mio. schreibt ("160,2"). Behoben: Die Prüfung rechnet Einheiten um. Danach 1 Restfall (zwei PDF-Spalten kleben zusammen, Zahl war richtig). |
-| Kosten | 3,78 $ (rund 0,42 $ je langem Prospekt; erfundene Teaser: rund 0,06 $) |
+| Mandat | 9/9 "passt nicht" (8 Anleihen, 1 kleiner Streubesitz-Anteil statt Beteiligung mit Mitsprache) |
+| Lange Dokumente | Vor der Reparatur las das Tool nur die ersten 120.000 Zeichen. In drei geprüften Prospekten beginnt die GuV erst nach 230.000–340.000 Zeichen. Jetzt liest es Anfang plus Finanzseiten; ausgelassene Seiten bleiben ungelesen. |
+| Warnsignale (Stichprobe am Original) | Die meisten geprüften Aussagen stimmen, z. B. Zinsdeckung 0,86, "normalisiertes" EBITDA 57 % über berichtetem, zwei verschiedene Jahresergebnisse im selben Prospekt, Emissionskosten 12 %. |
+| Fehler des Tools | (1) Ausstehende Alt-Anleihen mit 22,0 statt 16,0 Mio. € angegeben. (2) Widerspruch bei Tranchen gemeldet, den der Prospekt auf derselben Seite auflöst. (3) Kundenabhängigkeit richtig, aber eine der zwei Seitenangaben falsch. |
+| Zahlenprüfung | 25 Markierungen, davon 4 Datumsangaben, viele durch TEUR/Mio. Nach der Korrektur bleibt 1 (im PDF zusammenklebende Spalten, Zahl richtig). Preis dafür: Bei Prospekten rutschen 4–8 % zufällig erfundener Zahlen durch (vorher 2–5 %), bei den Teasern unverändert 1 %. |
+| Kosten | 3,78 $, im Schnitt 0,42 $ je Dokument (erfundene Teaser: rund 0,06 $) |
 
-Grenze dieses Tests: Anleihen sind kein Beteiligungs-Deal-Flow. Das Urteil "Aussortieren" ist
-richtig, sagt aber nichts über die Urteilskraft bei passenden Deals. Dafür braucht es echte
-Beteiligungsunterlagen.
+Offen: Die Zahlenprüfung deckt nur Kernzahlen, Bewertung und Rendite-Einordnung ab, nicht Pro,
+Contra und Warnungen. Fehler (1) blieb deshalb unbemerkt.
+
+Grenze dieses Tests: Anleihen sind kein Beteiligungs-Deal-Flow. "Aussortieren" ist richtig, sagt
+aber nichts über die Urteilskraft bei passenden Deals. Dafür braucht es echte Beteiligungsunterlagen.
