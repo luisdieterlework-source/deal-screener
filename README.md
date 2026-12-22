@@ -80,6 +80,9 @@ python -m deal_screener triage teaser/*.pdf --role fo --criteria testdata/triage
 - **Two steps per document:** the model extracts the inputs (EV, EBITDA history and plan, stake,
   net debt, capex), the code computes the returns (`deal_screener/returns.py`), the model judges
   with those numbers. The exit multiple equals the entry multiple, capped at 8x EBITDA.
+- **Second checker.** An independent run without web access compares every reason, pro, contra and warning with the
+  document. Wrong warnings are dropped (but stay visible), inexact ones get a correction, and code looks up its
+  quotes. On 24 planted errors it caught 24 and dropped none of 24 true claims. Skip it with `--no-second-check`.
 - **Ranking in code, within comparable types** (companies, startups, funds, other): verdict, then score.
 - **Output:** cards and a rejection table in the app, plus Markdown, Excel and a PDF overview (one to two pages).
 
@@ -87,7 +90,7 @@ python -m deal_screener triage teaser/*.pdf --role fo --criteria testdata/triage
 a token sale, real estate, funds) with rough expectations fixed before the first run and hidden problems
 (customer concentration, adjusted vs. reported EBITDA, hockey-stick plan, standalone costs). Check a run with
 `python testdata/triage/evaluate.py triage/triage.json --role fo`. Latest results (Sonnet, about
-$1.75 per 16 documents and role): all clear cases as expected (13/13 family office, 9/9 private equity), all
+$1.35 per 16 documents and role): all clear cases as expected (13/13 family office, 9/9 private equity), all
 hidden problems found, 16/16 clearly missed criteria recognised. Log: [testdata/triage/ERGEBNISSE.md](testdata/triage/ERGEBNISSE.md). The expectations come from
 the tool's author, so this is a sanity check, not independent proof (see Limitations).
 
@@ -186,6 +189,7 @@ deal_screener/
   triage.py       triage: prompts, two-step run per document, number check, ranking
   returns.py      return calculator: ticket, multiples, IRR, price limit (see docs/METHODIK.md)
   roles.py        roles: point of view, return yardstick, example criteria
+  verify.py       second checker: independent run, quote lookup in code
   triage_render.py  triage as Markdown, Excel and PDF
   cli.py          python -m deal_screener (memo) and python -m deal_screener triage
 app.py            Streamlit UI (memo and triage tabs)
@@ -200,7 +204,7 @@ tests/            pytest suite, agent mocked; no network or key needed
 pip install -e ".[dev]" && pytest -q
 ```
 
-113 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
+117 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
 rendering, budget limits, settings, HTML parsing, the SSRF guard, document readers, the return
 calculator (cap, price limit, net debt edge cases), the triage flow, the CLI, the Streamlit app
 (example triage, access code), and the full agent loop against a fake SDK client (happy path,
@@ -255,6 +259,8 @@ and 3.13.
   belong in your own deployment, not the public demo.
 - **The triage test set is fictional and written by the tool's author.** Planned independent
   checks: re-screen past deals with known outcomes, blind rating by an M&A practitioner.
+- **The second checker is the same model** and can share a blind spot; about a third of its objections were
+  nitpicks in a hand check (4 of 11, out of 248 claims).
 - **Without a mandate fewer deals drop out** (5 of 16 in the test set). The ranking has to do the work.
 - **Return calculator is a first-pass model.** No working capital, transaction costs or management
   equity; the 8x exit cap and the 12 % / 20 % yardsticks are assumptions of the tool, not market data.
@@ -269,7 +275,7 @@ and 3.13.
 - [x] Deal-flow triage: screen 10–30 opportunities at once and return a ranked list.
 - [x] Return calculator in code with exit cap and price limit, without and with acquisition debt.
 - [ ] Independent tests: past deals with known outcome, blind rating, public listings.
-- [ ] Second checker: compare every warning with the cited page and drop what is not supported.
+- [x] Second checker: compare every claim with the document, drop or correct what is not supported.
 - [ ] Deeper sources: Crunchbase or PitchBook APIs, SEC EDGAR, Companies House, job postings for
       headcount trends.
 - [ ] Memo diffing: re-screen a company monthly and highlight what changed.

@@ -183,3 +183,25 @@ Erwartungen wieder vor dem Lauf festgelegt (PE: 9 klare, 7 offene Fälle).
 - Die Zahlenprüfung markiert 4 (FO) und 7 (PE) Bewertungen, nicht einzeln am Dokument geprüft.
 - Je Rolle nur ein Lauf in dieser Fassung. Die Erwartungen stammen vom Autor des Tools.
 - Der Family-Office-Lauf ist das Beispiel in der App.
+
+## Zweiter Prüfer (Lauf 14)
+
+Eine zweite, unabhängige KI vergleicht Grund, Pro, Contra und Warnungen mit dem Dokument.
+
+| Test | Ergebnis |
+|---|---|
+| 24 eingebaute Fehler (vor dem ersten Lauf festgelegt) | 24 erkannt, in beiden Messungen |
+| 24 richtige Aussagen | 0 zu Unrecht gestrichen, 0 bzw. 1 zu Unrecht korrigiert |
+| Bekannte Fehler aus Lauf 10 (echte Prospekte) | Erste Fassung 1 von 2. Nach einer Regel für mehrteilige Aussagen 2 von 2: 22,0 auf 16,0 Mio. € berichtigt, Tranchen-Widerspruch aufgelöst |
+| Voller Lauf, beide Rollen | 248 Aussagen, 11 Einwände. Von Hand: 7 berechtigt, 4 Haarspalterei. Nichts gestrichen |
+
+- Der Tranchen-Fall diente zum Nachbessern und ist deshalb kein unabhängiger Beleg mehr.
+- Korrektur zu Lauf 10, Fehler (3): Die Aussage "wenige Großkunden, u. a. Volkswagen (S. 10, 128)" ist belegt. S. 10
+  nennt die Abhängigkeit von Großkunden, S. 128 die Verträge. Das war kein Fehler des Tools.
+- Verworfen: eine Zusatzregel gegen Haarspalterei. Sie brachte 12 statt 11 Einwände, strich eine richtige
+  Warnung (A03) und übersah zwei berechtigte Einwände.
+- Die eingebauten Fehler sind eindeutig und die Teaser kurz. Bei langen Dokumenten und feinen Fehlern ist die
+  Trefferquote vermutlich niedriger.
+- Urteile: klare Fälle 13/13 (Family Office) und 9/9 (Private Equity). Kosten je Lauf 1,32 $ und 1,37 $
+  (mit zweiter Prüfung; die Kosten schwanken je nach Zwischenspeicher).
+- Lauf 14 Family Office ist das Beispiel in der App.

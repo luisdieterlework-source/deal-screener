@@ -78,5 +78,19 @@ und Excel filtern. Es gibt kein Mandat und keine Asset Allocation.
 **Eigene Kriterien:** Erst wenn das Urteil feststeht, bekommt das Modell die Kriterien und gleicht sie ab
 (erfüllt, nicht erfüllt, unklar). Das Ergebnis ändert weder Urteil noch Score noch Rang.
 
-Grenzen: Qualität, Risiko und Datenlage sind begründete Einschätzungen, keine Messwerte. Die
+## Zweite Prüfung (Triage)
+
+Eine zweite, unabhängige KI bekommt nur das Dokument, die Renditerechnung und die nackten Aussagen (Grund,
+Pro, Contra, Warnungen), nicht die Überlegungen der ersten. Sie hat keinen Internetzugang.
+
+| Ergebnis | Folge |
+|---|---|
+| belegt | nichts |
+| ungenau | Aussage bleibt, dahinter steht "[Prüfer: richtige Angabe]" |
+| falsch | Warnung wird gestrichen, bleibt aber unter "Einwände" sichtbar. Bei Grund, Pro oder Contra: Hinweis "Urteil bitte selbst prüfen" |
+
+Zitate des Prüfers sucht der Code im Dokument. Ein erfundenes Gegenzitat streicht nichts. Urteil und Score
+ändern sich nicht automatisch. Beide KIs sind dasselbe Modell und können denselben Fehler machen.
+
+Grenzen der Score-Matrix: Qualität, Risiko und Datenlage sind begründete Einschätzungen, keine Messwerte. Die
 Matrix macht sie nachprüfbar, nicht objektiv.
