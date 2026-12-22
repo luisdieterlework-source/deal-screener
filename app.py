@@ -146,7 +146,7 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
 
 _load_secrets_into_env()
 st.title("📊 Deal Screener")
-st.caption("KI-Research-Agent für Family Offices: quellengeprüfte Investment-Screening-Memos und Deal-Flow-Triage.")
+st.caption("Viele Opportunities schnell einordnen, die guten vertiefen. Deal-Flow-Triage und quellengeprüfte Investment-Memos.")
 
 with st.sidebar:
     st.subheader("Beispiel-Memos")

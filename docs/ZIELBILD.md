@@ -1,12 +1,17 @@
 # Zielbild: Deal Screener für Family Offices (DACH-Mittelstand)
 
-Stand: 2026-12-21. Dieses Dokument legt fest, woraufhin wir bauen und woran wir ein gutes Ergebnis messen.
+Stand: 2026-12-22. Dieses Dokument legt fest, woraufhin wir bauen und woran wir ein gutes Ergebnis messen.
 
 ## 1. Ziel in einem Satz
 
-Ein Investment-Team gibt eine oder viele Opportunities ein (URL, Teaser, Jahresabschluss) und bekommt
-in Minuten ein belastbares, quellengeprüftes Screening, mit dem es entscheiden kann: tiefer prüfen
-oder aussortieren.
+Ein Effizienztool, das eine breite Masse an Investment Opportunities qualitativ bewertet und einsortiert,
+damit ein Mensch schneller und besser entscheiden kann: tiefer prüfen oder aussortieren.
+
+**Was es nicht ist**
+- Keine Mandatsprüfung: Jede Opportunity wird geschlossen und losgelöst betrachtet. Region, Größe und
+  Ticket sind Fakten zum Filtern, kein Grund für Urteil oder Score.
+- Keine Asset Allocation: Das Tool verteilt kein Kapital und kennt kein Portfolio.
+- Keine Anlageberatung und keine Investitionsentscheidung.
 
 ## 2. Nutzer und Use Cases
 
@@ -16,7 +21,7 @@ Daneben: Business Angels, Privatinvestoren, M&A-Boutiquen.
 | Use Case | Eingabe | Ergebnis |
 |---|---|---|
 | **A. Einzel-Memo** | 1 URL, optional Dokumente | Memo, max. 2 Seiten |
-| **B. Deal-Flow-Triage** (Hauptnutzen) | 10–30 Opportunities, gemischt (Direktbeteiligung, Seed, Wachstum, Fonds) | Rangliste mit Urteil, Fit-Score, Kernzahlen, Red Flags; Top-Kandidaten mit Einzel-Memo |
+| **B. Deal-Flow-Triage** (Hauptnutzen) | 10–30 Opportunities, gemischt (Direktbeteiligung, Seed, Wachstum, Fonds) | Rangliste je Typ mit Urteil, Score, Kernzahlen, Red Flags; Top-Kandidaten mit Einzel-Memo |
 | **C. Dokument + Web** | Teaser, Info-Memorandum oder Jahresabschluss als PDF plus URL | Memo, das Dokument und Web-Recherche abgleicht; Widersprüche werden als Red Flag markiert |
 
 ## 3. Aufbau des Memos (max. 2 Seiten inkl. Quellen)
@@ -41,30 +46,25 @@ Daneben: Business Angels, Privatinvestoren, M&A-Boutiquen.
 
 ## 3a. Deal-Flow-Triage (Use Case B)
 
-**Ziel:** Ein Family Office lädt den Deal-Flow einer Woche (10–30 Anfragen) hoch und bekommt in
-wenigen Minuten eine Rangliste: welche 2–3 sich lohnen und **warum**. Leitfrage bei jeder Anfrage:
-*Wäre es verantwortungsvoll, hier Kapital der Familie bzw. der Mandanten zu allokieren, gemessen an
-Rendite, Risiko und allen verfügbaren Eckdaten?* Die Rangliste soll so sortieren wie ein
-erfahrenes Investment Committee.
+**Ziel:** Den Deal-Flow einer Woche (10–30 Anfragen) hochladen und in wenigen Minuten sehen, welche
+sich lohnen und **warum**. Leitfrage: *Ist diese Opportunity für sich genommen gut genug, um Zeit in eine
+vertiefte Prüfung zu stecken?*
 
 **Grundsatz: Ersteinschätzung, keine Investitionsentscheidung**
 - Die Triage beantwortet nur: *Lohnt sich die vertiefte Prüfung?* Ob investiert wird, entscheidet
-  die nächste Ebene (Memo, eigenes Modell, Gespräche). Die Leitfrage oben ist der Maßstab, nicht
-  die Entscheidung.
+  die nächste Ebene (Memo, eigenes Modell, Gespräche).
 - Ein fälschlich aussortierter guter Deal ist verloren, ein fälschlich geprüfter kostet eine
   Stunde. Darum im Zweifel "Prüfen".
-- "Aussortieren" nur mit klarem Grund: harter Mandatsverstoß (Region, Ticket, Ausschluss) oder
-  klar schwache Qualität (z. B. schrumpfendes Geschäft, unplausibler Plan). Der Grund steht in der
+- "Aussortieren" nur mit klarem Grund: schwerer Mangel in der Sache (z. B.
+  schrumpfendes Geschäft, unplausibler Plan, keine Substanz). Der Grund steht in der
   Zeile, damit man dem Absender schnell und begründet absagen kann.
 - Ein zu hoher Preis ist ein Verhandlungspunkt: Urteil "Prüfen", nächste Frage nach der
   Preisgrenze. Nur wenn Preis und Qualität beide nicht passen, wird aussortiert.
-- Gegenrisiko: Steht fast alles auf "Prüfen", filtert die Triage nicht mehr. Anteil der
-  "Prüfen"-Urteile bei echtem Deal-Flow beobachten (Testsatz FO: 4 von 16, dazu 2 "Starkes Interesse").
+- Gegenrisiko: Ohne Mandat fallen weniger Anfragen heraus (Testsatz: 5 von 16 aussortiert, vorher 10).
+  Deshalb muss die Rangfolge die Arbeit machen, nicht nur das Urteil. Anteil bei echtem Deal-Flow beobachten.
 
 **Eingabe**
 - Pro Anfrage ein Dokument (Teaser, Info-Memorandum, Pitch-Deck, Fonds-Factsheet), optional eine URL.
-- Einmalig das Mandat des Family Office: Ticketgröße, Region, Branchen, Ausschlüsse,
-  Quote pro Typ (Direkt, Venture, Fonds). In der App anpassbar.
 
 **Ablauf in zwei Stufen**
 1. **Triage pro Anfrage:** günstiges Modell (Sonnet), Dokument ist die Hauptquelle, kurze
@@ -75,9 +75,9 @@ erfahrenes Investment Committee.
 
 | Feld | Inhalt |
 |---|---|
-| Rang, Projekt, Typ | Direktbeteiligung, Wachstum, Seed/Venture oder Fonds |
-| Mandat | passt / teilweise / passt nicht, mit Grund (z. B. "Ticket zu groß") |
-| Urteil, Score | Aussortieren / Prüfen / Starkes Interesse, Score 1–5 |
+| Rang (innerhalb der Gruppe), Projekt, Typ | Direktbeteiligung, Wachstum, Seed/Venture oder Fonds |
+| Fakten | Land, Branche, Umsatz, Ticket: neutral, zum Filtern |
+| Urteil, Score | Aussortieren / Prüfen / Starkes Interesse, Score 1–5, ausschlaggebender Grund |
 | Kernzahlen | 3 Zahlen je nach Typ (z. B. Umsatz, EBITDA-Marge, Wachstum) |
 | Bewertung | Kaufpreis, Multiple oder Pre-Money, falls genannt, sonst "nicht genannt" |
 | Wachstumsstory | in einem Satz: woher soll das Wachstum kommen |
@@ -89,8 +89,10 @@ Für die Top-Kandidaten zusätzlich ein **Investment Case in 3 Sätzen:** warum 
 was schiefgehen kann, warum das Chance-Risiko-Verhältnis trotzdem stimmt.
 
 **Regeln**
-- Reihenfolge: erst Mandat (Ausschluss), dann Qualität. Man sieht sofort, warum etwas rausfliegt.
-- Pro Typ eigene Kriterien. Fonds (einfach in v1): Track Record, Gebühren, Team, Strategie-Fit.
+- Verglichen wird nur Vergleichbares: eigene Rangfolge für Unternehmen, Startups, Fonds und Sonstiges.
+- Score aus Qualität, Preis, Risiko und Datenlage. Rendite für alle gleich gerechnet: ohne Kredit gegen
+  12 % pro Jahr, bei Mehrheiten zusätzlich mit Kredit.
+- Pro Typ eigene Kriterien. Fonds (einfach in v1): Track Record, Gebühren, Team, Strategie.
 - Jede Zahl mit Seitenangabe. Aussagen aus dem Teaser heißen "laut Teaser": Verkaufsmaterial,
   kein geprüfter Fakt.
 - **Kritischer Blick:** aktiv nach Schönfärberei suchen: Plan steil, Historie flach; "bereinigtes"
@@ -101,33 +103,31 @@ was schiefgehen kann, warum das Chance-Risiko-Verhältnis trotzdem stimmt.
   unabhängigen Übereinstimmungen). Sie fließt nie in Urteil oder Score ein, und es wird nie
   Kontakt zur Firma aufgenommen.
 
-**Ausgabe:** Tabelle in der App, Excel-Export, Übersicht auf 1 Seite als PDF.
+**Ausgabe:** Tabelle in der App, Excel-Export, Übersicht als PDF (höchstens 2 Seiten bei 16 Anfragen: erst Deals zum Vertiefen, dann Aussortierte).
 
-**Abnahme mit dem Testpaket** (fiktive Mandate für FO und PE, 16 fiktive Teaser, Musterlösung pro Rolle vorab)
-- Höchstens 2 Urteile weichen von der Musterlösung ab (pro Rolle).
+**Abnahme mit dem Testpaket** (16 fiktive Teaser, grobe Erwartungen vorab festgelegt)
+- Höchstens 2 von 13 klaren Fällen weichen ab; Grenzfälle werden nicht gewertet.
 - Alle eingebauten versteckten Probleme werden gefunden.
-- Keine Anfrage außerhalb des Mandats in den Top 5.
-- Keine erfundene Zahl: jede Zahl im Dokument auffindbar.
-- Kosten pro Anfrage als Richtwert höchstens ein Fünftel eines Einzel-Memos, in der App angezeigt.
+- Kein Urteil wird mit Region, Größe oder Ticket begründet.
+- Zahlen, die der Code nicht im Dokument findet, werden sichtbar markiert.
+- Kosten pro Anfrage höchstens ein Fünftel eines Einzel-Memos, in der App angezeigt.
 
-**Rollen (Brille) und Mandat (Zahlen):** Die Rolle legt fest, wie gedacht wird. Das Mandat liefert
-die konkreten Werte eines Kunden.
-- Family Office: jetzt (Kapitalerhalt, Ausschüttung oder Exit, kein Exit-Zwang).
-- Private Equity: als Nächstes (Exit-Rendite in 4–6 Jahren, Hebel, Buy-and-Build). Eigene Musterlösung.
-- Nicht geplant: VC (nicht unser Fokus, Seed-Quote im FO-Mandat deckt das ab) und M&A-Berater
-  (nutzt die Rolle seines Mandanten; Sell-Side mit Käuferliste wäre ein eigenes Produkt).
-- Die IC-Simulation im Einzel-Memo bleibt für jede Rolle: Sie liefert die Gegenstimmen zur eigenen Brille.
+**Nächste Schritte**
+1. Zweiter Prüfer: Ein eigener KI-Schritt vergleicht jede Warnung mit der genannten Seite.
+2. Rückblick-Test: alte Unterlagen, deren Ausgang heute bekannt ist.
 
 **Nicht in v1:** E-Mail-Postfach, Datenbank früherer Deals, Login.
 
 **Später: unabhängige Tests** (Testpaket und Musterlösung stammen vom selben Autor, das ist eine Schwäche)
 1. Rückblick-Test: letzter Jahresabschluss vor einer bekannten Krise (Insolvenz, Sanierung) plus
    Gegenproben mit guter Entwicklung. Die Wirklichkeit liefert die Musterlösung.
-2. Blind-Bewertung: ein M&A-Praktiker bewertet die 15 Teaser ohne Musterlösung.
-3. Echte, fremd geschriebene Inserate (z. B. nexxt-change.org), vom Nutzer kurz bewertet.
+2. Blind-Bewertung: ein M&A-Praktiker bewertet die 16 Teaser, ohne die Ergebnisse zu kennen.
+3. Echte, fremd geschriebene Unterlagen (öffentlich, seriöse Quelle), vom Nutzer kurz bewertet.
 4. Eigene Teaser des Nutzers mit Problemen aus echter Praxis (fiktiv).
 
-## 4. Investmentkriterien eines typischen Family Office (Standard, anpassbar)
+## 4. Investmentkriterien eines typischen Family Office
+
+Nur für das Einzel-Memo. Die Triage nutzt diese Tabelle nicht.
 
 | Kriterium | Standardwert |
 |---|---|

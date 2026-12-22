@@ -99,27 +99,25 @@ class ReturnResult(BaseModel):
 
     def plain_text(self) -> str:
         """The return check in plain language, for readers without a finance model in their head."""
-        text = self._plain_base()
-        if text and self.credit_irr is not None:
-            text += f" Mit Kredit wären es rund {_pct(self.credit_irr)} pro Jahr, bei höherem Risiko."
-        return text
-
-    def _plain_base(self) -> str:
         if not self.applicable or self.base is None:
             return ""
-        irr = f"rund {_pct(self.base.irr)} pro Jahr" if self.base.irr is not None else "keinen Gewinn"
-        text = f"Zum verlangten Preis ({_de(self.entry_multiple)}-faches EBITDA) bringt der Deal {irr}"
+        irr = f"Rund {_pct(self.base.irr)} pro Jahr" if self.base.irr is not None else "Kein Gewinn"
+        text = f"{irr} ohne Kredit" + (f", {_pct(self.credit_irr)} mit Kredit." if self.credit_irr is not None else ".")
+        text += f" Verlangt: {_de(self.entry_multiple)}-faches EBITDA."
         if self.target_irr is None:
-            return text + "."
-        text += f" (Maßstab: {_pct(self.target_irr)})."
-        m = self.max_entry_multiple
+            return text
+        m, goal = self.max_entry_multiple, _pct(self.target_irr)
         if m is None:
-            return text + " Der Maßstab wird zu keinem sinnvollen Preis erreicht."
-        if m >= PRICE_SEARCH[1]:
-            return text + f" Der Maßstab wird auch über dem {_de(PRICE_SEARCH[1])}-fachen noch erreicht. Preis passt."
-        ok = (self.entry_multiple or 0) <= m + 1e-9
-        return text + (f" Bis zu einem Preis vom {_de(m)}-fachen wird der Maßstab noch erreicht. "
-                       + ("Preis passt." if ok else "Preis zu hoch."))
+            return text + f" {goal} pro Jahr sind zu keinem sinnvollen Preis erreichbar."
+        limit = f"über dem {_de(PRICE_SEARCH[1])}-fachen" if m >= PRICE_SEARCH[1] else f"beim {_de(m)}-fachen"
+        return text + f" Preisgrenze für {goal}: {limit}. {self.price_verdict()}."
+
+    def price_verdict(self) -> str:
+        """Asking price against the limit; differences that vanish in rounding count as 'at the limit'."""
+        asked, limit = self.entry_multiple or 0, self.max_entry_multiple or 0
+        if _de(asked) == _de(limit):
+            return "Preis genau an der Grenze"
+        return "Preis passt" if asked < limit else "Preis zu hoch"
 
     def price_limit_text(self) -> str:
         goal = f"Preisgrenze für {_pct(self.target_irr)} IRR"
@@ -129,8 +127,7 @@ class ReturnResult(BaseModel):
             return f"{goal}: auch zu {_de(PRICE_SEARCH[0])}x nicht erreichbar ({asked})"
         if m >= PRICE_SEARCH[1]:
             return f"{goal}: über {_de(PRICE_SEARCH[1])}x ({asked})"
-        verdict = "Preis passt" if (self.entry_multiple or 0) <= m + 1e-9 else "Preis zu hoch"
-        return f"{goal}: bis {_de(m)}x, {asked}, {verdict}"
+        return f"{goal}: bis {_de(m)}x, {asked}, {self.price_verdict()}"
 
 
 def _de(x: float | None, digits: int = 1) -> str:

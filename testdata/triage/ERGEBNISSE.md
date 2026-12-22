@@ -1,5 +1,8 @@
 # Ergebnisse der Triage-Läufe
 
+Läufe 1–10 prüften gegen ein Mandat und eine Rolle (Dateien in `archiv_mandat/`). Seit Lauf 11 zählt jede
+Opportunity für sich. Die Ergebnisse vorher und nachher sind nicht direkt vergleichbar.
+
 | Lauf | Änderung | Urteile richtig | Versteckte Probleme | Top 5 ohne Mandatsverstoß | Kosten (15 Anfragen) |
 |---|---|---|---|---|---|
 | 1 | erste Version | 14/15 | 4/4 | ja | 0,48 $ |
@@ -144,3 +147,24 @@ zu 2–6 % durch, bei drei geprüften Teasern zu 1 %. Glatte Beträge wie "22,0"
 
 Grenze dieses Tests: Anleihen sind kein Beteiligungs-Deal-Flow. "Aussortieren" ist richtig, sagt
 aber nichts über die Urteilskraft bei passenden Deals. Dafür braucht es echte Beteiligungsunterlagen.
+
+## Ohne Mandat: jede Opportunity für sich (Läufe 11 und 12)
+
+Mandat und Rollen sind entfernt. Score aus Qualität, Preis, Risiko und Datenlage; Rang je Vergleichsgruppe.
+Die Erwartungen (`answer_key.json`) wurden vor Lauf 11 festgelegt. Sie sind gröber als die alte
+Musterlösung: 13 klare Fälle (weiter oder raus), 3 offene.
+
+| Lauf | Klare Fälle | Versteckte Probleme | Verteilung | Kosten |
+|---|---|---|---|---|
+| 11 | 13/13 | 5/5 | 4 Starkes Interesse, 7 Prüfen, 5 Aussortieren | 0,89 $ |
+| 12 (gleicher Code) | 13/13 | 5/5 | gleich, alle 16 Urteile identisch | 0,40 $ |
+
+- A08 (USA) und A11 (großes Ticket) flogen früher wegen des Mandats raus, jetzt "Starkes Interesse".
+- Kein Urteil wird mit Region, Größe oder Ticket begründet (Wortsuche in den Begründungen).
+- Der Score schwankt zwischen den Läufen um höchstens 0,5 Punkte. Bei den Unternehmen tauschen Rang 6 und 7.
+- Schwäche: 11 von 16 bleiben im Rennen, vorher 6. Das Urteil filtert weniger, die Rangfolge zählt mehr.
+- Schwäche: Die Zahlenprüfung markiert 5 (Lauf 11) und 7 (Lauf 12) Bewertungen. Die Markierungen sind nicht
+  einzeln am Dokument geprüft.
+- Die Erwartungen stammen vom Autor des Tools. Das ist eine Plausibilitätsprüfung, kein unabhängiger Beweis.
+- Lauf 11 ist das Beispiel in der App (examples/triage/beispiel.json). Anzeigetexte zur Rendite wurden danach
+  gekürzt, die Zahlen sind unverändert.

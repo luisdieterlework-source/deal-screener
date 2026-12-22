@@ -19,9 +19,11 @@ Due Diligence.
 ## Rechnung
 
 1. **Einstiegsmultiple** = EV / EBITDA.
-2. **Fremdkapital:** Nur bei Mehrheitskauf und nur, wenn die Rolle Akquisitionsfinanzierung nutzt.
-   Private Equity: 3,5x EBITDA (höchstens 65 % des EV), bestehende Schulden werden refinanziert.
-   Family Office: ohne Akquisitionsfinanzierung.
+2. **Zwei Rechnungen, für jede Opportunity gleich:**
+   - *Ohne Kredit:* kein zusätzliches Fremdkapital für den Kaufpreis, bestehende Schulden bleiben. Das ist
+     der Maßstab für Preisgrenze und Score.
+   - *Mit Kredit:* nur beim Mehrheitskauf. 3,5x EBITDA (höchstens 65 % des EV), bestehende Schulden werden
+     refinanziert. Nur zur Information: Kredit hebt die Rendite, aber auch das Risiko.
 3. **Ticket (Eigenkapital)** = (EV − Fremdkapital) × Anteil. Bei Kapitalerhöhung: der Betrag.
 4. **Wachstum:**
    - Basisfall: das niedrigere aus historischem und geplantem EBITDA-Wachstum p. a., begrenzt auf ±15 %. Die Historie kann Zukäufe enthalten, der Plan kann geschönt sein, deshalb das vorsichtigere.
@@ -32,17 +34,15 @@ Due Diligence.
 6. **Exit nach 5 Jahren** zum **gleichen Multiple wie beim Einstieg** (keine Multiple-Expansion),
    aber **höchstens 8x EBITDA**. Grund: Wer teuer einsteigt, findet nicht automatisch einen Käufer,
    der genauso viel zahlt. Ohne Deckel sähe ein überteuerter Deal (z. B. 18x) rechnerisch gut aus.
-   Herkunft der 8x: Family Office aus dem Mandatsband (5–8x). Private Equity: Annahme des Tools,
-   das Beispielmandat nennt kein Band. Die Tabelle zeigt "(gedeckelt)", wenn der Deckel greift.
+   Die 8x sind eine Annahme des Tools, kein Marktwert. Die Tabelle zeigt "(gedeckelt)", wenn der Deckel greift.
    Wert des Anteils = Anteil × (Exit-EV − Nettoschulden).
 7. **Multiple (MOIC)** = Wert des Anteils / Ticket. **IRR** = MOIC^(1/5) − 1.
-8. **Freier Cashflow Jahr 1** in % des Eigenkapitals: Maß für die Ausschüttungsfähigkeit, wichtig
-   für Family Offices, die dauerhaft halten.
-9. **Preisgrenze:** der höchste Einstiegsmultiple, bei dem der Basisfall das Renditeziel der Rolle
-   noch erreicht (Family Office 12 % IRR, Private Equity 20 % IRR). Gleiche Annahmen wie oben, nur
+8. **Freier Cashflow Jahr 1** in % des Eigenkapitals: Maß für die Ausschüttungsfähigkeit.
+9. **Preisgrenze:** der höchste Einstiegsmultiple, bei dem der Basisfall ohne Kredit
+   12 % pro Jahr erreicht. Die 12 % sind ein einheitlicher Maßstab des Tools, um Preise vergleichbar zu
+   machen, kein Renditeziel eines Investors. Gleiche Annahmen wie oben, nur
    der Kaufpreis wird verändert. Liegt der verlangte Preis darüber, steht "Preis zu hoch". Das ist ein
    Verhandlungspunkt, kein automatischer Ausschluss. Beispiel: verlangt 18,8x, Grenze 11,9x.
-   Das Ziel ist pro Rolle fest eingestellt und folgt nicht automatisch einem geänderten Mandatstext.
 
 ## Bewusste Vereinfachungen
 
@@ -56,20 +56,24 @@ eigenes Finanzmodell.
 
 ## Score-Matrix (Triage)
 
-Jede Anfrage bekommt fünf Teilwerte von 1 bis 5. Jeder Wert hat eine Begründung und eine Quelle
+Jede Anfrage bekommt bis zu vier Teilwerte von 1 bis 5. Jeder Wert hat eine Begründung und eine Quelle
 (Code oder Modell). Sie stehen in der App unter "Score-Matrix" und im Excel.
 
 | Kriterium | Quelle | Wie |
 |---|---|---|
-| Mandat | Code | passt = 5, teilweise = 3, passt nicht = 1 |
-| Preis | Code | Preisgrenze geteilt durch verlangten Preis: ab 1,25 = 5, ab 1,10 = 4, ab 0,95 = 3, ab 0,75 = 2, darunter 1. Bei Fonds und Startups (keine Rendite berechnet) bewertet das Modell Bewertung bzw. Gebühren. |
+| Preis | Code | Preisgrenze geteilt durch verlangten Preis: ab 1,25 = 5, ab 1,10 = 4, ab 0,95 = 3, ab 0,75 = 2, darunter 1. Bei Fonds, Startups und Sonstigem (keine Rendite berechnet) bewertet das Modell Bewertung, Gebühren bzw. Ertrag im Verhältnis zum Risiko. Ohne genannten Kaufpreis entfällt der Wert. |
 | Qualität | Modell | feste Stufen je Typ (Direkt/Wachstum: Marge, wiederkehrende Umsätze, Kundenstreuung, belegtes Wachstum; Seed: Kunden, Wachstum, Team, Lead-Investor; Fonds: realisierter Track Record, Team, Strategie) |
 | Risiko und Absicherung | Modell | Kapitalerhalt: Schlüsselpersonen, Klumpen, Bilanz, Kontroll- und Schutzrechte |
 | Datenlage | Modell | Ist-Zahlen über mind. 3 Jahre (5) bis nur Behauptungen (1) |
 
-**Gesamt-Score** = Mittelwert der Teilwerte. **K.o.-Regel:** Bei einem Mandatsverstoß ist der
-Gesamt-Score höchstens 2,0, damit gute Qualität einen Ausschlussgrund nicht überdeckt. Die
-Rangfolge richtet sich zuerst nach Mandat, dann nach Urteil, erst dann nach dem Score.
+**Gesamt-Score** = Mittelwert der Teilwerte. **K.o.-Regel:** Ist Qualität oder Risiko 1, ist der
+Gesamt-Score höchstens 2,0, damit ein Mittelwert einen schweren Mangel nicht überdeckt.
+
+**Rang:** innerhalb der Vergleichsgruppe (Unternehmen, Startups, Fonds, Sonstiges), zuerst nach Urteil,
+dann nach Score. Ein Startup und ein Fonds sind nicht direkt vergleichbar.
+
+**Nicht im Score:** Region, Größe, Ticket und Branche. Sie stehen als Fakten dabei und lassen sich in App
+und Excel filtern. Es gibt kein Mandat und keine Asset Allocation.
 
 Grenzen: Qualität, Risiko und Datenlage sind begründete Einschätzungen, keine Messwerte. Die
 Matrix macht sie nachprüfbar, nicht objektiv.

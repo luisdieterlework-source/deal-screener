@@ -1,12 +1,14 @@
 # Deal Screener
 
-**An AI research agent for family offices screening the DACH Mittelstand.** Two jobs:
+**An AI agent that assesses and sorts investment opportunities, built for family offices looking at the DACH Mittelstand.** Two jobs:
 
 1. **Deal-flow triage.** Upload a week's inbound opportunities (teasers, IMs, decks, fund
-   factsheets), get a ranked list against your mandate in minutes: which few deserve a deeper look
+   factsheets), get a ranked list in minutes: which few deserve a deeper look
    and **why**, and a one-line reason for every rejection, so you can reply to the sender quickly.
+   Each opportunity is judged on its own merits: no investor mandate, no asset allocation. Region, size
+   and ticket are filters, never a reason for the verdict.
    Returns are computed in code, not by the language model: ticket, entry multiple, 5-year IRR and
-   a **price limit**, the highest entry multiple at which the deal still meets your target return.
+   a **price limit**, the highest entry multiple at which the deal still returns 12 % a year without debt.
    A price above that limit is a negotiation point, not an automatic rejection.
 2. **Screening memo.** Paste a company website (optionally upload the annual accounts) and get a
    sourced, max. 2-page German memo for an investment committee: verdict with scores, key facts,
@@ -14,13 +16,13 @@
    (three investor personas that argue only from the memo's facts) and questions for management.
 
 The triage is a first assessment, not an investment decision. Anything the agent cannot find is
-marked *Unknown*; numbers that appear neither in the document nor in the mandate are flagged.
+marked *Unknown*; numbers the code cannot find in the document are flagged.
 
 ![Deal-flow triage: 16 fictional opportunities, ranked](docs/triage.png)
 <sub>Deal-flow triage on 16 fictional opportunities (example in the app sidebar, no API key needed).</sub>
 
 **Example output:**
-- Triage: [16 fictional opportunities](examples/triage/family_office.json), viewable in the app.
+- Triage: [16 fictional opportunities](examples/triage/beispiel.json), viewable in the app.
 - Memo: [Wanzl](examples/wanzl.md) ([PDF](examples/wanzl.pdf)), produced by a real run.
 - Return method in plain language: [docs/METHODIK.md](docs/METHODIK.md). Product goals and quality bar:
   [docs/ZIELBILD.md](docs/ZIELBILD.md) (both German).
@@ -62,30 +64,30 @@ sources that point to a file that was not uploaded are removed by code.
 
 ### Deal-flow triage
 
-Screen many opportunities (one document each: teaser, IM, deck, fund factsheet) against a mandate
+Screen many opportunities (one document each: teaser, IM, deck, fund factsheet)
 and get a ranked list, in the app tab "Deal-Flow-Triage" or via:
 
 ```bash
-python -m deal_screener triage teaser/*.pdf --mandate testdata/triage/MANDAT.md --role fo --out triage/
+python -m deal_screener triage teaser/*.pdf --out triage/
 ```
 
-- **Roles** set the lens: `fo` (family office: exit *or* ongoing distributions, no acquisition debt)
-  and `pe` (private equity: exit return with 3.5x acquisition debt). The mandate supplies the
-  client's concrete numbers and is editable in the app.
+- **Stand-alone judgement.** The verdict depends on quality, price, risk and data only. Country, revenue
+  and ticket are extracted as facts to filter by in the app and in Excel.
+- **One yardstick for all:** return without acquisition debt against 12 % a year; for majority deals the
+  return with 3.5x debt is shown next to it, for information.
 - **Two steps per document:** the model extracts the inputs (EV, EBITDA history and plan, stake,
   net debt, capex), the code computes the returns (`deal_screener/returns.py`), the model judges
   with those numbers. The exit multiple equals the entry multiple, capped at 8x EBITDA.
-- **Ranking in code:** mandate fit, then verdict, then score.
-- **Output:** cards and a rejection table in the app, plus Markdown, Excel and a one-page PDF.
+- **Ranking in code, within comparable types** (companies, startups, funds, other): verdict, then score.
+- **Output:** cards and a rejection table in the app, plus Markdown, Excel and a PDF overview (one to two pages).
 
 **Test set.** `testdata/triage/` holds 16 fictional teasers (direct deals, a carve-out, seed rounds,
-a token sale, real estate, funds) with an answer key per role and hidden problems (customer
-concentration, adjusted vs. reported EBITDA, hockey-stick plan, standalone costs). Score a run with
-`python testdata/triage/evaluate.py triage/triage.json --role fo`. Latest results (Sonnet, about
-$0.37 per 16 documents): family office 16/16 in three identical runs, private equity 14–16/16,
-all hidden problems found. Log: [testdata/triage/ERGEBNISSE.md](testdata/triage/ERGEBNISSE.md).
-The answer key was written by the same author as the tool, so independent tests are still due
-(see Limitations).
+a token sale, real estate, funds) with rough expectations fixed before the first run and hidden problems
+(customer concentration, adjusted vs. reported EBITDA, hockey-stick plan, standalone costs). Check a run with
+`python testdata/triage/evaluate.py triage/triage.json`. Latest results (Sonnet, two identical runs,
+$0.40–0.89 per 16 documents): 13/13 clear cases as expected, all verdicts the same in both runs, all hidden
+problems found. Log: [testdata/triage/ERGEBNISSE.md](testdata/triage/ERGEBNISSE.md). The expectations come from
+the tool's author, so this is a sanity check, not independent proof (see Limitations).
 
 ## Architecture
 
@@ -181,12 +183,11 @@ deal_screener/
   documents.py    PDF, Word, PowerPoint, Excel and text readers, header cleanup, size caps
   triage.py       triage: prompts, two-step run per document, number check, ranking
   returns.py      return calculator: ticket, multiples, IRR, price limit (see docs/METHODIK.md)
-  roles.py        roles (family office, private equity): lens, criteria, return logic
   triage_render.py  triage as Markdown, Excel and PDF
   cli.py          python -m deal_screener (memo) and python -m deal_screener triage
 app.py            Streamlit UI (memo and triage tabs)
 examples/         sample memo (Wanzl) and sample triage
-testdata/triage/  fictional teasers, mandates, answer keys, evaluator, results log
+testdata/triage/  fictional teasers, expectations, evaluator, results log
 tests/            pytest suite, agent mocked; no network or key needed
 ```
 
@@ -196,7 +197,7 @@ tests/            pytest suite, agent mocked; no network or key needed
 pip install -e ".[dev]" && pytest -q
 ```
 
-106 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
+109 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
 rendering, budget limits, settings, HTML parsing, the SSRF guard, document readers, the return
 calculator (cap, price limit, net debt edge cases), the triage flow, the CLI, the Streamlit app
 (example triage, access code), and the full agent loop against a fake SDK client (happy path,
@@ -250,10 +251,10 @@ and 3.13.
 - **Uploaded documents go to the Anthropic API.** The app stores nothing, but documents under an NDA
   belong in your own deployment, not the public demo.
 - **The triage test set is fictional and written by the tool's author.** Planned independent
-  checks: re-screen past deals with known outcomes, blind rating by an M&A practitioner, public
-  listings (e.g. nexxt-change).
+  checks: re-screen past deals with known outcomes, blind rating by an M&A practitioner.
+- **Without a mandate fewer deals drop out** (5 of 16 in the test set). The ranking has to do the work.
 - **Return calculator is a first-pass model.** No working capital, transaction costs or management
-  equity; fixed 8x exit cap and target IRR per role (they do not follow an edited mandate text).
+  equity; the 8x exit cap and the 12 % yardstick are assumptions of the tool, not market data.
   Base-case growth from short histories can be generous. Use it to compare, not to decide.
 - **Each Streamlit run blocks its session** for a few minutes. That is fine for a single user, but
   there is no job queue.
@@ -263,13 +264,11 @@ and 3.13.
 - [x] Upload teaser, information memorandum or annual accounts (PDF) and cross-check them with web research.
 - [x] "Searched, nothing found" is only kept when the research log shows a matching search.
 - [x] Deal-flow triage: screen 10–30 opportunities at once and return a ranked list.
-- [x] Return calculator in code with exit cap and price limit; roles for family office and PE.
+- [x] Return calculator in code with exit cap and price limit, without and with acquisition debt.
 - [ ] Independent tests: past deals with known outcome, blind rating, public listings.
-- [ ] Read exit cap and target return from the mandate instead of per-role constants.
-- [ ] LLM verification pass: re-read each cited source and check that it supports the claim.
+- [ ] Second checker: compare every warning with the cited page and drop what is not supported.
 - [ ] Deeper sources: Crunchbase or PitchBook APIs, SEC EDGAR, Companies House, job postings for
       headcount trends.
-- [ ] Fund-specific screening criteria (thesis fit score, check-size fit) loaded from a YAML file.
 - [ ] Memo diffing: re-screen a company monthly and highlight what changed.
 - [ ] Export to Notion or Google Docs; daily cost cap for the hosted demo.
 

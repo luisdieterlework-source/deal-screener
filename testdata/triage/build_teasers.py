@@ -1,7 +1,7 @@
 """Build the 15 fictional teaser PDFs for the triage test set.
 
 All companies, funds, advisors and numbers are invented. Run:  python testdata/triage/build_teasers.py
-The expected verdicts are in MUSTERLOESUNG.md and must never be given to the agent.
+The expectations are in answer_key.json and must never be given to the agent.
 """
 
 from __future__ import annotations

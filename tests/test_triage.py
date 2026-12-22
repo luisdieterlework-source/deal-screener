@@ -136,7 +136,7 @@ def test_project_label_is_stripped():
     assert keep.project == "Projekt Alpenblick"
 
 
-def test_example_triage_pdf_fits_one_page_with_price_limit():
+def test_example_triage_pdf_has_at_most_two_pages():
     import io
     from pathlib import Path
 
@@ -147,9 +147,11 @@ def test_example_triage_pdf_fits_one_page_with_price_limit():
 
     example = Path(__file__).resolve().parent.parent / "examples" / "triage" / "beispiel.json"
     pdf = PdfReader(io.BytesIO(render_triage_pdf(result_from_json(example.read_text(encoding="utf-8")))))
-    assert len(pdf.pages) == 1
-    text = pdf.pages[0].extract_text()
-    assert "(Maßstab: 12 %)" in text and "Aussortiert" in text and "Projektname:" not in text
+    assert len(pdf.pages) <= 2
+    first, text = pdf.pages[0].extract_text(), " ".join(p.extract_text() for p in pdf.pages)
+    assert text.index("Stadtquartier") < text.index("Aussortiert (")   # keepers first
+    assert not first.rstrip().endswith("Sonstiges")   # no group title alone at the page end
+    assert "Preisgrenze für 12 %" in first and "Aussortiert" in text and "Projektname:" not in text
 
 
 def test_fund_gets_self_reported_note():

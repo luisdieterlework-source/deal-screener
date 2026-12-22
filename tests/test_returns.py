@@ -105,8 +105,8 @@ def test_plain_text_reads_like_a_sentence():
     r = compute_returns(DealInputs(enterprise_value=49, ebitda=2.6, ebitda_history=[1.9, 2.3, 2.6], stake=0.35),
                         0, target_irr=0.12)
     text = r.plain_text()
-    assert text.startswith("Zum verlangten Preis (18,8-faches EBITDA) bringt der Deal rund")
-    assert "(Maßstab: 12 %)" in text and text.endswith("Preis zu hoch.")
+    assert text.startswith("Rund ") and "Verlangt: 18,8-faches EBITDA." in text
+    assert "Preisgrenze für 12 %" in text and text.endswith("Preis zu hoch.")
 
 
 def test_assess_returns_adds_credit_only_for_majorities():
@@ -115,6 +115,14 @@ def test_assess_returns_adds_credit_only_for_majorities():
     base = dict(enterprise_value=45, ebitda=7, ebitda_history=[6, 6.5, 7])
     majority = assess_returns(DealInputs(stake=0.7, **base))
     assert majority.leverage == 0 and majority.target_irr == 0.12
-    assert majority.credit_irr > majority.base.irr and "Mit Kredit" in majority.plain_text()
+    assert majority.credit_irr > majority.base.irr and "mit Kredit" in majority.plain_text()
     minority = assess_returns(DealInputs(stake=0.3, **base))
-    assert minority.credit_irr is None and "Mit Kredit" not in minority.plain_text()
+    assert minority.credit_irr is None and "mit Kredit" not in minority.plain_text()
+
+
+def test_price_at_the_limit_is_not_called_too_high():
+    from deal_screener.returns import ReturnCase, ReturnResult
+
+    r = ReturnResult(applicable=True, entry_multiple=9.0, max_entry_multiple=8.98, target_irr=0.12,
+                     base=ReturnCase(growth=0.05, moic=1.75, irr=0.119))
+    assert "genau an der Grenze" in r.plain_text() and "genau an der Grenze" in r.summary()

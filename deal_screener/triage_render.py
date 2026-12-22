@@ -1,4 +1,4 @@
-"""Render a triage result as Markdown, Excel and a one-page PDF overview."""
+"""Render a triage result as Markdown, Excel and a PDF overview (one to two pages)."""
 
 from __future__ import annotations
 
@@ -67,8 +67,8 @@ def reject_reason(item: TriageItem) -> str:
     return item.decision_reason or item.contra
 
 
-FUND_NOTE = ("Keine Rendite berechnet (Fonds). Track Record ist Selbstauskunft des Managers; der "
-             "Vergleich mit Fonds desselben Auflagejahrs (Vintage) fehlt.")
+FUND_NOTE = ("Keine Rendite berechnet (Fonds). Track Record ist Selbstauskunft des Managers; "
+             "Vergleich mit Fonds desselben Jahrgangs (Vintage) fehlt.")
 RETURN_LEGEND = ("Rendite-Check: vom Code gerechnet, nicht vom Sprachmodell. Annahmen: 5 Jahre halten, Gewinn "
                  "wächst wie in der Vergangenheit oder laut Plan (das Vorsichtigere), Verkauf zum Einstiegspreis, "
                  "höchstens zum 8-fachen EBITDA. Preisgrenze ohne Kredit, für alle gleich bei 12 % pro Jahr. Mit Kredit: "
@@ -188,7 +188,7 @@ def render_triage_xlsx(result: TriageResult) -> bytes:
 
 
 def render_triage_pdf(result: TriageResult) -> bytes:
-    """One page for a typical week: deals worth a deeper look in detail, rejections in one line each."""
+    """Deals worth a deeper look in detail first, then rejections in one line each (one to two pages)."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.styles import ParagraphStyle
@@ -238,12 +238,14 @@ def render_triage_pdf(result: TriageResult) -> bytes:
             n = len(rows)
             keep_style.add("SPAN", (0, n), (-1, n))
             keep_style.add("BACKGROUND", (0, n), (-1, n), colors.HexColor("#f4f6f9"))
-            rows.append([p(group, bold)] + [""] * 6)
+            rows.append([group] + [""] * 6)   # plain string: a paragraph would wrap in the narrow first column
+            keep_style.add("NOSPLIT", (0, n), (-1, n + 1))   # no group title alone at the page end
+            keep_style.add("FONT", (0, n), (-1, n), "Helvetica-Bold", 6.8, 8.2)
             rows += [[p(i.rank, base), project_cell(i), verdict_cell(i),
                       p(returns_line(i) or f"Keine Rendite berechnet ({no_return_reason(i)}).", base),
                       p(i.pro, base), p(i.contra, base), p(i.next_question, base)] for i in sub]
         story += [p(f"Lohnt die Vertiefung ({len(keep)})", h2), Spacer(1, 2),
-                  Table(rows, colWidths=[w * width for w in (0.028, 0.105, 0.097, 0.195, 0.185, 0.193, 0.197)],
+                  Table(rows, colWidths=[w * width for w in (0.022, 0.115, 0.13, 0.155, 0.19, 0.193, 0.195)],
                         repeatRows=1, style=keep_style)]
     if out:
         rows = [[p(h, bold) for h in ("Projekt · Typ", "Grund")]]
@@ -260,5 +262,5 @@ def render_triage_pdf(result: TriageResult) -> bytes:
                 "sind Angaben des Verkäufers.", small)]
     buf = io.BytesIO()
     SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=10 * mm, rightMargin=10 * mm,
-                      topMargin=8 * mm, bottomMargin=8 * mm, title="Deal-Flow-Triage", invariant=True).build(story)
+                      topMargin=5 * mm, bottomMargin=5 * mm, title="Deal-Flow-Triage", invariant=True).build(story)
     return buf.getvalue()
