@@ -19,6 +19,8 @@ COLUMNS = [
     ("Umsatz (Mio.)", lambda i: i.revenue), ("Ticket (Mio.)", lambda i: _round(ticket_of(i))),
     ("Urteil", lambda i: i.decision), ("Grund", lambda i: i.decision_reason), ("Score", lambda i: i.score),
     ("Score-Matrix", lambda i: scores_detail(i)),
+    ("Kriterien (nur Abgleich)", lambda i: criteria_line(i)),
+    ("Kriterien im Detail", lambda i: "\n".join(f"{c.name}: {c.status} ({c.note})" for c in i.criteria_checks)),
     ("Kernzahlen", lambda i: "; ".join(i.key_figures)), ("Bewertung", lambda i: i.valuation),
     ("Wachstumsstory", lambda i: i.growth_story),
     ("Renditerechnung (Code)", lambda i: i.returns.summary() if i.returns else ""),
@@ -33,7 +35,8 @@ COLUMNS = [
 URTEIL_COL = [c for c, _ in COLUMNS].index("Urteil")
 COLUMN_WIDTHS = {"Vergleichsgruppe": 16, "Rang": 6, "Projekt": 22, "Datei": 26, "Typ": 16, "Land": 14, "Branche": 20,
                  "Umsatz (Mio.)": 10, "Ticket (Mio.)": 10, "Urteil": 16, "Grund": 35,
-                 "Score": 7, "Score-Matrix": 60, "Kernzahlen": 40, "Bewertung": 30, "Wachstumsstory": 35,
+                 "Score": 7, "Score-Matrix": 60, "Kriterien (nur Abgleich)": 30,
+                 "Kriterien im Detail": 45, "Kernzahlen": 40, "Bewertung": 30, "Wachstumsstory": 35,
                  "Renditerechnung (Code)": 50, "Rendite-Einordnung": 35, "Pro": 40, "Contra": 40, "Warnungen": 50,
                  "Nächste Frage": 35, "Investment Case": 50, "Identität (unbestätigt)": 25,
                  "Zahlen nicht im Dokument": 20, "Fehler": 25}
@@ -71,11 +74,12 @@ FUND_NOTE = ("Keine Rendite berechnet (Fonds). Track Record ist Selbstauskunft d
              "Vergleich mit Fonds desselben Jahrgangs (Vintage) fehlt.")
 RETURN_LEGEND = ("Rendite-Check: vom Code gerechnet, nicht vom Sprachmodell. Annahmen: 5 Jahre halten, Gewinn "
                  "wächst wie in der Vergangenheit oder laut Plan (das Vorsichtigere), Verkauf zum Einstiegspreis, "
-                 "höchstens zum 8-fachen EBITDA. Preisgrenze ohne Kredit, für alle gleich bei 12 % pro Jahr. Mit Kredit: "
-                 "bis zum 3,5-fachen EBITDA, nur bei Mehrheiten. Details: docs/METHODIK.md.")
+                 "höchstens zum 8-fachen EBITDA. Preisgrenze: Family Office 12 % pro Jahr ohne "
+                 "Kredit, Private Equity 20 % mit Kredit. Kredit: bis zum 3,5-fachen EBITDA, nur bei Mehrheiten. Details: docs/METHODIK.md.")
 SCORE_LEGEND = ("Score: Mittelwert aus Preis (vom Code, falls ein Kaufpreis genannt ist), Qualität, Risiko und "
                 "Datenlage (vom Modell nach festen Stufen). Ist Qualität oder Risiko 1, höchstens 2,0. Rang gilt "
-                "innerhalb der Vergleichsgruppe. Region, Größe und Ticket fließen nicht ein.")
+                "innerhalb der Vergleichsgruppe. Die eigenen Kriterien (Region, Größe usw.) werden erst "
+                "nach dem Urteil abgeglichen und ändern weder Urteil noch Score.")
 
 
 def returns_line(item: TriageItem) -> str:
@@ -86,6 +90,18 @@ def returns_line(item: TriageItem) -> str:
     if item.deal_type == "Fonds":
         return FUND_NOTE
     return ""
+
+
+def criteria_line(item: TriageItem) -> str:
+    """'5 von 6 erfüllt; nicht erfüllt: Region; unklar: Kunden' (empty if no criteria were compared)."""
+    checks = item.criteria_checks
+    if not checks:
+        return ""
+    def names(status: str) -> str:
+        return ", ".join(c.name for c in checks if c.status == status)
+    parts = [f"{sum(c.status == 'erfüllt' for c in checks)} von {len(checks)} erfüllt"]
+    parts += [f"{label}: {n}" for label in ("nicht erfüllt", "unklar") if (n := names(label))]
+    return "; ".join(parts)
 
 
 def no_return_reason(item: TriageItem) -> str:
@@ -117,7 +133,7 @@ def render_triage_markdown(result: TriageResult) -> str:
     items = result.items
     counts = {d: sum(1 for i in items if i.decision == d) for d in ICON}
     out = [
-        "# Deal-Flow-Triage",
+        f"# Deal-Flow-Triage ({result.role})",
         "",
         f"**{len(items)} Anfragen:** " + " · ".join(f"{ICON[d]} {n}× {d}" for d, n in counts.items()),
         "",
@@ -125,10 +141,10 @@ def render_triage_markdown(result: TriageResult) -> str:
         "",
     ]
     for group, sub in by_group(items):
-        out += [f"### {group}", "", "| # | Projekt | Fakten | Urteil | Score | Grund | Pro | Contra |",
-                "|---|---|---|---|---|---|---|---|"]
+        out += [f"### {group}", "", "| # | Projekt | Fakten | Urteil | Score | Kriterien | Grund | Pro | Contra |",
+                "|---|---|---|---|---|---|---|---|---|"]
         out += [f"| {i.rank} | **{_esc(i.project)}** | {_esc(facts_line(i))} | {ICON[i.decision]} {i.decision} | "
-                f"{score_text(i)} | {_esc(reject_reason(i))} | {_esc(i.pro)} | {_esc(i.contra)} |" for i in sub]
+                f"{score_text(i)} | {_esc(criteria_line(i) or '–')} | {_esc(reject_reason(i))} | {_esc(i.pro)} | {_esc(i.contra)} |" for i in sub]
         out.append("")
     for i in kept(items):
         out += ["", f"## {i.project} ({group_of(i)}, Rang {i.rank})", ""]
@@ -222,13 +238,14 @@ def render_triage_pdf(result: TriageResult) -> bytes:
 
     def verdict_cell(i: TriageItem) -> list:
         return [Paragraph(f'<font color="{color[i.decision]}"><b>{i.decision}</b></font>', base),
-                p(f"Score {score_text(i)}" + (f" ({i.scores.compact()})" if i.scores else ""), small)]
+                p(f"Score {score_text(i)}" + (f" ({i.scores.compact()})" if i.scores else ""), small)] + (
+                    [p(f"Kriterien: {criteria_line(i)}", small)] if i.criteria_checks else [])
 
     items = result.items
     keep = kept(items)
     out = [i for i in items if i not in keep]
     counts = " · ".join(f"{sum(1 for i in items if i.decision == d)}× {d}" for d in color)
-    story = [p("Deal-Flow-Triage", title), p(f"{len(items)} Anfragen: {counts}", base),
+    story = [p(f"Deal-Flow-Triage ({result.role})", title), p(f"{len(items)} Anfragen: {counts}", base),
              Spacer(1, 4)]
     if keep:
         rows = [[p(h, bold) for h in ("#", "Projekt", "Urteil", "Rendite-Check (Code)", "Pro",

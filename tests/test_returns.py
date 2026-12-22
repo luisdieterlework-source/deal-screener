@@ -113,10 +113,10 @@ def test_assess_returns_adds_credit_only_for_majorities():
     from deal_screener.returns import DealInputs, assess_returns
 
     base = dict(enterprise_value=45, ebitda=7, ebitda_history=[6, 6.5, 7])
-    majority = assess_returns(DealInputs(stake=0.7, **base))
+    majority = assess_returns(DealInputs(stake=0.7, **base), 0.0, 0.12)
     assert majority.leverage == 0 and majority.target_irr == 0.12
     assert majority.credit_irr > majority.base.irr and "mit Kredit" in majority.plain_text()
-    minority = assess_returns(DealInputs(stake=0.3, **base))
+    minority = assess_returns(DealInputs(stake=0.3, **base), 0.0, 0.12)
     assert minority.credit_irr is None and "mit Kredit" not in minority.plain_text()
 
 
@@ -126,3 +126,14 @@ def test_price_at_the_limit_is_not_called_too_high():
     r = ReturnResult(applicable=True, entry_multiple=9.0, max_entry_multiple=8.98, target_irr=0.12,
                      base=ReturnCase(growth=0.05, moic=1.75, irr=0.119))
     assert "genau an der Grenze" in r.plain_text() and "genau an der Grenze" in r.summary()
+
+
+def test_roles_share_both_returns_but_not_the_yardstick():
+    from deal_screener.returns import DealInputs, assess_returns
+    from deal_screener.roles import FAMILY_OFFICE, PRIVATE_EQUITY
+
+    deal = DealInputs(enterprise_value=45, ebitda=7, ebitda_history=[6, 6.5, 7], stake=0.7)
+    fo, pe = (assess_returns(deal, r.leverage, r.target_irr) for r in (FAMILY_OFFICE, PRIVATE_EQUITY))
+    assert fo.no_credit_irr == pe.no_credit_irr and fo.credit_irr == pe.credit_irr
+    assert fo.base.irr == fo.no_credit_irr and pe.base.irr == pe.credit_irr
+    assert "Preisgrenze für 12 %:" in fo.plain_text() and "Preisgrenze für 20 % mit Kredit:" in pe.plain_text()

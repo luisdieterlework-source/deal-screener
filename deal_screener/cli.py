@@ -60,6 +60,8 @@ def build_triage_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="deal_screener triage",
                                 description="Judge many opportunities on their own merits and rank them.")
     p.add_argument("docs", nargs="+", type=Path, help="one document per opportunity (PDF/DOCX/PPTX/XLSX/TXT/MD)")
+    p.add_argument("--role", choices=["fo", "pe"], default="fo", help="point of view: fo (family office) or pe")
+    p.add_argument("--criteria", type=Path, help="your criteria (Markdown/TXT); compared after the verdict, never decisive")
     p.add_argument("--out", default="triage", type=Path, help="output directory (default: triage/)")
     p.add_argument("--model", help="override DEAL_SCREENER_MODEL")
     p.add_argument("--parallel", type=int, default=3, help="runs in parallel (default: 3)")
@@ -69,6 +71,7 @@ def build_triage_parser() -> argparse.ArgumentParser:
 def triage_main(argv: list[str]) -> int:
     import dataclasses
 
+    from deal_screener.roles import ROLES
     from deal_screener.triage import result_to_json, triage
     from deal_screener.triage_render import render_triage_markdown, render_triage_pdf, render_triage_xlsx
 
@@ -79,7 +82,8 @@ def triage_main(argv: list[str]) -> int:
         if args.model:
             settings = dataclasses.replace(settings, model=args.model)
         docs = [read_document(f.name, f.read_bytes()) for f in args.docs]
-        result = asyncio.run(triage(docs, settings,
+        criteria = args.criteria.read_text(encoding="utf-8") if args.criteria else ""
+        result = asyncio.run(triage(docs, settings, role=ROLES[args.role], criteria=criteria,
                                     on_event=_print_event, parallel=args.parallel))
     except (ConfigError, DocumentError, OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)

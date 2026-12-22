@@ -18,8 +18,9 @@ from deal_screener.envfile import load_dotenv
 from deal_screener.models import Memo
 from deal_screener.render_md import render_markdown
 from deal_screener.render_pdf import render_pdf
+from deal_screener.roles import ROLES
 from deal_screener.triage import DEAL_TYPES, TriageResult, filter_items, result_from_json, triage
-from deal_screener.triage_render import (ICON, RETURN_LEGEND, SCORE_LEGEND, by_group, facts_line, kept, number_note,
+from deal_screener.triage_render import (ICON, RETURN_LEGEND, SCORE_LEGEND, by_group, criteria_line, facts_line, kept, number_note,
                                          reject_reason, render_triage_markdown, render_triage_pdf,
                                          render_triage_xlsx, returns_line, score_text)
 
@@ -115,6 +116,9 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
             ret = returns_line(i)
             if ret:
                 st.markdown(f"📈 **Rendite-Check:** {ret}", help=RETURN_LEGEND)
+            if i.criteria_checks:
+                st.markdown(f"☑ **Ihre Kriterien:** {_md(criteria_line(i))}",
+                            help="Nur ein Abgleich. Ändert weder Urteil noch Score.")
             c1, c2 = st.columns(2)
             c1.markdown(f"**Contra:** {i.contra}")
             c2.markdown(f"**Nächste Frage:** {i.next_question}")
@@ -126,6 +130,11 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
                     rows += [f"| {label} | {c.value} | {c.source} | {_md(c.reason)} |" for label, c in i.scores.criteria()]
                     st.markdown("\n".join(rows))
                     st.caption("Gesamt-Score = Mittelwert der Kriterien; ist Qualität oder Risiko 1, höchstens 2,0.")
+            if i.criteria_checks:
+                with st.expander(f"Kriterien im Detail ({len(i.criteria_checks)})"):
+                    rows = ["| Kriterium | Ergebnis | Fakt |", "|---|---|---|"]
+                    rows += [f"| {_md(c.name)} | {c.status} | {_md(c.note)} |" for c in i.criteria_checks]
+                    st.markdown("\n".join(rows))
             if i.warnings:
                 with st.expander(f"⚠ Prüfhinweise ({len(i.warnings)})"):
                     st.markdown("\n".join(f"- {w}" for w in i.warnings))
@@ -234,7 +243,15 @@ with tab_triage:
         "Fonds-Unterlage). Das Tool bewertet jede Opportunity für sich und sortiert sie: Welche lohnen die "
         "vertiefte Prüfung, und warum?"
     )
+    role_label = st.radio("Ihre Rolle", [r.label for r in ROLES.values()], horizontal=True,
+                          help="Der Blickwinkel: Family Office denkt an Kapitalerhalt und 12 % ohne Kredit, "
+                               "Private Equity an den Verkauf und 20 % mit Kredit.")
+    role = next(r for r in ROLES.values() if r.label == role_label)
     with st.form("triage"):
+        criteria = st.text_area(f"Kriterien ({role.label}): Beispiel, bitte an Ihre Kriterien anpassen",
+                                value=role.example_criteria(), height=260, key=f"criteria_{role.key}",
+                                help="Einfach hineinkopieren. Jeder Deal wird zuerst für sich bewertet und danach mit "
+                                     "Ihren Kriterien abgeglichen. Leer lassen ist möglich.")
         triage_uploads = st.file_uploader("Anfragen (je eine Datei: PDF, Word, PowerPoint, Excel)", type=list(SUPPORTED_TYPES),
                                           accept_multiple_files=True, key="triage_uploads")
         use_test = st.checkbox(f"Fiktive Testdaten verwenden ({len(list(TEST_TEASERS.glob('*.pdf')))} Teaser, "
@@ -276,7 +293,8 @@ with tab_triage:
                     st.write(f"{ICON.get(verdict.split(' (')[0], '•')} {name}: {verdict}")
 
             try:
-                t_result = asyncio.run(triage(t_docs, t_settings, on_event=on_triage_event))
+                t_result = asyncio.run(triage(t_docs, t_settings, on_event=on_triage_event,
+                                              role=role, criteria=criteria))
             except Exception as exc:  # surface any failure in the UI instead of a stack trace
                 t_status.update(label="Triage fehlgeschlagen", state="error")
                 st.error(f"{type(exc).__name__}: {exc}")

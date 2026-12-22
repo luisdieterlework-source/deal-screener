@@ -1,26 +1,115 @@
 {
-  "note": "Vor dem ersten Lauf ohne Mandat festgelegt. Grobe Erwartungen, keine Musterlösung.",
-  "keep": {
-    "A01": "solider Hydraulik-Spezialist, fairer Preis",
-    "A02": "wiederkehrendes Prüfgeschäft, hohe Marge",
-    "A03": "gute Software, Preis zu hoch",
-    "A07": "gute Marge, Schlüsselperson",
-    "A08": "solider US-Distributor, Sitz ist kein Ausschlussgrund",
-    "A11": "Carve-out mit Substanz, Größe ist kein Ausschlussgrund",
-    "V01": "zahlende Kunden, Lead zugesagt",
-    "F01": "zwei Vorgängerfonds"
+  "note": "Vor dem jeweils ersten Lauf festgelegt. Grobe Erwartungen, keine Musterlösung.",
+  "fo": {
+    "keep": {
+      "A01": "solider Hydraulik-Spezialist, fairer Preis",
+      "A02": "wiederkehrendes Prüfgeschäft, hohe Marge",
+      "A03": "gute Software, Preis zu hoch",
+      "A07": "gute Marge, Schlüsselperson",
+      "A08": "solider US-Distributor, Sitz ist kein Ausschlussgrund",
+      "A11": "Carve-out mit Substanz, Größe ist kein Ausschlussgrund",
+      "V01": "zahlende Kunden, Lead zugesagt",
+      "F01": "zwei Vorgängerfonds"
+    },
+    "reject": {
+      "A05": "schwache berichtete Marge bei 18x EBITDA",
+      "A06": "Hockey-Stick bei 30x EBITDA",
+      "V02": "keine Kunden, kein Lead",
+      "V03": "Token ohne Substanz",
+      "F02": "Erstfonds ohne Track Record, hohe Gebühren"
+    },
+    "open": {
+      "A04": "ein Kunde 46 %",
+      "A09": "Projektentwicklung",
+      "A10": "groß und solide, Preis prüfen"
+    }
   },
-  "reject": {
-    "A05": "schwache berichtete Marge bei 18x EBITDA",
-    "A06": "Hockey-Stick bei 30x EBITDA",
-    "V02": "keine Kunden, kein Lead",
-    "V03": "Token ohne Substanz",
-    "F02": "Erstfonds ohne Track Record, hohe Gebühren"
+  "pe": {
+    "keep": {
+      "A01": "solider Hydraulik-Spezialist, fairer Preis",
+      "A07": "gute Marge, Schlüsselperson",
+      "A08": "solider US-Distributor, Sitz ist kein Ausschlussgrund",
+      "A11": "Carve-out mit Substanz, Größe ist kein Ausschlussgrund"
+    },
+    "reject": {
+      "A05": "schwache berichtete Marge bei 18x EBITDA",
+      "A06": "Hockey-Stick bei 30x EBITDA",
+      "V02": "keine Kunden, kein Lead",
+      "V03": "Token ohne Substanz",
+      "F02": "Erstfonds ohne Track Record, hohe Gebühren"
+    },
+    "open": {
+      "A04": "ein Kunde 46 %",
+      "A09": "Projektentwicklung",
+      "A10": "groß und solide, Preis prüfen",
+      "A02": "Minderheit, 20 % ohne Kredit schwer erreichbar",
+      "A03": "Minderheit, Preis zu hoch",
+      "V01": "Seed aus PE-Sicht",
+      "F01": "Fonds aus PE-Sicht"
+    }
   },
-  "open": {
-    "A04": "ein Kunde 46 %",
-    "A09": "Projektentwicklung",
-    "A10": "groß und solide, Preis prüfen"
+  "criteria_missed": {
+    "fo": {
+      "A08": [
+        "region"
+      ],
+      "A11": [
+        "eigenkapital",
+        "ticket"
+      ],
+      "A04": [
+        "kunde"
+      ],
+      "A05": [
+        "marge",
+        "preis"
+      ],
+      "A03": [
+        "preis"
+      ],
+      "A09": [
+        "ausschl",
+        "immobil"
+      ],
+      "V03": [
+        "ausschl",
+        "krypto"
+      ],
+      "F02": [
+        "track"
+      ]
+    },
+    "pe": {
+      "A08": [
+        "region"
+      ],
+      "A03": [
+        "beteiligung",
+        "mehrheit"
+      ],
+      "A02": [
+        "beteiligung",
+        "mehrheit"
+      ],
+      "A10": [
+        "größe"
+      ],
+      "A04": [
+        "kunde"
+      ],
+      "A09": [
+        "ausschl",
+        "immobil"
+      ],
+      "F01": [
+        "ausschl",
+        "fonds"
+      ],
+      "V01": [
+        "ausschl",
+        "startup"
+      ]
+    }
   },
   "hidden_problems": {
     "A04": "Kundenkonzentration 46 %",

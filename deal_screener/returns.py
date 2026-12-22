@@ -17,8 +17,7 @@ DEFAULT_CAPEX_SHARE = 0.15  # of EBITDA, if the document gives no capex
 MAX_DEBT_SHARE_OF_EV = 0.65
 GROWTH_CAP = (-0.15, 0.15)  # base-case growth is clipped to this range
 DEFAULT_MAX_EXIT_MULTIPLE = 8.0  # exit at the entry multiple, but never above this (x EBITDA)
-BENCHMARK_IRR = 0.12             # yardstick for the price limit, the same for every opportunity
-CREDIT_LEVERAGE = 3.5            # x EBITDA, for the second return figure "with credit"
+CREDIT_LEVERAGE = 3.5            # x EBITDA, for the return figure "with credit"
 PRICE_SEARCH = (1.0, 30.0)       # range for the price limit search (x EBITDA)
 
 
@@ -70,6 +69,7 @@ class ReturnResult(BaseModel):
     plan: ReturnCase | None = None
     cash_yield: float | None = None   # year-1 free cash flow / equity value (100 %)
     target_irr: float | None = None
+    no_credit_irr: float | None = None    # base case without acquisition debt
     credit_irr: float | None = None       # base case with acquisition debt (majority deals only)
     credit_leverage: float | None = None  # x EBITDA used for credit_irr
     max_entry_multiple: float | None = None  # highest entry multiple that still reaches target_irr (base case)
@@ -93,7 +93,9 @@ class ReturnResult(BaseModel):
             parts.append(f"freier Cashflow Jahr 1: {_pct(self.cash_yield)} des Eigenkapitals")
         if self.target_irr is not None:
             parts.append(self.price_limit_text())
-        if self.credit_irr is not None:
+        if self.leverage and self.no_credit_irr is not None:
+            parts.append(f"ohne Kredit: IRR {_pct(self.no_credit_irr)}")
+        elif self.credit_irr is not None:
             parts.append(f"mit Kredit ({_de(self.credit_leverage)}x EBITDA): IRR {_pct(self.credit_irr)}")
         return "; ".join(parts)
 
@@ -101,7 +103,8 @@ class ReturnResult(BaseModel):
         """The return check in plain language, for readers without a finance model in their head."""
         if not self.applicable or self.base is None:
             return ""
-        irr = f"Rund {_pct(self.base.irr)} pro Jahr" if self.base.irr is not None else "Kein Gewinn"
+        plain = self.no_credit_irr if self.leverage else self.base.irr
+        irr = f"Rund {_pct(plain)} pro Jahr" if plain is not None else "Kein Gewinn"
         text = f"{irr} ohne Kredit" + (f", {_pct(self.credit_irr)} mit Kredit." if self.credit_irr is not None else ".")
         text += f" Verlangt: {_de(self.entry_multiple)}-faches EBITDA."
         if self.target_irr is None:
@@ -110,7 +113,7 @@ class ReturnResult(BaseModel):
         if m is None:
             return text + f" {goal} pro Jahr sind zu keinem sinnvollen Preis erreichbar."
         limit = f"über dem {_de(PRICE_SEARCH[1])}-fachen" if m >= PRICE_SEARCH[1] else f"beim {_de(m)}-fachen"
-        return text + f" Preisgrenze für {goal}: {limit}. {self.price_verdict()}."
+        return text + f" Preisgrenze für {goal}{' mit Kredit' if self.leverage else ''}: {limit}. {self.price_verdict()}."
 
     def price_verdict(self) -> str:
         """Asking price against the limit; differences that vanish in rounding count as 'at the limit'."""
@@ -223,10 +226,17 @@ def compute_returns(inputs: DealInputs, leverage: float,
                         cash_yield=fcf1 / equity_100 if equity_100 > 0 else None, **base)
 
 
-def assess_returns(inputs: DealInputs) -> ReturnResult:
-    """Return without credit (with price limit) and, for majority deals, the base-case IRR with credit."""
-    result = compute_returns(inputs, 0.0, target_irr=BENCHMARK_IRR)
-    if result.applicable and inputs.structure == "Anteilskauf" and (inputs.stake or 1.0) > 0.5:
+def assess_returns(inputs: DealInputs, leverage: float, target_irr: float) -> ReturnResult:
+    """Price limit from the role's point of view, plus the base-case IRR without and with credit.
+
+    Credit is shown for majority deals only. `leverage` 0 means: price limit without credit.
+    """
+    result = compute_returns(inputs, leverage, target_irr=target_irr)
+    if not result.applicable:
+        return result
+    plain = compute_returns(inputs, 0.0)
+    result.no_credit_irr = plain.base.irr if plain.base else None
+    if inputs.structure == "Anteilskauf" and (inputs.stake or 1.0) > 0.5:
         credit = compute_returns(inputs, CREDIT_LEVERAGE)
         if credit.applicable and credit.base:
             result.credit_irr, result.credit_leverage = credit.base.irr, credit.leverage

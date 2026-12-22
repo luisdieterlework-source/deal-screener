@@ -107,10 +107,10 @@ def test_evaluator_scores_answer_key_as_pass():
     from evaluate import KEY, evaluate
 
     files = {p.name[:3]: p.name for p in (ROOT / "testdata" / "triage" / "teaser").glob("*.pdf")}
-    assert len(files) == 16 and set(files) == {*KEY["keep"], *KEY["reject"], *KEY["open"]}
+    assert len(files) == 16 and set(files) == {*KEY["fo"]["keep"], *KEY["fo"]["reject"], *KEY["fo"]["open"]}
     hidden = {"A04": "Ein Kunde 46 %", "A05": "berichtet nur 6 %", "A06": "Hockey-Stick-Plan",
               "A07": "Gründer ist Schlüsselperson", "A11": "Standalone-Kosten fehlen"}
-    items = [{"file": name, "decision": "Aussortieren" if code in KEY["reject"] else "Prüfen", "rank": 1,
+    items = [{"file": name, "decision": "Aussortieren" if code in KEY["fo"]["reject"] else "Prüfen", "rank": 1,
               "decision_reason": "Grund", "contra": hidden.get(code, ""), "warnings": [], "unverified_numbers": []}
              for code, name in files.items()]
     passed, report = evaluate({"items": items, "tokens": 1})
@@ -123,7 +123,7 @@ def test_prompt_judges_without_an_investor():
     from deal_screener.triage import build_inputs_prompt, build_triage_system_prompt
 
     system = build_triage_system_prompt()
-    assert "Es gibt kein Mandat" in system and "Family Office" not in system
+    assert "Es gibt kein Mandat" in system
     assert "mandat" not in build_inputs_prompt(Document("A.pdf", ["Text"])).lower()
 
 
@@ -267,3 +267,44 @@ def test_number_flags_are_visible_in_pdf():
     item = _prose_item(rank=1, unverified_numbers=["22,0"])
     text = PdfReader(io.BytesIO(render_triage_pdf(TriageResult(items=[item])))).pages[0].extract_text()
     assert "nicht im Dokument gefunden" in text and "X 22,0" in text
+
+
+async def test_criteria_are_compared_after_the_verdict_and_change_nothing():
+    prompts = []
+
+    class Client(FakeClient):
+        async def query(self, prompt):
+            await super().query(prompt)
+            prompts.append(prompt)
+            done = "<kriterien>" in prompt
+            self.turns = [reply({"criteria": [
+                {"name": "Region", "status": "nicht erfüllt", "note": "Sitz in Ohio (S. 1)"},
+                {"name": "Größe", "status": "erfüllt", "note": "Umsatz 42,3 Mio. (S. 1)"}]} if done else item())]
+
+    docs = [Document("A.pdf", ["Teaser Umsatz 42,3 Mio. Kaufpreis 6,0x"])]
+    make = lambda o: Client(o, [])   # noqa: E731
+    with_c = await triage(docs, SETTINGS, client_factory=make, criteria="Region: nur DACH")
+    assert ["DACH" in p for p in prompts] == [False, False, True]     # unseen until the verdict is fixed
+    without = await triage(docs, SETTINGS, client_factory=make)
+    a, b = with_c.items[0], without.items[0]
+    assert (a.decision, a.score, a.rank) == (b.decision, b.score, b.rank) and not b.criteria_checks
+    assert "1 von 2 erfüllt; nicht erfüllt: Region" in render_triage_markdown(with_c)
+
+
+async def test_failed_criteria_step_keeps_the_verdict():
+    class Client(FakeClient):
+        async def query(self, prompt):
+            await super().query(prompt)
+            self.turns = [reply({"oops": 1} if "<kriterien>" in prompt else item())]
+    res = await triage([Document("A.pdf", ["x"])], SETTINGS, client_factory=lambda o: Client(o, []), criteria="Region: DACH")
+    assert res.items[0].decision == "Prüfen" and not res.items[0].error and not res.items[0].criteria_checks
+
+
+def test_roles_change_the_view_not_the_deal_types():
+    from deal_screener.roles import ROLES
+    from deal_screener.triage import build_triage_system_prompt
+
+    fo, pe = (build_triage_system_prompt(ROLES[k]) for k in ("fo", "pe"))
+    assert "Kapitalerhalt" in fo and "12 % pro Jahr" in fo and "20 % pro Jahr" in pe
+    assert all("schließt keinen Deal-Typ aus" in x for x in (fo, pe))
+    assert all(r.example_criteria() for r in ROLES.values())
