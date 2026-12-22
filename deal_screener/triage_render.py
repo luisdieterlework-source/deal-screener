@@ -163,6 +163,8 @@ def render_triage_markdown(result: TriageResult) -> str:
         "## Rangliste",
         "",
     ]
+    if result.notes:
+        out[4:4] = [f"**Nicht bewertet ({len(result.notes)}):**", "", *(f"- {_esc(n)}" for n in result.notes), ""]
     for group, sub in by_group(items):
         out += [f"### {group}", "", "| # | Projekt | Fakten | Urteil | Score | Kriterien | Grund | Pro | Contra |",
                 "|---|---|---|---|---|---|---|---|---|"]
@@ -221,6 +223,11 @@ def render_triage_xlsx(result: TriageResult) -> bytes:
         row[URTEIL_COL].fill = PatternFill("solid", fgColor=fills.get(row[URTEIL_COL].value, "FFFFFF"))
         for cell in row:
             cell.alignment = Alignment(wrap_text=True, vertical="top")
+    if result.notes:
+        extra = wb.create_sheet("Nicht bewertet")
+        for note in result.notes:
+            extra.append([note])
+        extra.column_dimensions["A"].width = 120
     from openpyxl.utils import get_column_letter
 
     for idx, (name, _) in enumerate(COLUMNS, start=1):
@@ -276,6 +283,8 @@ def render_triage_pdf(result: TriageResult) -> bytes:
     counts = " · ".join(f"{sum(1 for i in items if i.decision == d)}× {d}" for d in color)
     story = [p(f"Deal-Flow-Triage ({result.role})", title), p(f"{len(items)} Anfragen: {counts}", base),
              Spacer(1, 4)]
+    if result.notes:
+        story += [p("Nicht bewertet: " + " · ".join(result.notes), bold), Spacer(1, 4)]
     if keep:
         rows = [[p(h, bold) for h in ("#", "Projekt", "Urteil", "Rendite-Check (Code)", "Pro",
                                       "Contra", "Nächste Frage")]]

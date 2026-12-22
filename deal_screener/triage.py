@@ -624,7 +624,10 @@ async def triage(
             return await triage_one(doc, settings, emit, client_factory, role, criteria, second_check)
 
     results = await asyncio.gather(*(run(d) for d in docs))
-    items = rank_items([r[0] for r in results])
+    # A technical failure is not a verdict: such documents are listed as "not rated", never as rejected.
+    notes += [f"{r[0].file}: Bewertung technisch fehlgeschlagen ({r[0].error}), bitte erneut starten."
+              for r in results if r[0].error]
+    items = rank_items([r[0] for r in results if not r[0].error])
     costs = [r[2] for r in results]
     result = TriageResult(
         items=items,

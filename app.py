@@ -11,6 +11,7 @@ from pathlib import Path
 import streamlit as st
 
 from deal_screener.agent import ProgressEvent, ScreenResult, screen
+from deal_screener.buyer_box import BuyerBox, generate_buyer_box
 from deal_screener.cli import ICONS, slugify
 from deal_screener.config import ConfigError, Settings
 from deal_screener.documents import RECOMMENDED_DOCUMENTS, SUPPORTED_TYPES, Document, DocumentError, read_document
@@ -18,7 +19,7 @@ from deal_screener.envfile import load_dotenv
 from deal_screener.models import Memo
 from deal_screener.render_md import render_markdown
 from deal_screener.render_pdf import render_pdf
-from deal_screener.roles import ROLES
+from deal_screener.roles import ROLES, Role
 from deal_screener.triage import DEAL_TYPES, TriageResult, filter_items, result_from_json, triage
 from deal_screener.triage_render import (ICON, RETURN_LEGEND, SCORE_LEGEND, by_group, check_findings, check_line,
                                          criteria_line, facts_line, kept, number_note,
@@ -76,6 +77,63 @@ def _md(text: str) -> str:
     return str(text).replace("|", "/").replace("$", "\\$").replace("\n", " ")
 
 
+def _load_box(role_key: str) -> None:
+    """Callback: put a saved buyer box into the criteria field."""
+    up = st.session_state.get(f"box_file_{role_key}")
+    if up is not None:
+        st.session_state[f"criteria_{role_key}"] = up.getvalue().decode("utf-8", errors="replace")
+        st.session_state.pop(f"box_{role_key}", None)
+
+
+def buyer_box_input(role: Role) -> str:
+    """Step 1: raw text -> buyer box. Returns the editable text the triage compares with."""
+    key = f"criteria_{role.key}"
+    if key not in st.session_state:
+        st.session_state[key] = role.example_criteria()
+    left, right = st.columns(2)
+    with left:
+        raw = st.text_area(f"Investmentprofil als Rohtext ({role.label}, optional)", height=260, key=f"raw_{role.key}",
+                           placeholder="Website-Text, E-Mail oder Notizen hier hineinkopieren. Unordentlich ist in Ordnung.")
+        if st.button("Generate Buyer Box", key=f"make_box_{role.key}", width="stretch"):
+            if not raw.strip():
+                st.warning("Bitte zuerst einen Text hineinkopieren.")
+            elif _access_ok():
+                try:
+                    with st.spinner("Ordne den Text …"):
+                        box = asyncio.run(generate_buyer_box(
+                            raw, role, dataclasses.replace(Settings.from_env(), model=next(iter(MODELS.values())))))
+                    st.session_state[f"box_{role.key}"] = box
+                    st.session_state[key] = box.to_markdown(role.label)
+                except Exception as exc:  # the old criteria stay in place
+                    st.error(f"Buyer Box nicht erstellt ({exc}). Die bisherigen Kriterien bleiben stehen.")
+    with right:
+        text = st.text_area(f"Buyer Box {role.label} (änderbar)", height=260, key=key,
+                            help="Damit wird abgeglichen. Vorausgefüllt ist ein Beispiel. Eine fertige Liste kann direkt "
+                                 "hierher kopiert werden. Leer lassen ist möglich.")
+        st.download_button("⬇ Buyer Box speichern", text, f"buyer_box_{role.key}.md", "text/markdown", width="stretch",
+                           disabled=not text.strip())
+    box: BuyerBox | None = st.session_state.get(f"box_{role.key}")
+    if box is not None:
+        if box.missing:
+            st.info("Nicht angegeben: " + ", ".join(box.missing) + ". Wird nicht abgeglichen, bei Bedarf oben ergänzen.")
+        for q in box.questions:
+            st.warning(f"Bitte prüfen: {_md(q)}")
+        if box.rejected:
+            st.warning("Ohne Beleg im Text, nicht übernommen: " + "; ".join(_md(f"{e.field}: {e.value}") for e in box.rejected))
+        if box.truncated:
+            st.warning("Der Rohtext war zu lang, nur der Anfang wurde gelesen.")
+        with st.expander(f"Woher kommt das? Belege aus Ihrem Text ({len(box.entries)})"):
+            rows = ["| Gruppe | Kriterium | Wert | Stelle im Text |", "|---|---|---|---|"]
+            rows += [f"| {e.group} | {_md(e.field)} | {_md(e.value)} | „{_md(e.quote)}“ |" for e in box.entries]
+            st.markdown("\n".join(rows))
+    with st.expander("Gespeicherte Buyer Box laden"):
+        st.file_uploader("Datei", type=["md", "txt"], key=f"box_file_{role.key}", on_change=_load_box, args=(role.key,),
+                         label_visibility="collapsed")
+    st.caption("Reiner Abgleich: Jeder Deal wird zuerst für sich bewertet. Ein verfehltes Kriterium wird nur angezeigt und "
+               "sortiert nichts aus.")
+    return text
+
+
 def show_triage(result: TriageResult, seconds: float | None = None) -> None:
     items = result.items
     counts = {d: sum(1 for i in items if i.decision == d) for d in ICON}
@@ -91,6 +149,8 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
         info.append(f"${result.cost_usd:.2f}")
     m[4].metric("Dauer · Kosten", " · ".join(info) or "–")
 
+    if result.notes:
+        st.warning("Nicht bewertet:\n" + "\n".join(f"- {_md(n)}" for n in result.notes))
     with st.expander("Ansicht filtern (ändert weder Urteil noch Score)"):
         f = st.columns(4)
         types = f[0].multiselect("Typ", [t for t in DEAL_TYPES if any(i.deal_type == t for i in items)],
@@ -254,11 +314,10 @@ with tab_triage:
                           help="Der Blickwinkel: Family Office denkt an Kapitalerhalt und 12 % ohne Kredit, "
                                "Private Equity an den Verkauf und 20 % mit Kredit.")
     role = next(r for r in ROLES.values() if r.label == role_label)
+    st.markdown("**1. Buyer Box**")
+    criteria = buyer_box_input(role)
+    st.markdown("**2. Anfragen**")
     with st.form("triage"):
-        criteria = st.text_area(f"Kriterien ({role.label}): Beispiel, bitte an Ihre Kriterien anpassen",
-                                value=role.example_criteria(), height=260, key=f"criteria_{role.key}",
-                                help="Einfach hineinkopieren. Jeder Deal wird zuerst für sich bewertet und danach mit "
-                                     "Ihren Kriterien abgeglichen. Leer lassen ist möglich.")
         triage_uploads = st.file_uploader("Anfragen (je eine Datei: PDF, Word, PowerPoint, Excel)", type=list(SUPPORTED_TYPES),
                                           accept_multiple_files=True, key="triage_uploads")
         use_test = st.checkbox(f"Fiktive Testdaten verwenden ({len(list(TEST_TEASERS.glob('*.pdf')))} Teaser, "
@@ -277,15 +336,16 @@ with tab_triage:
             st.error(str(exc))
             st.stop()
         t_docs: list[Document] = []
+        unreadable: list[str] = []
         if use_test:
             t_docs += [read_document(f.name, f.read_bytes()) for f in sorted(TEST_TEASERS.glob("*.pdf"))]
         for up in triage_uploads or []:
             try:
                 t_docs.append(read_document(up.name, up.getvalue()))
             except DocumentError as exc:
-                st.warning(str(exc))
+                unreadable.append(str(exc))
         if not t_docs:
-            st.warning("Bitte mindestens ein Dokument hochladen.")
+            st.warning("\n\n".join(["Bitte mindestens ein lesbares Dokument hochladen.", *unreadable]))
             st.stop()
         names = {d.name for d in t_docs}
         bar = st.progress(0.0, text=f"0 von {len(t_docs)} Anfragen bewertet")
@@ -309,6 +369,7 @@ with tab_triage:
             t_status.update(label=f"Fertig: {len(t_result.items)} Anfragen bewertet", state="complete",
                             expanded=False)
         bar.empty()
+        t_result.notes = unreadable + t_result.notes
         st.session_state["triage_result"] = t_result
         st.session_state["triage_seconds"] = time.monotonic() - started
 
