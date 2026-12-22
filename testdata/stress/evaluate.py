@@ -20,7 +20,7 @@ def judge(result: dict) -> dict:
     items = {i["file"][:3]: i for i in result["items"]}
     notes = {n[:3]: n for n in result.get("notes", [])}
     clear = [c for c, k in KEY.items() if k.get("expect") in ("weiter", "raus")]
-    out = {"lost": [], "waved": [], "missed": [], "silent": [], "wrongly_rated": [], "clear": len(clear)}
+    out = {"lost": [], "waved": [], "missed": [], "silent": [], "wrongly_rated": [], "second_deal": [], "false_multi": [], "duplicates": [], "clear": len(clear)}
     for code, k in KEY.items():
         item = items.get(code)
         if item is None and code not in notes:
@@ -30,6 +30,13 @@ def judge(result: dict) -> dict:
             continue
         if item is None:
             continue
+        others = item.get("other_deals", [])
+        if k.get("other_deal") and not any(k["other_deal"] in x for x in others):
+            out["second_deal"].append(code)
+        if others and not k.get("other_deal"):
+            out["false_multi"].append(code)
+        if item.get("duplicate_of"):
+            out["duplicates"].append(code)
         rejected = item["decision"] == "Aussortieren"
         if k["expect"] == "weiter" and rejected:
             out["lost"].append(code)
@@ -57,6 +64,8 @@ def main(paths: list[str]) -> None:
         print(f"  still verschwunden:             {r['silent'] or 'keine'}")
         print(f"  bewertet, obwohl unlesbar:      {r['wrongly_rated'] or 'keine'}")
         print(f"  lesbar, aber nicht bewertet:    {r['not_rated'] or 'keine'}")
+        print(f"  zweiter Deal in Datei übersehen: {r['second_deal'] or 'keiner'}, falscher Alarm: {r['false_multi'] or 'keiner'}")
+        print(f"  als Dublette markiert:          {r['duplicates'] or 'keine'}   (richtig: C05+C06, C09+S15)")
         print("  zweite Prüfung:                 " + ", ".join(
             f"{sum(c['status'] == s for c in checks)} {s}" for s in ("belegt", "ungenau", "falsch", "nicht geprüft")))
     if len(runs) > 1:

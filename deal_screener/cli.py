@@ -59,7 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
 def build_triage_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="deal_screener triage",
                                 description="Judge many opportunities on their own merits and rank them.")
-    p.add_argument("docs", nargs="+", type=Path, help="one document per opportunity (PDF/DOCX/PPTX/XLSX/TXT/MD)")
+    p.add_argument("docs", nargs="+", type=Path, help="one document per opportunity (PDF/DOCX/PPTX/XLSX/TXT/MD/EML)")
     p.add_argument("--role", choices=["fo", "pe"], default="fo", help="point of view: fo (family office) or pe")
     p.add_argument("--criteria", type=Path, help="your criteria (Markdown/TXT); compared after the verdict, never decisive")
     p.add_argument("--no-second-check", action="store_true", help="skip the second checker (cheaper, less reliable)")

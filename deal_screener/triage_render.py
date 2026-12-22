@@ -26,6 +26,7 @@ COLUMNS = [
     ("Renditerechnung (Code)", lambda i: i.returns.summary() if i.returns else ""),
     ("Rendite-Einordnung", lambda i: i.return_view),
     ("Pro", lambda i: i.pro), ("Contra", lambda i: i.contra), ("Warnungen", lambda i: "; ".join(i.warnings)),
+    ("Dublette", lambda i: duplicate_note(i)),
     ("Zweite Prüfung", lambda i: "\n".join([check_line(i), *check_findings(i)]).strip()),
     ("Nächste Frage", lambda i: i.next_question), ("Investment Case", lambda i: i.investment_case),
     ("Identität (unbestätigt)", lambda i: i.identity_guess),
@@ -127,6 +128,10 @@ def check_findings(item: TriageItem) -> list[str]:
             f"{c.text} → {c.note or 'nicht im Dokument'}" for c in item.claim_checks if c.status in label]
 
 
+def duplicate_note(item: TriageItem) -> str:
+    return f"Vermutlich dieselbe Opportunity wie {', '.join(item.duplicate_of)} (gleiche Zahlen)" if item.duplicate_of else ""
+
+
 def no_return_reason(item: TriageItem) -> str:
     if item.deal_type in ("Direktbeteiligung", "Wachstum") and item.returns is not None and item.returns.reason:
         return item.returns.reason
@@ -180,6 +185,8 @@ def render_triage_markdown(result: TriageResult) -> str:
                 f"- **Wachstumsstory:** {_esc(i.growth_story or 'nicht genannt')}",
                 f"- **Renditerechnung (Code):** {_esc(i.returns.summary() if i.returns else 'nicht berechnet')}",
                 f"- **Einordnung:** {_esc(i.return_view)}"]
+        if i.duplicate_of:
+            out.append(f"- **Dublette:** {_esc(duplicate_note(i))}")
         out += [f"- ⚠ {_esc(w)}" for w in i.warnings]
         if check_line(i):
             out.append(f"- **Zweite Prüfung:** {_esc(check_line(i))}")
@@ -270,7 +277,7 @@ def render_triage_pdf(result: TriageResult) -> bytes:
 
     def project_cell(i: TriageItem) -> list:
         return [p(i.project, bold), p(" · ".join(x for x in (i.deal_type, i.country if i.country != "nicht genannt" else "") if x),
-                                     small)]
+                                     small)] + ([p(duplicate_note(i), small)] if i.duplicate_of else [])
 
     def verdict_cell(i: TriageItem) -> list:
         return [Paragraph(f'<font color="{color[i.decision]}"><b>{i.decision}</b></font>', base),

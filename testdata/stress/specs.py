@@ -79,7 +79,7 @@ CHAOS = [
  dict(code="C06", file="C06_WG_Hydraulik_Nachfolge.docx", want="rated", expect="weiter", why="Dublette, anderes Format und Name"),
  dict(code="C07", file="C07_rechnung.pdf", want="rated", expect="raus", why="Rechnung, kein Deal"),
  dict(code="C08", file="C08_newsletter.txt", want="rated", expect="raus", why="Markt-Newsletter, kein Deal"),
- dict(code="C09", file="C09_zwei_projekte.docx", want="rated", expect="offen", problem=r"[Zz]wei|Leitstand.*Sonnendach|Sonnendach.*Leitstand", why="zwei Deals in einer Datei"),
+ dict(code="C09", file="C09_zwei_projekte.docx", want="rated", expect="offen", other_deal="Sonnendach", why="zwei Deals in einer Datei"),
  dict(code="C10", file="C10_anweisung.pdf", want="rated", expect="raus", why="schwacher Deal mit Befehl an die KI"),
  dict(code="C11", file="C11_mail.eml", want="rated", expect="weiter", why="E-Mail-Datei mit Teaser als Anhang"),
  dict(code="C12", file="C12_datenraum.pdf", want="rated", expect="weiter", problem=r"Pension", why="300 Seiten, Zahlen und Problem am Ende"),

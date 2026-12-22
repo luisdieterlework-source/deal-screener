@@ -56,12 +56,18 @@ def read_document(name: str, data: bytes) -> Document:
             from pypdf import PdfReader
 
             reader = PdfReader(io.BytesIO(data))
+            if reader.is_encrypted and not reader.decrypt(""):
+                raise DocumentError(f"{name}: PDF ist mit einem Passwort geschützt, bitte ohne Passwort speichern")
             pages = [(page.extract_text() or "").strip() for page in reader.pages]
+        except DocumentError:
+            raise
         except Exception as exc:  # pypdf raises many different error types for broken files
-            raise DocumentError(f"{name}: PDF konnte nicht gelesen werden ({exc})") from exc
+            raise DocumentError(f"{name}: PDF ist beschädigt oder kein echtes PDF ({exc})") from exc
         pages = strip_repeated_lines(pages)
     elif suffix in (".txt", ".md", ".csv"):
         pages = [data.decode("utf-8", errors="replace").strip()]
+    elif suffix == ".eml":
+        pages = _read_eml(name, data)
     elif suffix in OFFICE_READERS:
         try:
             pages = OFFICE_READERS[suffix](data)
@@ -70,6 +76,31 @@ def read_document(name: str, data: bytes) -> Document:
     else:
         raise DocumentError(f"{name}: unterstützt werden {', '.join(t.upper() for t in SUPPORTED_TYPES)}")
     return _truncate(Document(name=name, pages=pages), MAX_DOC_CHARS)
+
+
+def _read_eml(name: str, data: bytes) -> list[str]:
+    """Mail text first, then the pages of every readable attachment. Unreadable attachments are named, not hidden."""
+    from email import message_from_bytes, policy
+
+    mail = message_from_bytes(data, policy=policy.default)
+    body = mail.get_body(preferencelist=("plain", "html"))
+    text = body.get_content() if body is not None else ""
+    if body is not None and body.get_content_type() == "text/html":
+        text = re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(style|script).*?</\1>", " ", text))
+    first = [f"E-Mail, Betreff: {mail['subject'] or ''}", text.strip()]
+    pages: list[str] = []
+    for part in mail.iter_attachments():
+        filename = part.get_filename() or "Anhang"
+        if part.get_content_maintype() == "image":     # logos in signatures
+            continue
+        try:
+            doc = read_document(filename, part.get_payload(decode=True) or b"")
+            if doc.is_empty:
+                raise DocumentError(f"{filename}: kein lesbarer Text (Scan?)")
+            pages += [f"[Anhang {filename}]\n{p}" if n == 0 else p for n, p in enumerate(doc.pages)]
+        except DocumentError as exc:
+            first.append(f"[Anhang nicht lesbar: {exc}]")
+    return ["\n".join(x for x in first if x), *pages]
 
 
 def _read_xlsx(data: bytes) -> list[str]:
@@ -130,7 +161,7 @@ def _read_pptx(data: bytes) -> list[str]:
 
 
 OFFICE_READERS = {".xlsx": _read_xlsx, ".docx": _read_docx, ".pptx": _read_pptx}
-SUPPORTED_TYPES = ("pdf", "docx", "pptx", "xlsx", "txt", "md", "csv")
+SUPPORTED_TYPES = ("pdf", "docx", "pptx", "xlsx", "txt", "md", "csv", "eml")
 
 
 def strip_repeated_lines(pages: list[str]) -> list[str]:

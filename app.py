@@ -22,7 +22,7 @@ from deal_screener.render_pdf import render_pdf
 from deal_screener.roles import ROLES, Role
 from deal_screener.triage import DEAL_TYPES, TriageResult, filter_items, result_from_json, triage
 from deal_screener.triage_render import (ICON, RETURN_LEGEND, SCORE_LEGEND, by_group, check_findings, check_line,
-                                         criteria_line, facts_line, kept, number_note,
+                                         criteria_line, duplicate_note, facts_line, kept, number_note,
                                          reject_reason, render_triage_markdown, render_triage_pdf,
                                          render_triage_xlsx, returns_line, score_text)
 
@@ -150,7 +150,7 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
     m[4].metric("Dauer · Kosten", " · ".join(info) or "–")
 
     if result.notes:
-        st.warning("Nicht bewertet:\n" + "\n".join(f"- {_md(n)}" for n in result.notes))
+        st.warning("Bitte beachten, nicht alles wurde bewertet:\n\n" + "\n".join(f"- {_md(n)}" for n in result.notes))
     with st.expander("Ansicht filtern (ändert weder Urteil noch Score)"):
         f = st.columns(4)
         types = f[0].multiselect("Typ", [t for t in DEAL_TYPES if any(i.deal_type == t for i in items)],
@@ -173,6 +173,8 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
             st.markdown(f"**{group} #{i.rank}: {i.project}** · {ICON[i.decision]} **{i.decision}** · "
                         f"Score {score_text(i)}")
             st.caption(_md(" · ".join(x for x in (i.deal_type, facts_line(i)) if x)))
+            if i.duplicate_of:
+                st.warning(_md(duplicate_note(i)))
             st.markdown(i.investment_case or i.pro)
             ret = returns_line(i)
             if ret:
@@ -318,7 +320,7 @@ with tab_triage:
     criteria = buyer_box_input(role)
     st.markdown("**2. Anfragen**")
     with st.form("triage"):
-        triage_uploads = st.file_uploader("Anfragen (je eine Datei: PDF, Word, PowerPoint, Excel)", type=list(SUPPORTED_TYPES),
+        triage_uploads = st.file_uploader("Anfragen (je eine Datei: PDF, Word, PowerPoint, Excel, E-Mail als .eml)", type=list(SUPPORTED_TYPES),
                                           accept_multiple_files=True, key="triage_uploads")
         use_test = st.checkbox(f"Fiktive Testdaten verwenden ({len(list(TEST_TEASERS.glob('*.pdf')))} Teaser, "
                                "gemischt: Direkt, Seed, Fonds, Sonstiges)", value=False)
