@@ -26,6 +26,8 @@
 - **Zweite Prüfung:** Eine unabhängige KI prüft jede Aussage der Triage gegen das Dokument. Bei Änderungen am
   Prompt immer `testdata/triage/evaluate_checker.py` laufen lassen.
 - **Stresstest:** 40 unordentliche Dateien in `testdata/stress/`. Nach größeren Änderungen an der Triage laufen lassen.
+- **Rückblick-Test:** 15 echte Fälle mit bekanntem Ausgang in `testdata/rueckblick/`, anonym und ohne Web-Suche. Nie mit
+  Klarnamen testen: Das Modell kennt den Ausgang alter Fälle, das Ergebnis wäre wertlos.
 - **Umfang:** maximal 2 Seiten inklusive Quellen. Jede Information nur einmal, kein Füllstoff.
 - **Kosten:** Qualität darf kosten, Wiederholung und unnötige Infos nicht. Mehr Kosten sind ok, wenn die
   Einschätzung dadurch besser wird.

@@ -282,7 +282,8 @@ and 3.13.
 - [x] Second checker: compare every claim with the document, correct or dispute what is not supported.
 - [x] Buyer box: raw investor text to an ordered, editable list of criteria.
 - [x] Stress test with 40 messy files.
-- [ ] Look-back test with old documents of known outcome.
+- [x] Look-back test with 15 real bond prospectuses of known outcome (`testdata/rueckblick/`): the score separates later
+      failures from survivors (0.78 to 0.88, guessing = 0.5), but not better than the bond's coupon alone.
 - [ ] Deeper sources: Crunchbase or PitchBook APIs, SEC EDGAR, Companies House, job postings for
       headcount trends.
 - [ ] Memo diffing: re-screen a company monthly and highlight what changed.

@@ -122,7 +122,8 @@ was schiefgehen kann, warum das Chance-Risiko-Verhältnis trotzdem stimmt.
 - Kosten pro Anfrage höchstens ein Fünftel eines Einzel-Memos, in der App angezeigt.
 
 **Nächste Schritte**
-1. Stresstest Stufe 2, Rückblick-Test: alte Unterlagen, deren Ausgang heute bekannt ist.
+1. Erledigt: Stresstest Stufe 2, Rückblick-Test mit 15 echten Prospekten (`testdata/rueckblick/`). Das Tool trennt
+   spätere Ausfälle klar besser als Raten, aber nicht besser als der Zinssatz allein.
 2. Stresstest Stufe 3: alte, schon entschiedene Anfragen des Nutzers (ohne NDA), blind bewertet.
 
 **Nicht in v1:** E-Mail-Postfach, Datenbank früherer Deals, Login.
