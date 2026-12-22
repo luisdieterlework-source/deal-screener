@@ -45,6 +45,13 @@
 - **Daten:** Bundesanzeiger/Handelsregister blockieren automatische Abfragen (Captcha). Keine Captchas
   umgehen. Stattdessen: Upload von Dokumenten (Jahresabschluss, Teaser) oder lizenzierte Datenanbieter.
 
+## Launch-Checkliste (offen)
+Der Nutzer möchte daran erinnert werden. Sobald es darum geht, den App-Link zu teilen, zu posten oder ein Demo-Video zu
+veröffentlichen: **zuerst** auf diese Punkte hinweisen und fragen, ob sie erledigt sind. Erledigtes hier abhaken.
+- [ ] Zugangscode in Streamlit setzen (Secrets: `DEAL_SCREENER_ACCESS_CODE`). Sonst startet jeder mit dem Link Läufe auf Kosten
+      des Nutzers. Den Code nie in den Chat oder ins Repo schreiben.
+- [ ] Ausgabenlimit in der Anthropic Console setzen (Bereich "Limits"). Der Zähler der App kann nach einem Neustart bei null beginnen.
+
 ## Distribution und Use Cases
 - Stärkster Einstieg bei potenziellen Kunden: ein fertiges Memo zu einer Firma aus deren Portfolio
   oder Branche mitschicken. Das zeigt den Nutzen sofort.
