@@ -19,11 +19,11 @@ Due Diligence.
 ## Rechnung
 
 1. **Einstiegsmultiple** = EV / EBITDA.
-2. **Zwei Rechnungen, für jede Opportunity gleich:**
-   - *Ohne Kredit:* kein zusätzliches Fremdkapital für den Kaufpreis, bestehende Schulden bleiben. Das ist
-     der Maßstab für Preisgrenze und Score.
+2. **Zwei Rechnungen, beide werden angezeigt:**
+   - *Ohne Kredit:* kein zusätzliches Fremdkapital für den Kaufpreis, bestehende Schulden bleiben.
+     Maßstab für Preisgrenze und Score beim Family Office.
    - *Mit Kredit:* nur beim Mehrheitskauf. 3,5x EBITDA (höchstens 65 % des EV), bestehende Schulden werden
-     refinanziert. Nur zur Information: Kredit hebt die Rendite, aber auch das Risiko.
+     refinanziert. Maßstab bei Private Equity. Kredit hebt die Rendite, aber auch das Risiko.
 3. **Ticket (Eigenkapital)** = (EV − Fremdkapital) × Anteil. Bei Kapitalerhöhung: der Betrag.
 4. **Wachstum:**
    - Basisfall: das niedrigere aus historischem und geplantem EBITDA-Wachstum p. a., begrenzt auf ±15 %. Die Historie kann Zukäufe enthalten, der Plan kann geschönt sein, deshalb das vorsichtigere.
@@ -38,9 +38,9 @@ Due Diligence.
    Wert des Anteils = Anteil × (Exit-EV − Nettoschulden).
 7. **Multiple (MOIC)** = Wert des Anteils / Ticket. **IRR** = MOIC^(1/5) − 1.
 8. **Freier Cashflow Jahr 1** in % des Eigenkapitals: Maß für die Ausschüttungsfähigkeit.
-9. **Preisgrenze:** der höchste Einstiegsmultiple, bei dem der Basisfall ohne Kredit
-   12 % pro Jahr erreicht. Die 12 % sind ein einheitlicher Maßstab des Tools, um Preise vergleichbar zu
-   machen, kein Renditeziel eines Investors. Gleiche Annahmen wie oben, nur
+9. **Preisgrenze:** der höchste Einstiegsmultiple, bei dem der Basisfall den
+   Maßstab der Rolle erreicht: Family Office 12 % pro Jahr ohne Kredit, Private Equity 20 % mit Kredit
+   (Minderheiten ohne Kredit). Beide Werte sind Annahmen des Tools und folgen nicht dem Kriterientext. Gleiche Annahmen wie oben, nur
    der Kaufpreis wird verändert. Liegt der verlangte Preis darüber, steht "Preis zu hoch". Das ist ein
    Verhandlungspunkt, kein automatischer Ausschluss. Beispiel: verlangt 18,8x, Grenze 11,9x.
 
@@ -74,6 +74,9 @@ dann nach Score. Ein Startup und ein Fonds sind nicht direkt vergleichbar.
 
 **Nicht im Score:** Region, Größe, Ticket und Branche. Sie stehen als Fakten dabei und lassen sich in App
 und Excel filtern. Es gibt kein Mandat und keine Asset Allocation.
+
+**Eigene Kriterien:** Erst wenn das Urteil feststeht, bekommt das Modell die Kriterien und gleicht sie ab
+(erfüllt, nicht erfüllt, unklar). Das Ergebnis ändert weder Urteil noch Score noch Rang.
 
 Grenzen: Qualität, Risiko und Datenlage sind begründete Einschätzungen, keine Messwerte. Die
 Matrix macht sie nachprüfbar, nicht objektiv.

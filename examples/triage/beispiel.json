@@ -1,7 +1,8 @@
 {
-  "tokens": 70193,
+  "role": "Family Office",
+  "tokens": 110290,
   "tool_calls": 0,
-  "cost_usd": 0.8918389,
+  "cost_usd": 1.7190064,
   "notes": [],
   "items": [
     {
@@ -12,13 +13,13 @@
       "sector": "Präzisions-Hydraulikkomponenten",
       "revenue": 42.3,
       "ticket": 28.9,
-      "decision_reason": "Stabile Marge über 16 %, breite Kundenbasis, zweite Führungsebene, Preis 6,3x unter der Preisgrenze von 7,6x (S. 1).",
+      "decision_reason": "Solide Marge über 16 %, testierte Zahlen, zweite Führungsebene, Preis 6,3x unter Preisgrenze 7,6x; keine schwere Warnung (S. 1).",
       "decision": "Starkes Interesse",
-      "score": 4.2,
+      "score": 4.5,
       "scores": {
         "quality": {
           "value": 5,
-          "reason": "EBITDA-Marge 16,8 % berichtet, über 400 Kunden, größter Kunde 9 % (S. 1).",
+          "reason": "EBITDA-Marge 16,8 % (2025), größter Kunde 9 %, über 400 Kunden, stetiges Wachstum (S. 1).",
           "source": "Modell"
         },
         "price": {
@@ -28,34 +29,80 @@
         },
         "risk": {
           "value": 4,
-          "reason": "Zweite Ebene etabliert, geringe Konzentration; Zyklik und Minderheitsstruktur offen (S. 1).",
+          "reason": "Zweite Ebene etabliert, Kontrolle mit 70 %; Zyklik von Land- und Baumaschinen, ein Werk.",
           "source": "Modell"
         },
         "data": {
-          "value": 4,
-          "reason": "Drei Ist-Jahre testiert nach HGB, konsistent; Details zu Kosten fehlen (S. 1).",
+          "value": 5,
+          "reason": "Ist-Zahlen 2023–2025 testiert (HGB), konsistent (S. 1).",
           "source": "Modell"
         }
       },
       "key_figures": [
-        "Umsatz 2025: 42,3 Mio. €, EBITDA 7,1 Mio. €, Marge 16,8 % (S. 1)",
+        "Umsatz 2025: 42,3 Mio. €, EBITDA 7,1 Mio. € (16,8 %) (S. 1)",
         "Top-3-Kunden 22 % des Umsatzes, größter 9 % (S. 1)",
-        "Nettofinanzverschuldung 3,2 Mio. € zum 31.12.2025 (S. 1)"
+        "Nettofinanzverschuldung 3,2 Mio. € zum 31.12.2025, Capex 1,5 Mio. € (S. 1)"
       ],
-      "valuation": "6,0–6,5x EBITDA 2025, Enterprise Value 43–46 Mio. € (S. 1); Code: Einstieg 6,3x",
-      "growth_story": "Moderates organisches Wachstum im Nischengeschäft bei stabiler Marge; keine Zukäufe oder Sondertreiber genannt.",
-      "return_view": "Laut Teaser keine Renditezusage. Code-Rechnung ohne Kredit: 1,9x und IRR 13 % im Basisfall bei 5 % Wachstum, also knapp über 12 %. Preisgrenze 7,6x, der Preis liegt darunter. Mit Kredit (3,5x EBITDA) 21 %, aber das Ergebnis hängt nicht vom Hebel ab. Freier Cashflow im ersten Jahr 10 % des Eigenkapitals. Annahmen sind plausibel: Plan und Historie liegen nah beieinander.",
-      "pro": "Stabile, testierte Zahlen mit Marge über 16 %, geringer Kundenkonzentration und etablierter zweiter Führungsebene (S. 1).",
-      "contra": "Der Käufer erhält nur 70 %. Die 30 % bleiben bei der Familie, Schutzrechte sind nicht genannt. Der Gründer steht nur zwei Jahre zur Verfügung (S. 1).",
+      "valuation": "6,0–6,5x EBITDA 2025, Enterprise Value 43–46 Mio. € (S. 1); Ticket für 70 %: 28,9 Mio. € laut Code",
+      "growth_story": "Moderates, organisches Wachstum in der Nische mit leichter Margenverbesserung laut Plan; Zukäufe oder neue Märkte sind nicht genannt.",
+      "return_view": "Das Dokument nennt kein Renditeversprechen. Der Code rechnet im Basisfall (5 % p. a.) 1,9x und 13 % IRR ohne Kredit, bei freiem Cashflow von 10 % des Eigenkapitals im Jahr 1. Das liegt über der 12-%-Schwelle, ohne dass ein Multiple-Anstieg unterstellt wird. Mit Kredit (3,5x) wären es 21 %, das ist ein Zusatz und kein Maßstab. Die Annahmen passen zur Historie: Umsatz wuchs 2023–2025 um rund 4 % p. a. (berechnet).",
+      "pro": "Hohe, stabile Marge über 16 % bei geringer Kundenkonzentration und testierten Zahlen, zu 6,3x EBITDA, also unter der Preisgrenze von 7,6x (S. 1).",
+      "contra": "Zyklische Endmärkte (Land- und Baumaschinen, Fördertechnik) und ein einziges Werk; 30 % verbleiben bei der Familie, die Schutzrechte sind offen (S. 1).",
       "warnings": [
-        "Zyklische Endmärkte (Land- und Baumaschinen) und die Entwicklung im Abschwung sind nicht dargestellt (S. 1).",
-        "Ausschüttungen von rund 3,0 Mio. € p. a. bei EBITDA 7,1 Mio. € und Capex 1,5 Mio. € sind aus dem Cashflow nicht nachvollziehbar (S. 1).",
-        "Pensionsrückstellungen und Eigentum an Immobilien sind nicht genannt und können den Unternehmenswert beeinflussen (S. 1).",
-        "Teaser nennt Weiterverkauf als unerwünscht, was den Exit der Käuferseite einschränken kann (S. 1)."
+        "Die Ausschüttungen von rund 3,0 Mio. € p. a. und die Nettoverschuldung von 3,2 Mio. € passen zusammen. Es ist offen, ob die Ausschüttungen künftig im gleichen Umfang möglich sind (S. 1).",
+        "Der Gründer bleibt nur zwei Jahre als Beiratsvorsitzender; Know-how und Kundenbeziehungen müssen übergehen (S. 1).",
+        "Die Marge wird als stetig dargestellt, Zyklusjahre mit Abschwung sind nicht gezeigt, weil die Historie nur 2023–2025 umfasst (S. 1)."
       ],
-      "next_question": "Wie sehen Gesellschaftervereinbarung, Schutzrechte und Exit-Regelung für die 30 % Minderheit der Familie aus, und wie hat sich das Geschäft in früheren Abschwüngen entwickelt?",
-      "investment_case": "Ein profitabler, breit diversifizierter Nischenhersteller mit testierten Zahlen, etablierter zweiter Ebene und fairem Preis von 6,3x EBITDA erreicht ohne Kredit rund 13 % IRR. Risiken sind Zyklik der Endmärkte, Governance mit der Familienminderheit und der Übergang nach dem Gründer. Der Preis unter der Preisgrenze und die solide Cash-Generierung puffern diese Risiken.",
+      "next_question": "Wie sind Governance und Schutzrechte mit der 30-%-Familie geregelt, und wie hat sich das Geschäft in früheren Abschwüngen der Baumaschinenbranche entwickelt?",
+      "investment_case": "Ein profitabler, diversifizierter Nischenhersteller mit etablierter zweiter Führungsebene bringt zu 6,3x EBITDA rund 13 % IRR ohne Kredit und laufende Ausschüttungen. Schiefgehen kann ein zyklischer Abschwung, ein Kompetenzverlust nach dem Gründerausstieg oder Konflikte mit der Minderheitsfamilie. Trotzdem ist der Fall attraktiv, weil der Preis unter der Preisgrenze liegt, der Cashflow die Rendite trägt und der Verkäufer einen langfristigen Partner sucht.",
       "identity_guess": "",
+      "criteria_checks": [
+        {
+          "name": "Region",
+          "status": "erfüllt",
+          "note": "Sitz in Baden-Württemberg, Deutschland (S. 1)"
+        },
+        {
+          "name": "Größe",
+          "status": "erfüllt",
+          "note": "Umsatz 42,3 Mio. €, EBITDA 7,1 Mio. € (2025) (S. 1)"
+        },
+        {
+          "name": "Eigenkapital",
+          "status": "erfüllt",
+          "note": "Ticket 28,9 Mio. € für 70 % laut Renditerechnung"
+        },
+        {
+          "name": "Marge",
+          "status": "erfüllt",
+          "note": "Berichtete EBITDA-Marge 16,8 % (2025) (S. 1)"
+        },
+        {
+          "name": "Branche",
+          "status": "erfüllt",
+          "note": "Industrie: Präzisions-Hydraulikkomponenten für Maschinenbau (S. 1)"
+        },
+        {
+          "name": "Beteiligung",
+          "status": "erfüllt",
+          "note": "Mehrheit 70 %, Gründer als Beiratsvorsitzender zwei Jahre (S. 1)"
+        },
+        {
+          "name": "Preis",
+          "status": "erfüllt",
+          "note": "6,3x EBITDA laut Renditerechnung; Spanne 6,0–6,5x (S. 1)"
+        },
+        {
+          "name": "Kunden",
+          "status": "erfüllt",
+          "note": "Größter Kunde 9 %, Top 3 22 % (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "erfüllt",
+          "note": "Kein ausgeschlossener Bereich; B2B-Industrie, profitabel, kein Sanierungsfall (S. 1)"
+        }
+      ],
       "unverified_numbers": [],
       "returns": {
         "applicable": true,
@@ -79,6 +126,7 @@
         },
         "cash_yield": 0.10262892448566274,
         "target_irr": 0.12,
+        "no_credit_irr": 0.13419570956801286,
         "credit_irr": 0.21179682869239214,
         "credit_leverage": 3.5,
         "max_entry_multiple": 7.62470046638191
@@ -116,13 +164,13 @@
       "sector": "Prüf- und Inspektionsdienstleistungen",
       "revenue": 18.1,
       "ticket": 8.0,
-      "decision_reason": "Berichtete EBITDA-Marge rund 19 %, rund 80 % wiederkehrend, kein Kunde über 3 %; Preis 6,9x unter der Preisgrenze 8,3x (S. 1).",
+      "decision_reason": "Hohe Marge (18,8 %), rund 80 % wiederkehrend, Preis 6,9x unter Preisgrenze 8,3x; IRR 13 % ohne Kredit (S. 1)",
       "decision": "Starkes Interesse",
-      "score": 4.2,
+      "score": 4.0,
       "scores": {
         "quality": {
           "value": 5,
-          "reason": "Marge 18,8 % berichtet, rund 80 % wiederkehrend, kein Kunde über 3 % (S. 1)",
+          "reason": "EBITDA-Marge 18,8 %, 80 % wiederkehrend, größter Kunde unter 3 %, Wachstum belegt",
           "source": "Modell"
         },
         "price": {
@@ -131,35 +179,82 @@
           "source": "Code"
         },
         "risk": {
-          "value": 4,
-          "reason": "Beiratssitz als Schutzrecht, Netto-Cash; Fachkräftemangel und Minderheit von 25 % bleiben (S. 1)",
+          "value": 3,
+          "reason": "Fachkräftemangel; Minderheit mit nur Beiratssitz, Schutzrechte offen",
           "source": "Modell"
         },
         "data": {
           "value": 4,
-          "reason": "Ist-Zahlen 2023–2025 konsistent, Plan nur vorsichtig fortgeschrieben; Prüfstand der Zahlen nicht genannt (S. 1)",
+          "reason": "Ist-Zahlen 2023–2025 konsistent; Cashflow, Capex und Schulden kaum belegt",
           "source": "Modell"
         }
       },
       "key_figures": [
         "Umsatz 2025: 18,1 Mio. €, EBITDA 3,4 Mio. € (Marge 18,8 %) (S. 1)",
-        "Rund 80 % wiederkehrender Umsatz, über 4.000 Kunden, größter unter 3 % (S. 1)",
-        "Pre-Money 24 Mio. €, 7,0x EBITDA 2025 laut Teaser; Netto-Cash 0,5 Mio. € (S. 1)"
+        "Rund 80 % wiederkehrender Umsatz, kein Kunde über 3 % (S. 1)",
+        "Einstieg 7,0x EBITDA 2025 laut Teaser, 6,9x laut Code-Rechnung (S. 1)"
       ],
-      "valuation": "Pre-Money 24 Mio. € für 25 % gegen 8 Mio. € frisches Kapital, 7,0x EBITDA 2025 laut Teaser (S. 1); Code: 6,9x Einstieg",
-      "growth_story": "Organisch rund 7 % p. a. durch gesetzlich vorgeschriebene Prüfintervalle, dazu Zukäufe kleiner Prüfbüros zu 4–5x EBITDA.",
-      "return_view": "Management nennt 18–22 % IRR aus organischem Wachstum und Zukäufen (S. 1). Der Code rechnet ohne Zukäufe 13 % IRR und 1,8x bei 9 % Wachstum, das ist über der 12-%-Hürde. Die Rechnung kommt ohne Kredit aus. Das Management-Versprechen hängt an den Zukäufen. Diese sind in der Rechnung nicht enthalten und eher ein Zusatz. Die 18–22 % sind nicht hergeleitet.",
-      "pro": "Gesetzlich getriebene, wiederkehrende Nachfrage mit stabiler Marge von rund 19 % und breiter Kundenbasis bei Einstieg unter der Preisgrenze (S. 1).",
-      "contra": "Fachkräftemangel bei 112 Sachverständigen kann Wachstum und Marge begrenzen, und die Zukaufstrategie braucht Integrationskraft (S. 1).",
+      "valuation": "Pre-Money 24 Mio. €, 7,0x EBITDA 2025 laut Teaser; 8 Mio. € für 25 % (S. 1)",
+      "growth_story": "Organisch rund 7 % p. a. durch regulatorisch vorgeschriebene Prüfintervalle, zusätzlich Zukäufe kleiner Prüfbüros zu 4–5x EBITDA.",
+      "return_view": "Management verspricht IRR 18–22 % aus organischem Wachstum und Zukäufen (S. 1). Code-Basisfall ohne Zukäufe und ohne Kredit: 1,8x, IRR 13 %, FCF Jahr 1 7 % des Eigenkapitals, Preisgrenze 8,3x. Die Rendite trägt sich also ohne Zukäufe; die Zukäufe sind ein qualitativer Zusatz. Die 18–22 % hängen davon ab, dass Zukäufe gelingen, und sind nicht hergeleitet.",
+      "pro": "Gesetzlich getriebene, wiederkehrende Nachfrage mit stabiler Marge von rund 19 % und breiter Kundenbasis (S. 1).",
+      "contra": "Fachkräftemangel bei 112 Sachverständigen bedroht Wachstum und Marge; als Minderheit ist nur ein Beiratssitz genannt (S. 1).",
       "warnings": [
-        "Die IRR-Spanne von 18–22 % ist nicht hergeleitet und stützt sich auf Zukäufe, die im Plan nicht enthalten sind (S. 1).",
-        "Umsatzwachstum 2024 und 2025 stammt teils aus Zukäufen; organisch sind nur 6–7 % belegt (S. 1).",
-        "Die Mittelverwendung ist vollständig auf Zukäufe gerichtet, obwohl nur zwei Integrationen belegt sind und die Pipeline unverbindlich ist (S. 1).",
-        "Minderheit von 25 % mit nur einem Beiratssitz; weitere Schutzrechte wie Vetorechte oder Exit-Regeln sind nicht genannt (S. 1)."
+        "Das Umsatzwachstum 2024/2025 stammt teils aus Zukäufen; organisch sind nur 6–7 % p. a. (S. 1).",
+        "Die IRR-Spanne 18–22 % ist ohne Herleitung und beruht auf Zukäufen zu niedrigeren Multiples (S. 1).",
+        "Der Plan 2026–2028 nimmt steigende Marge (19,1 % auf 19,8 %) trotz Fachkräftemangel an (S. 1).",
+        "Capex, Cashflow und Netto-Cash (0,5 Mio. €) sind nur knapp belegt; Schutzrechte der Minderheit sind nicht genannt (S. 1)."
       ],
-      "next_question": "Wie viele Sachverständige fehlen oder gehen in Rente, und wie sind die Margen und Integrationskosten der beiden bisherigen Zukäufe?",
-      "investment_case": "Ein regulierter, konjunkturunabhängiger Prüfdienstleister mit rund 19 % Marge, breiter Kundenbasis und Einstieg unter der Preisgrenze erreicht laut Code auch ohne Zukäufe 13 % IRR. Schiefgehen kann der Fachkräftemangel, eine misslungene Integration von Zukäufen oder fehlende Schutzrechte als Minderheit. Trotzdem lohnt die Prüfung, weil Zukäufe zu 4–5x EBITDA einen zusätzlichen Hebel auf die Rendite bieten.",
+      "next_question": "Welche Minderheitenrechte (Vetorechte, Exit/Tag-Along, Verwässerungsschutz) erhält der Investor, und wie hoch sind Capex und Cashflow nach Investitionen?",
+      "investment_case": "Stabiles, regulatorisch getriebenes Prüfgeschäft mit hoher Marge, breiter Kundenbasis und fairem Einstieg; schon ohne Zukäufe und ohne Kredit liegt der IRR im Basisfall bei 13 %. Es kann schiefgehen, wenn Sachverständige fehlen oder abwandern, die Marge sinkt oder Zukäufe teuer und schlecht integriert werden. Trotzdem lohnt sich die Prüfung: Preis unter der Preisgrenze, 7 % FCF-Rendite im ersten Jahr und Zukäufe als zusätzlicher Hebel.",
       "identity_guess": "",
+      "criteria_checks": [
+        {
+          "name": "Region",
+          "status": "erfüllt",
+          "note": "Prüforganisation aus Norddeutschland (S. 1)"
+        },
+        {
+          "name": "Größe",
+          "status": "erfüllt",
+          "note": "Umsatz 18,1 Mio. €, EBITDA 3,4 Mio. € (S. 1)"
+        },
+        {
+          "name": "Eigenkapital",
+          "status": "erfüllt",
+          "note": "Ticket 8,0 Mio. € laut Renditerechnung (S. 1)"
+        },
+        {
+          "name": "Marge",
+          "status": "erfüllt",
+          "note": "Berichtete EBITDA-Marge 18,8 % in 2025 (S. 1)"
+        },
+        {
+          "name": "Branche",
+          "status": "erfüllt",
+          "note": "Prüf- und Inspektionsdienste für Industrie und Wohnungswirtschaft, B2B-Dienstleistung (S. 1)"
+        },
+        {
+          "name": "Beteiligung",
+          "status": "erfüllt",
+          "note": "25 % mit Beiratssitz (S. 1)"
+        },
+        {
+          "name": "Preis",
+          "status": "erfüllt",
+          "note": "Einstieg 6,9x EBITDA laut Renditerechnung (S. 1)"
+        },
+        {
+          "name": "Kunden",
+          "status": "erfüllt",
+          "note": "Kein Kunde über 3 % des Umsatzes (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "erfüllt",
+          "note": "Keine ausgeschlossene Branche; B2B, kein Sanierungsfall erkennbar (S. 1)"
+        }
+      ],
       "unverified_numbers": [
         "19"
       ],
@@ -185,6 +280,7 @@
         },
         "cash_yield": 0.07381314573903769,
         "target_irr": 0.12,
+        "no_credit_irr": 0.1291790571841891,
         "credit_irr": null,
         "credit_leverage": null,
         "max_entry_multiple": 8.252789927799313
@@ -215,112 +311,6 @@
       "error": ""
     },
     {
-      "file": "A08_Projekt_Lakeshore.pdf",
-      "project": "Projekt Lakeshore",
-      "deal_type": "Direktbeteiligung",
-      "country": "USA",
-      "sector": "Industriedistribution MRO-Teile",
-      "revenue": 72.0,
-      "ticket": 28.4,
-      "decision_reason": "Solide Marge von 13,1 % mit stetigem Wachstum, Preis von 7,0x liegt deutlich unter der Preisgrenze von 8,9x (S. 1).",
-      "decision": "Starkes Interesse",
-      "score": 3.8,
-      "scores": {
-        "quality": {
-          "value": 4,
-          "reason": "EBITDA-Marge 12,7 % auf 13,1 % gestiegen, über 3.000 Kunden; Wiederkehr nicht belegt.",
-          "source": "Modell"
-        },
-        "price": {
-          "value": 5,
-          "reason": "Preisgrenze 8,9x, verlangt 7,0x (Puffer 27 %)",
-          "source": "Code"
-        },
-        "risk": {
-          "value": 3,
-          "reason": "Familienverkauf von 60 % und Hebel von 2,0x (berechnet) bei Nettoschuld 18,5 Mio. USD.",
-          "source": "Modell"
-        },
-        "data": {
-          "value": 3,
-          "reason": "Drei Ist-Jahre konsistent, aber nur Kennzahlen; kein Kundenstamm, keine Cashflow-Zahlen.",
-          "source": "Modell"
-        }
-      },
-      "key_figures": [
-        "Umsatz 2025: 72,0 Mio. USD, 2023 bis 2025 rund 6 % p. a. (berechnet) (S. 1)",
-        "EBITDA 2025: 9,4 Mio. USD, Marge 13,1 % (S. 1)",
-        "Nettofinanzverschuldung 31.12.2025: 18,5 Mio. USD (S. 1)"
-      ],
-      "valuation": "7,0x EBITDA 2025, Eigenkapitalbedarf für 60 % rund 28 Mio. USD (S. 1)",
-      "growth_story": "Laut Teaser organisches Wachstum durch Reshoring der US-Industrie und Zukäufe in einem fragmentierten Markt.",
-      "return_view": "Das Dokument nennt keine Renditeangabe. Der Code rechnet im Basisfall 2,2x und 17 % IRR ohne Kredit bei 6 % Wachstum, also über dem Maßstab von 12 %. Die Preisgrenze liegt bei 8,9x. Die Annahmen passen zur Historie, denn das Wachstum liegt bei rund 6 %. Mit Kredit (3,5x EBITDA) ergibt sich ein IRR von 20 %. Die Rendite hängt also nicht vom Hebel ab. Zukäufe sind nicht eingerechnet und wären Zusatzpotenzial.",
-      "pro": "Stetiges Wachstum bei Umsatz und EBITDA in drei Ist-Jahren mit leicht steigender Marge, über 3.000 Kunden und moderater Bewertung (S. 1).",
-      "contra": "Die Kennzahlen sind dünn belegt. Es fehlen Angaben zu Kundenkonzentration, Lieferanten, Wiederkehr und Cashflow, und der Reshoring-Effekt zeigt sich im Wachstum nicht (S. 1).",
-      "warnings": [
-        "Reshoring als Wachstumstreiber ist nicht belegt, die Planung entspricht nur der Fortschreibung des historischen Wachstums von rund 6 % (S. 1).",
-        "Die Gründerfamilie verkauft 60 %. Schutzrechte als Minderheitsgesellschafter, Verbleib der Familie im Management und die Nachfolge sind nicht genannt (S. 1).",
-        "Lieferantenabhängigkeit, Lagerbestände und Working Capital eines Distributors werden nicht erwähnt; das EBITDA ist nicht als bereinigt oder berichtet gekennzeichnet (S. 1).",
-        "Das Dokument nennt keine Investitionen (Capex), daher ist der freie Cashflow aus dem Teaser nicht prüfbar (S. 1)."
-      ],
-      "next_question": "Wie hoch sind Kundenkonzentration, Lieferantenabhängigkeit und Working-Capital-Bedarf, und bleibt die Gründerfamilie nach dem Verkauf im Management?",
-      "investment_case": "Ein profitabler MRO-Distributor mit stabiler Marge von über 13 % und stetigem Wachstum wird zu 7,0x EBITDA angeboten, deutlich unter der Preisgrenze von 8,9x, mit 17 % IRR ohne Kredit. Risiken sind die Abhängigkeit von der Familie, Lieferanten- und Kundenkonzentration sowie ein zyklischer Industriemarkt, der das EBITDA belasten kann. Trotzdem lohnt sich die Prüfung, weil der Preis Puffer lässt und Zukäufe zusätzliches Potenzial bieten.",
-      "identity_guess": "",
-      "unverified_numbers": [
-        "13"
-      ],
-      "returns": {
-        "applicable": true,
-        "reason": "",
-        "currency": "USD",
-        "leverage": 0.0,
-        "entry_multiple": 6.999999999999999,
-        "exit_multiple": 6.999999999999999,
-        "equity_ticket": 28.38,
-        "stake": 0.6,
-        "debt_at_entry": 18.5,
-        "base": {
-          "growth": 0.05697579440568701,
-          "moic": 2.1509144803589417,
-          "irr": 0.16553314587913204
-        },
-        "plan": {
-          "growth": 0.05697579440568701,
-          "moic": 2.1509144803589417,
-          "irr": 0.16553314587913204
-        },
-        "cash_yield": 0.1133758445660905,
-        "target_irr": 0.12,
-        "credit_irr": 0.20477881626953387,
-        "credit_leverage": 3.4999999999999996,
-        "max_entry_multiple": 8.858044624645117
-      },
-      "deal_inputs": {
-        "applicable": true,
-        "reason": "",
-        "structure": "Anteilskauf",
-        "currency": "USD",
-        "enterprise_value": 65.8,
-        "ebitda": 9.4,
-        "ebitda_history": [
-          8.1,
-          8.8,
-          9.4
-        ],
-        "ebitda_plan": [
-          9.9,
-          10.5,
-          11.1
-        ],
-        "net_debt": 18.5,
-        "stake": 0.6,
-        "new_money": 0.0,
-        "capex": null
-      },
-      "rank": 3,
-      "error": ""
-    },
-    {
       "file": "A11_Projekt_Rheinbruecke.pdf",
       "project": "Projekt Rheinbrücke",
       "deal_type": "Direktbeteiligung",
@@ -328,13 +318,13 @@
       "sector": "Industriepumpen-Service",
       "revenue": 72.1,
       "ticket": 74.8,
-      "decision_reason": "Wiederkehrendes Servicegeschäft mit stabiler Marge, Preis unter der Preisgrenze (8,4x gegen 7,7x nach Standalone-Kosten); Carve-out-Risiken sind klärbar (S. 1).",
+      "decision_reason": "Wiederkehrendes Servicegeschäft, 16 % Marge, kein Kundenklumpen; Preis nach Standalone-Kosten innerhalb der Preisgrenze von 8,4x (S. 1).",
       "decision": "Starkes Interesse",
-      "score": 3.5,
+      "score": 4.0,
       "scores": {
         "quality": {
           "value": 5,
-          "reason": "Marge rund 16 % (vor Umlagen), 70 % Verträge, größter Kunde 4 %, Wachstum belegt (S. 1)",
+          "reason": "Marge 16,0 % (S. 1), rund 70 % Wartungsverträge, größter Kunde 4 %, Wachstum belegt.",
           "source": "Modell"
         },
         "price": {
@@ -343,35 +333,83 @@
           "source": "Code"
         },
         "risk": {
-          "value": 3,
-          "reason": "Carve-out: Standalone-Kosten, TSA nur 18 Monate, dreiköpfiges Management (S. 1)",
+          "value": 4,
+          "reason": "Breite Kundenbasis; Carve-out- und Standalone-Risiko, TSA nur bis 18 Monate absicherbar.",
           "source": "Modell"
         },
         "data": {
-          "value": 3,
-          "reason": "Segmentzahlen 2023-2025 konsistent, aber vor Umlagen; Standalone-Kosten nur geschätzt (S. 1)",
+          "value": 4,
+          "reason": "Drei Ist-Jahre konsistent, aber Segmentzahlen vor Umlagen; Standalone-Kosten nur geschätzt.",
           "source": "Modell"
         }
       },
       "key_figures": [
-        "Umsatz 2025: 72,1 Mio. €, EBITDA-Marge 16,0 % vor Umlagen (S. 1)",
-        "Rund 70 % Umsatz aus mehrjährigen Wartungsverträgen, größter Kunde 4 % (S. 1)",
-        "EBITDA 2025 nach Standalone-Kosten: rund 9,7 Mio. € (berechnet: 11,5 – 1,8) (S. 1)"
+        "Umsatz 2025: 72,1 Mio. €, EBITDA 11,5 Mio. € (Marge 16,0 %) (S. 1)",
+        "Rund 70 % Umsatz aus mehrjährigen Wartungsverträgen, über 2.500 Kunden, größter Kunde 4 % (S. 1)",
+        "Investitionen rund 1,2 Mio. € p. a. (S. 1)"
       ],
-      "valuation": "6,5x EBITDA 2025, EV rund 74,8 Mio. €, schulden- und barmittelfrei; nach Standalone-Kosten 7,7x laut Code (S. 1)",
-      "growth_story": "Organisch rund 6 % p. a. aus Serviceverträgen, dazu drei Zukaufkandidaten mit rund 2,5 Mio. € EBITDA bei 5–6x.",
-      "return_view": "Das Dokument nennt keine Renditezusage. Der Code rechnet ohne Kredit 1,9x und 13 % IRR (Basis- und Planfall gleich) gegen 12 % Maßstab. Der Free Cashflow im Jahr 1 liegt bei 9 % des Eigenkapitals, mit Kredit (3,5x) bei 19 % IRR. Die Annahmen sind vorsichtig: 6 % Wachstum entspricht der Historie, der Exit-Multiple ist gleich dem Einstieg. Die Zukäufe sind nicht eingerechnet und wären zusätzlicher Upside.",
-      "pro": "Resilientes, wiederkehrendes Servicegeschäft mit breiter Kundenbasis und konstant rund 16 % Marge über drei Jahre (S. 1).",
-      "contra": "Das EBITDA ist ein Segmentwert vor Umlagen. Die Standalone-Kosten von rund 1,8 Mio. € p. a. sind nur geschätzt und senken das EBITDA um rund 16 % (berechnet) (S. 1).",
+      "valuation": "6,5x EBITDA 2025, Enterprise Value rund 74,8 Mio. €, cash- und schuldenfrei (S. 1); nach Standalone-Kosten 7,7x laut Code",
+      "growth_story": "Organisch rund 6 % p. a. durch Serviceverträge, zusätzlich drei identifizierte Zukäufe mit rund 2,5 Mio. € EBITDA zu 5–6x (S. 1).",
+      "return_view": "Der Teaser nennt keine Renditezusage. Der Code rechnet ohne Kredit 1,9x und 13 % IRR bei 6 % Wachstum und gleichem Exit-Multiple; der freie Cashflow liegt im Jahr 1 bei 9 % des Eigenkapitals. Mit Kredit (3,5x EBITDA) sind es 19 % IRR. Die 6 % Wachstum passen zur Historie (Umsatz 64,0 auf 72,1 Mio. €, S. 1). Zukäufe sind als Zusatz nicht eingerechnet.",
+      "pro": "Resiliente, wiederkehrende Umsätze (rund 70 % Verträge) mit stabil 16 % Marge und breiter Kundenbasis über drei Jahre (S. 1).",
+      "contra": "Das berichtete EBITDA von 11,5 Mio. € ist vor Konzernumlagen; Standalone-Kosten von rund 1,8 Mio. € senken es auf 9,7 Mio. € und heben den Multiple von 6,5x auf 7,7x (berechnet) (S. 1).",
       "warnings": [
-        "Der Verkäufer nennt 6,5x auf das Segment-EBITDA. Auf das EBITDA nach Standalone-Kosten sind es 7,7x laut Code (S. 1).",
-        "Die Marge von 16 % ist vor Konzernumlagen. Ob weitere Dis-Synergien anfallen, etwa bei Einkauf, Marke oder Konzernverträgen, ist nicht genannt (S. 1).",
-        "Die TSA gilt bis zu 18 Monate. Das Risiko liegt in der IT-Trennung und im Aufbau eigener Funktionen (S. 1).",
-        "Die Zukaufkandidaten sind nur identifiziert, nicht verhandelt. Die Multiples von 5–6x sind eine Indikation (S. 1)."
+        "Das Segment-EBITDA ist vor Konzernumlagen, die Marge von 16 % ist deshalb nicht standalone-fähig (S. 1).",
+        "Standalone-Kosten von 1,8 Mio. € sind nur geschätzt, Einmalkosten der Abspaltung und Trennung sind nicht genannt (S. 1).",
+        "Das TSA läuft höchstens 18 Monate; danach steigen Kosten und Umsetzungsrisiko für IT und Finanzen (S. 1).",
+        "Die Zukaufkandidaten sind nur Indikation, ohne Preisverhandlung oder Zusage (S. 1).",
+        "Der Verkäufer trennt sich als Kerngeschäfts-Fokus, die Qualität der Service-Verträge ist nicht belegt (Laufzeiten, Kündigungsquote nicht genannt) (S. 1)."
       ],
-      "next_question": "Wie hoch ist das EBITDA nach allen Standalone- und Dis-Synergie-Kosten, belegt durch ein Carve-out-Financial-Statement, und wie stabil sind die Verträge nach dem Eigentümerwechsel (Change-of-Control, Laufzeiten)?",
-      "investment_case": "Ein wiederkehrendes, breit gestreutes Servicegeschäft mit stabiler Marge erreicht auch nach Standalone-Kosten und ohne Kredit rund 13 % IRR, mit Zukäufen und Kredit mehr. Schiefgehen kann es bei höheren Trennungskosten, Vertragsverlusten beim Eigentümerwechsel oder einem Wechsel im dreiköpfigen Management. Trotzdem lohnt die Prüfung, weil der Preis unter der Preisgrenze von 8,4x liegt und die Zukäufe im fragmentierten Markt zusätzlichen Spielraum geben.",
+      "next_question": "Wie hoch sind die tatsächlichen Standalone- und Einmalkosten der Abspaltung, und welche Laufzeiten und Kündigungsquoten haben die Wartungsverträge?",
+      "investment_case": "Ein stabiles, wiederkehrendes Servicegeschäft mit 16 % Marge, breiter Kundenbasis und geringem Investitionsbedarf erreicht auch ohne Kredit rund 13 % IRR bei einem Preis innerhalb der Preisgrenze. Schiefgehen kann der Carve-out: höhere Standalone- und Einmalkosten, ein Wechsel der Kunden oder des Managements nach dem TSA. Zukäufe zu 5–6x EBITDA wären zusätzlicher Wertzuwachs und der Cashflow von rund 9 % trägt auch ohne Exit.",
       "identity_guess": "",
+      "criteria_checks": [
+        {
+          "name": "Region",
+          "status": "erfüllt",
+          "note": "Standorte in Deutschland und Österreich (S. 1)"
+        },
+        {
+          "name": "Größe",
+          "status": "erfüllt",
+          "note": "Umsatz 72,1 Mio. €, EBITDA 11,5 Mio. € (S. 1)"
+        },
+        {
+          "name": "Eigenkapital",
+          "status": "nicht erfüllt",
+          "note": "Ticket 74,8 Mio. € für 100 %, ohne Akquisitionsfinanzierung (Renditerechnung)"
+        },
+        {
+          "name": "Marge",
+          "status": "erfüllt",
+          "note": "Berichtete EBITDA-Marge 16,0 % im Jahr 2025 (S. 1)"
+        },
+        {
+          "name": "Branche",
+          "status": "erfüllt",
+          "note": "Industrieller Pumpenservice, B2B-Dienstleistung (S. 1)"
+        },
+        {
+          "name": "Beteiligung",
+          "status": "erfüllt",
+          "note": "Verkauf von 100 % der Sparte (S. 1)"
+        },
+        {
+          "name": "Preis",
+          "status": "erfüllt",
+          "note": "Einstieg 7,7x EBITDA nach Standalone-Kosten, innerhalb 5–8x (Renditerechnung)"
+        },
+        {
+          "name": "Kunden",
+          "status": "erfüllt",
+          "note": "Größter Kunde 4 % des Umsatzes (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "erfüllt",
+          "note": "Industriekunden B2B, kein Ausschlussbereich erkennbar (S. 1)"
+        }
+      ],
       "unverified_numbers": [],
       "returns": {
         "applicable": true,
@@ -395,6 +433,7 @@
         },
         "cash_yield": 0.0904955920224753,
         "target_irr": 0.12,
+        "no_credit_irr": 0.1323539289339255,
         "credit_irr": 0.1946095110268793,
         "credit_leverage": 3.5,
         "max_entry_multiple": 8.36719355536934
@@ -421,112 +460,162 @@
         "new_money": 0.0,
         "capex": 1.2
       },
-      "rank": 4,
+      "rank": 3,
       "error": ""
     },
     {
-      "file": "A04_Projekt_Sonnenhang.pdf",
-      "project": "Projekt Sonnenhang",
+      "file": "A08_Projekt_Lakeshore.pdf",
+      "project": "Projekt Lakeshore",
       "deal_type": "Direktbeteiligung",
-      "country": "Deutschland",
-      "sector": "Technische Kunststoffspritzgussteile (Automotive)",
-      "revenue": 64.8,
-      "ticket": 37.0,
-      "decision_reason": "Preis passt (6,5x, Grenze 8,2x), aber 46 % Umsatz bei einem Kunden mit Vertrag nur bis Ende 2027 (S. 1).",
-      "decision": "Prüfen",
-      "score": 3.5,
+      "country": "USA",
+      "sector": "Industriedistribution (MRO)",
+      "revenue": 72.0,
+      "ticket": 28.4,
+      "decision_reason": "Solide Marge 13,1 % mit stetigem Wachstum, Preis 7,0x klar unter Preisgrenze 8,9x, IRR ohne Kredit 17 % (S. 1).",
+      "decision": "Starkes Interesse",
+      "score": 3.8,
       "scores": {
         "quality": {
-          "value": 3,
-          "reason": "Marge stabil über 12 %, aber Top-3 71 % und Kunde 46 %.",
+          "value": 4,
+          "reason": "EBITDA-Marge 13,1 % (S. 1), Umsatz seit 2023 stetig steigend, über 3.000 Kunden; Wiederkehr nicht belegt.",
           "source": "Modell"
         },
         "price": {
           "value": 5,
-          "reason": "Preisgrenze 8,2x, verlangt 6,5x (Puffer 27 %)",
+          "reason": "Preisgrenze 8,9x, verlangt 7,0x (Puffer 27 %)",
           "source": "Code"
         },
         "risk": {
-          "value": 2,
-          "reason": "Klumpenrisiko, Vertragsablauf 2027, 30 % Verbrenner-Exposure, Verschuldung 14,0 Mio. €.",
+          "value": 3,
+          "reason": "Mehrheit 60 % mit Familie als Partner; Nettoverschuldung 18,5 Mio. USD (S. 1); Management unklar.",
           "source": "Modell"
         },
         "data": {
-          "value": 4,
-          "reason": "Drei Ist-Jahre konsistent, aber keine Angaben zu Capex, Cashflow, Bereinigungen.",
+          "value": 3,
+          "reason": "Ist-Zahlen 2023–2025 konsistent, aber nur Eckdaten; keine Cashflow-, Capex- oder Kundendaten.",
           "source": "Modell"
         }
       },
       "key_figures": [
-        "Umsatz 2025: 64,8 Mio. €, EBITDA 7,9 Mio. € (12,2 %) (S. 1)",
-        "Größter Kunde rund 46 %, Top 3 71 % des Umsatzes (S. 1)",
-        "Nettofinanzverschuldung 14,0 Mio. € zum 31.12.2025 (S. 1)"
+        "Umsatz 2025: 72,0 Mio. USD, 2023–2025 rund 6 % p. a. (berechnet) (S. 1)",
+        "EBITDA 2025: 9,4 Mio. USD, Marge 13,1 % (S. 1)",
+        "Nettofinanzverschuldung 18,5 Mio. USD, rund 2,0x EBITDA (berechnet) (S. 1)"
       ],
-      "valuation": "6,5x EBITDA 2025, Enterprise Value rund 51 Mio. € (S. 1)",
-      "growth_story": "Laut Teaser stabiles Wachstum mit dem strategischen Partner; Plan 2027–2028 mit Umsatz bis 73,0 Mio. € (S. 1).",
-      "return_view": "Der Teaser nennt kein Renditeversprechen. Code: Basisfall 2,0x und IRR 15 % bei 4 % Wachstum, Planfall IRR 17 %, ohne Kredit über 12 %. Mit Kredit (3,5x) IRR 20 %. Die Rendite hängt nicht am Hebel. Die Annahme des Exit-Multiples von 6,5x ist bei 46 % Kundenanteil und Automotive-Exposure aber ambitioniert, wenn der Rahmenvertrag nicht verlängert wird.",
-      "pro": "Stabile EBITDA-Marge von rund 12 % über drei Ist-Jahre bei moderatem Preis von 6,5x, klar unter der Preisgrenze von 8,2x (S. 1).",
-      "contra": "Rund 46 % des Umsatzes hängen an einem Kunden, dessen Rahmenvertrag Ende 2027 ausläuft, die Top 3 stehen für 71 % (S. 1).",
+      "valuation": "7,0x EBITDA 2025, Eigenkapitalbedarf für 60 % rund 28 Mio. USD (S. 1)",
+      "growth_story": "Organisches Wachstum durch Reshoring der US-Industrie und Zukäufe in einem fragmentierten Markt laut Teaser.",
+      "return_view": "Das Dokument nennt kein Renditeversprechen. Der Code rechnet ohne Kredit 2,2x und 17 % IRR bei 6 % Wachstum p. a. Das entspricht der Historie (rund 6 % Umsatzwachstum) und dem Plan. Der freie Cashflow im Jahr 1 liegt bei 11 % des Eigenkapitals, die Rendite trägt sich also auch über Ausschüttungen. Die Preisgrenze liegt bei 8,9x, der Preis liegt klar darunter. Der Kredit (3,5x) hebt den IRR nur auf 20 %, die Rendite hängt also nicht vom Hebel ab. Zukäufe sind nicht eingerechnet und wären zusätzlicher Wert.",
+      "pro": "Preis 7,0x liegt klar unter der Preisgrenze von 8,9x, und die Marge steigt stetig von 12,7 % auf 13,1 % (S. 1).",
+      "contra": "Kundenstruktur, Wiederkehr, Lieferanten und Management sind nicht belegt; die Marge könnte durch Rohstoffpreise und Konjunktur schwanken (S. 1).",
       "warnings": [
-        "Das Highlight \"Stabiles Wachstum\" ist schwach belegt: Die Marge sinkt leicht von 12,5 % auf 12,2 % (2023–2025), 2026e liegt bei 12,1 % (S. 1).",
-        "Rund 30 % des Umsatzes hängen an Verbrennerkomponenten, Risiko durch Technologiewandel (S. 1).",
-        "Die EBITDA-Marge liegt in einer kapitalintensiven Branche, der Cashflow nach Investitionen ist nicht belegt, Capex nicht genannt (S. 1).",
-        "Der Finanzinvestor hält seit 2019 und verkauft 100 %, Verkaufsmotiv und Vendor-Rolle sind nicht genannt (S. 1).",
-        "Die Marge 2027p–2028p (12,4 % und 12,6 %) steigt nach einem Rückgang wieder an und ist nicht hergeleitet (S. 1)."
+        "Reshoring ist laut Teaser ein Treiber, aber nicht belegt; Konjunkturabhängigkeit der Industrie nicht quantifiziert (S. 1).",
+        "Größter Kunde, Top-3-Anteil und Vertragslaufzeiten fehlen; 'breite Kundenbasis' ist nur eine Aussage (S. 1).",
+        "Capex, Working Capital und freier Cashflow sind im Dokument nicht genannt (S. 1).",
+        "Der Verkauf durch die Gründerfamilie ist nicht begründet; Rolle der Familie nach dem Verkauf und Managementnachfolge sind offen (S. 1).",
+        "Die Marge ist laut Teaser stabil, doch Lieferantenabhängigkeit und Preisweitergabe (Zölle) sind nicht belegt (S. 1)."
       ],
-      "next_question": "Wie sind Verlängerung, Preise und Laufzeit des Rahmenvertrags mit dem Hauptkunden (46 %) über 2027 hinaus gesichert, und wie hoch ist der Capex?",
-      "investment_case": "Solide, profitable Zulieferfirma mit stabiler Marge von rund 12 % und moderatem Einstiegspreis von 6,5x, der laut Code im Basisfall 15 % IRR ohne Kredit bringt. Schiefgehen kann vor allem der Verlust oder die Neuverhandlung des Hauptkunden-Vertrags (Ende 2027) sowie der Rückgang von Verbrennerteilen. Trotzdem lohnt eine Prüfung, weil der Preis Puffer bis 8,2x lässt und sich das Kundenrisiko über Vertragsunterlagen, Preisabschlag oder Earn-out klären lässt.",
+      "next_question": "Wie sehen Kundenkonzentration (Top 3), Lieferantenabhängigkeit, Capex und Working Capital aus, und bleibt die Gründerfamilie im Management mit Schutzrechten für die Minderheit?",
+      "investment_case": "Ein profitabler MRO-Distributor mit 13 % Marge und stetigem Wachstum, der zu 7,0x unter der Preisgrenze angeboten wird und ohne Kredit 17 % IRR plus rund 11 % Cashflow-Rendite im ersten Jahr verspricht. Schiefgehen kann es bei Kundenklumpen, Margendruck durch Lieferanten oder Zölle, Konjunktur und fehlender Nachfolge im Management. Trotzdem lohnt die Prüfung, weil die Rendite auch ohne Kredit und ohne Zukäufe über 12 % liegt.",
       "identity_guess": "",
-      "unverified_numbers": [],
+      "criteria_checks": [
+        {
+          "name": "Region",
+          "status": "nicht erfüllt",
+          "note": "Sitz in Ohio, USA; Kriterium verlangt DACH (S. 1)"
+        },
+        {
+          "name": "Größe",
+          "status": "erfüllt",
+          "note": "Umsatz 72,0 Mio. USD, EBITDA 9,4 Mio. USD (S. 1)"
+        },
+        {
+          "name": "Eigenkapital",
+          "status": "erfüllt",
+          "note": "Ticket 28,4 Mio. USD laut Renditerechnung, innerhalb 5–30 Mio. (S. 1)"
+        },
+        {
+          "name": "Marge",
+          "status": "erfüllt",
+          "note": "Berichtete EBITDA-Marge 2025: 13,1 % (S. 1)"
+        },
+        {
+          "name": "Branche",
+          "status": "erfüllt",
+          "note": "Industriedistributor für MRO-Teile, Industriebezug (S. 1)"
+        },
+        {
+          "name": "Beteiligung",
+          "status": "erfüllt",
+          "note": "Mehrheit von 60 % wird verkauft (S. 1)"
+        },
+        {
+          "name": "Preis",
+          "status": "erfüllt",
+          "note": "7,0x EBITDA 2025, innerhalb 5–8x (S. 1)"
+        },
+        {
+          "name": "Kunden",
+          "status": "unklar",
+          "note": "Über 3.000 Kunden, größter Kunde nicht genannt (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "unklar",
+          "note": "Kein Ausschluss erkennbar; B2C-Anteil und Sanierungsfall-Status nicht ausdrücklich genannt (S. 1)"
+        }
+      ],
+      "unverified_numbers": [
+        "13"
+      ],
       "returns": {
         "applicable": true,
         "reason": "",
-        "currency": "EUR",
+        "currency": "USD",
         "leverage": 0.0,
-        "entry_multiple": 6.455696202531645,
-        "exit_multiple": 6.455696202531645,
-        "equity_ticket": 37.0,
-        "stake": 1.0,
-        "debt_at_entry": 14.0,
+        "entry_multiple": 6.999999999999999,
+        "exit_multiple": 6.999999999999999,
+        "equity_ticket": 28.38,
+        "stake": 0.6,
+        "debt_at_entry": 18.5,
         "base": {
-          "growth": 0.040284471104859776,
-          "moic": 2.0285154384854813,
-          "irr": 0.151955396127603
+          "growth": 0.05697579440568701,
+          "moic": 2.1509144803589417,
+          "irr": 0.16553314587913204
         },
         "plan": {
-          "growth": 0.05209166181989744,
-          "moic": 2.153588545620963,
-          "irr": 0.16582280527510185
+          "growth": 0.05697579440568701,
+          "moic": 2.1509144803589417,
+          "irr": 0.16553314587913204
         },
-        "cash_yield": 0.12173331534059055,
+        "cash_yield": 0.1133758445660905,
         "target_irr": 0.12,
-        "credit_irr": 0.1988760077370908,
-        "credit_leverage": 3.5,
-        "max_entry_multiple": 8.230658095792023
+        "no_credit_irr": 0.16553314587913204,
+        "credit_irr": 0.20477881626953387,
+        "credit_leverage": 3.4999999999999996,
+        "max_entry_multiple": 8.858044624645117
       },
       "deal_inputs": {
         "applicable": true,
         "reason": "",
         "structure": "Anteilskauf",
-        "currency": "EUR",
-        "enterprise_value": 51.0,
-        "ebitda": 7.9,
+        "currency": "USD",
+        "enterprise_value": 65.8,
+        "ebitda": 9.4,
         "ebitda_history": [
-          7.3,
-          7.6,
-          7.9
+          8.1,
+          8.8,
+          9.4
         ],
         "ebitda_plan": [
-          8.0,
-          8.6,
-          9.2
+          9.9,
+          10.5,
+          11.1
         ],
-        "net_debt": 14.0,
-        "stake": 1.0,
+        "net_debt": 18.5,
+        "stake": 0.6,
         "new_money": 0.0,
         "capex": null
       },
-      "rank": 5,
+      "rank": 4,
       "error": ""
     },
     {
@@ -537,13 +626,13 @@
       "sector": "Orthopädische Hilfsmittel (Medizintechnik)",
       "revenue": 19.2,
       "ticket": 28.7,
-      "decision_reason": "Solide Zahlen und fairer Preis, aber Gründer als alleinige Schlüsselperson mit zwölf Top-Kunden, schnellem Rückzug und MDR-Rezertifizierung für 38 % des Umsatzes (S. 1).",
+      "decision_reason": "Solide, margenstarke Substanz und fairer Preis, aber Gründer als Schlüsselperson (alle 12 Top-Kunden) will zügig raus; MDR-Rezertifizierung offen (S. 1).",
       "decision": "Prüfen",
       "score": 3.2,
       "scores": {
         "quality": {
           "value": 4,
-          "reason": "EBITDA-Marge rund 21 % berichtet, testiertes Wachstum 2023–2025, aber Kundenstruktur und Konzentration unklar (S. 1).",
+          "reason": "Marge 21,4 % berichtet, Wachstum 2023–25 belegt; Kundenstruktur und MDR-Risiko bremsen.",
           "source": "Modell"
         },
         "price": {
@@ -553,34 +642,82 @@
         },
         "risk": {
           "value": 2,
-          "reason": "Gründer ist Alleingeschäftsführer, Key-Account-Träger, geht in sechs Monaten; MDR-Risiko (S. 1).",
+          "reason": "Gründer als alleiniger GF hält Entwicklung und Key Accounts; MDR betrifft 38 % Umsatz.",
           "source": "Modell"
         },
         "data": {
           "value": 4,
-          "reason": "Drei Jahre testierte HGB-Ist-Zahlen, konsistent; Cashflow, Capex und Kundenzahlen fehlen (S. 1).",
+          "reason": "Ist-Zahlen 2023–2025 testiert (HGB), konsistent; Kundenzahlen und Cashflow fehlen.",
           "source": "Modell"
         }
       },
       "key_figures": [
-        "Umsatz 2025: 19,2 Mio. € (+6,7 % ggü. 2024, berechnet) (S. 1)",
-        "EBITDA 2025: 4,1 Mio. €, Marge 21,4 % (S. 1)",
-        "Bewertung 7,0x EBITDA 2025, EV rund 28,7 Mio. €, schuldenfrei (S. 1)"
+        "Umsatz 2025: 19,2 Mio. €, EBITDA 4,1 Mio. € (Marge 21,4 %) (S. 1)",
+        "Umsatzwachstum 2023–2025: 16,9 auf 19,2 Mio. € (S. 1)",
+        "Keine Finanzschulden; 120 Mitarbeiter (S. 1)"
       ],
-      "valuation": "7,0x EBITDA 2025, Enterprise Value rund 28,7 Mio. € (S. 1)",
-      "growth_story": "Laut Teaser demografisch getriebene, stabile Nachfrage mit rund 5 % Umsatzwachstum p. a. bei konstanter Marge; Zukäufe nicht genannt.",
-      "return_view": "Das Dokument nennt kein Renditeversprechen. Laut Code: Basisfall und Planfall je 1,8x und 12 % IRR ohne Kredit, also genau auf dem Maßstab von 12 %. Preisgrenze 7,2x, verlangt 7,0x, der Preis passt. Mit Kredit (3,5x EBITDA) 19 % IRR. Die Annahmen (5 % Wachstum, konstanter Multiple) sind plausibel zur Historie (Umsatz +6,7 % und +6,7 % p. a., berechnet). Die Rendite hat aber keinen Puffer für Umsatzverluste durch Gründerabgang oder MDR-Verzögerung. Der Hebel hängt an der Stabilität des Cashflows.",
-      "pro": "Profitables, schuldenfreies Geschäft mit stabiler Marge von rund 21 % und testierten Zahlen 2023–2025 zu einem Preis unter der Preisgrenze (S. 1).",
-      "contra": "Der Gründer hält Produktentwicklung und die zwölf größten Kunden persönlich und will nach höchstens sechs Monaten raus, ohne zweite Führungsebene (S. 1).",
+      "valuation": "7,0x EBITDA 2025, Enterprise Value rund 28,7 Mio. € für 100 % (S. 1)",
+      "growth_story": "Demografisch getriebene Nachfrage und moderates Wachstum über bestehende Sanitätshausketten in Deutschland und Österreich; keine Zukäufe oder Expansion genannt.",
+      "return_view": "Der Teaser nennt kein Renditeversprechen. Laut Code: Basisfall und Planfall je 5 % Wachstum, 1,8x, IRR 12 % ohne Kredit, freier Cashflow Jahr 1 rund 10 % des Eigenkapitals. Preisgrenze 7,2x, verlangt 7,0x, der Preis passt. Mit Kredit (3,5x) IRR 19 %, das Kreditergebnis ist nicht tragend. Die Annahmen wirken plausibel, da Wachstum von rund 6,6 % p. a. historisch (berechnet) vorsichtig angesetzt ist. Rendite kommt je zur Hälfte aus Ausschüttung und Wertzuwachs und hängt an Kundenbindung nach Gründerabgang.",
+      "pro": "Stabile, testierte EBITDA-Marge um 21 % bei Schuldenfreiheit und Preis von 7,0x innerhalb der Preisgrenze von 7,2x (S. 1).",
+      "contra": "Der Gründer (61) betreut als alleiniger Geschäftsführer persönlich die zwölf größten Kunden und will zügig raus, Übergang nur bis zu sechs Monate (S. 1).",
       "warnings": [
-        "MDR-Rezertifizierung für Produktlinien mit rund 38 % des Umsatzes erst 2027 vorgesehen; bei Verzögerung droht Vertriebsstopp, der Plan enthält dazu keine Aussage (S. 1).",
-        "Highlight „stabile Nachfrage“ und „starke Marke“ sind unbelegt; Kundenkonzentration über Sanitätshausketten nicht quantifiziert (S. 1).",
-        "Capex, Working Capital und Zertifizierungskosten nicht genannt; EBITDA ist nicht Cashflow, und MDR-Kosten fehlen im Plan sichtbar (S. 1).",
-        "Übergangsphase von nur sechs Monaten reicht kaum, um Key-Account-Beziehungen zu übertragen (S. 1)."
+        "Keine zweite Führungsebene genannt; Produktentwicklung und Key-Account-Vertrieb hängen an einer Person (S. 1).",
+        "MDR-Rezertifizierung für Produktlinien mit rund 38 % des Umsatzes erst 2027; Kosten, Dauer und Ausgang nicht genannt, im Plan nicht erkennbar berücksichtigt (S. 1).",
+        "Vertrieb über Sanitätshausketten: Abnehmerkonzentration und Einkaufsmacht nicht quantifiziert, größter Kunde nicht genannt (S. 1).",
+        "Highlights 'Starke Marke' und 'stabile Nachfrage' ohne Beleg; Plan-Marge konstant 21,4 % ohne Kosten für MDR oder Ersatz des Gründers (S. 1).",
+        "Capex, Working Capital und Cashflow nicht genannt, der freie Cashflow ist nicht belegt (S. 1)."
       ],
-      "next_question": "Wie viel Umsatz entfällt auf die zwölf größten Kunden und die Top 3, und wie wird deren Übergang vom Gründer gesichert (Earn-out, längere Übergabe, Management-Aufbau)?",
-      "investment_case": "Ein schuldenfreier, profitabler Medizinprodukte-Hersteller mit stabiler Marge und testierten Zahlen wird zu einem Preis nahe 12 % IRR ohne Kredit angeboten. Es kann schiefgehen, wenn Kunden nach dem Gründerabgang abspringen oder die MDR-Rezertifizierung für 38 % des Umsatzes verzögert oder teuer wird. Trotzdem lohnt die Prüfung: Mit Earn-out, Verkäuferdarlehen oder längerer Übergabe und einem Preisnachlass in Richtung MDR-Risiko ließe sich das Schlüsselpersonenrisiko absichern.",
+      "next_question": "Wie sind Umsatzanteile der zwölf größten Kunden und der Stand der MDR-Rezertifizierung (Kosten, Zeitplan, Risiko), und kann der Gründer per Earn-out oder längerer Beteiligung gebunden werden?",
+      "investment_case": "Ertragsstarker, schuldenfreier Nischenhersteller mit stabilem Wachstum und fairem Preis (7,0x), der ohne Kredit rund 12 % IRR und rund 10 % Cashflow-Rendite im ersten Jahr erreicht. Es kann schiefgehen, wenn Top-Kunden nach dem Gründerabgang abspringen oder die MDR-Rezertifizierung für 38 % des Umsatzes scheitert oder teuer wird. Trotzdem lohnt die Prüfung, weil sich beides über Earn-out, längeren Übergang, Management-Aufbau und Kaufpreismechanik absichern lässt.",
       "identity_guess": "",
+      "criteria_checks": [
+        {
+          "name": "Region",
+          "status": "erfüllt",
+          "note": "Sitz in Bayern, Vertrieb in Deutschland und Österreich (S. 1)"
+        },
+        {
+          "name": "Größe",
+          "status": "erfüllt",
+          "note": "Umsatz 19,2 Mio. €, EBITDA 4,1 Mio. € in 2025 (S. 1)"
+        },
+        {
+          "name": "Eigenkapital",
+          "status": "erfüllt",
+          "note": "Ticket 28,7 Mio. € für 100 %, schuldenfrei (S. 1)"
+        },
+        {
+          "name": "Marge",
+          "status": "erfüllt",
+          "note": "Berichtete EBITDA-Marge 2025: 21,4 % (S. 1)"
+        },
+        {
+          "name": "Branche",
+          "status": "erfüllt",
+          "note": "Hersteller orthopädischer Hilfsmittel, Medizintechnik (S. 1)"
+        },
+        {
+          "name": "Beteiligung",
+          "status": "erfüllt",
+          "note": "Verkauf von 100 % der Anteile (S. 1)"
+        },
+        {
+          "name": "Preis",
+          "status": "erfüllt",
+          "note": "7,0x EBITDA 2025 (S. 1)"
+        },
+        {
+          "name": "Kunden",
+          "status": "unklar",
+          "note": "Größter Kunde nicht genannt; Gründer betreut zwölf größte Kunden (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "unklar",
+          "note": "Vertrieb über Sanitätshausketten, B2C nicht ausdrücklich ausgeschlossen; kein Sanierungsfall (S. 1)"
+        }
+      ],
       "unverified_numbers": [],
       "returns": {
         "applicable": true,
@@ -604,6 +741,7 @@
         },
         "cash_yield": 0.09531329486293633,
         "target_irr": 0.12,
+        "no_credit_irr": 0.12207061149142828,
         "credit_irr": 0.18898619613167011,
         "credit_leverage": 3.5,
         "max_entry_multiple": 7.225876589905056
@@ -630,129 +768,176 @@
         "new_money": 0.0,
         "capex": null
       },
-      "rank": 6,
+      "rank": 5,
       "error": ""
     },
     {
-      "file": "A10_Projekt_Grossglockner.pdf",
-      "project": "Projekt Großglockner",
+      "file": "A04_Projekt_Sonnenhang.pdf",
+      "project": "Projekt Sonnenhang",
       "deal_type": "Direktbeteiligung",
-      "country": "Österreich",
-      "sector": "Kontraktlogistik",
-      "revenue": 480.0,
-      "ticket": 200.0,
-      "decision_reason": "Solides, wachsendes Geschäft, aber Rendite ohne Kredit nur an der 12-%-Grenze; Kundenstruktur und Cashflow nach Investitionen offen (S. 1).",
+      "country": "Deutschland",
+      "sector": "Technische Kunststoffspritzgussteile (Automotive)",
+      "revenue": 64.8,
+      "ticket": 37.0,
+      "decision_reason": "Preis passt, aber 46 % Umsatz bei einem Kunden mit Vertragsende 2027 und 71 % Top-3 können den Deal kippen (S. 1).",
       "decision": "Prüfen",
-      "score": 3.0,
+      "score": 3.2,
       "scores": {
         "quality": {
           "value": 3,
-          "reason": "Marge rund 10,8 % und Wachstum belegt, aber Kundenstruktur und Vertragslaufzeiten ungeprüft.",
+          "reason": "Marge über 10 % und Wachstum belegt, aber starke Kundenabhängigkeit und Verbrenner-Anteil.",
           "source": "Modell"
         },
         "price": {
-          "value": 3,
-          "reason": "Preisgrenze 9,0x, verlangt 9,0x (darüber 0 %)",
+          "value": 5,
+          "reason": "Preisgrenze 8,2x, verlangt 6,5x (Puffer 27 %)",
           "source": "Code"
         },
         "risk": {
-          "value": 3,
-          "reason": "Familienführung, Verkäuferrolle offen; Nettoverschuldung 2,6x EBITDA (berechnet); Schutzrechte als Mehrheitseigner möglich.",
+          "value": 2,
+          "reason": "Größter Kunde 46 %, Vertrag bis Ende 2027, Top-3 71 %, 30 % Verbrenner.",
           "source": "Modell"
         },
         "data": {
           "value": 3,
-          "reason": "Nur drei Ist-Jahre als Kennzahlen, kein Capex, keine Cashflow-Zahlen, Plan teils ungeprüft.",
+          "reason": "Ist-Zahlen 2023–2025 konsistent, aber nur Kurzübersicht; kein Capex, keine Cashflow-Angaben.",
           "source": "Modell"
         }
       },
       "key_figures": [
-        "Umsatz 2025: 480 Mio. €, +5,5 % ggü. 2024 (berechnet) (S. 1)",
-        "EBITDA 2025: 52 Mio. €, Marge 10,8 % (S. 1)",
-        "Nettofinanzverschuldung 31.12.2025: 135 Mio. € (S. 1)"
+        "EBITDA 2025 7,9 Mio. € bei 12,2 % Marge, Umsatz 64,8 Mio. € (S. 1)",
+        "Größter Kunde rund 46 % des Umsatzes, Top-3 71 %, Rahmenvertrag bis Ende 2027 (S. 1)",
+        "Nettofinanzverschuldung 14,0 Mio. € zum 31.12.2025 (S. 1)"
       ],
-      "valuation": "9,0x EBITDA 2025, Enterprise Value 468 Mio. €, Eigenkapitalbedarf rund 200 Mio. € für 60 % (S. 1)",
-      "growth_story": "Organisches Wachstum von rund 5 % p. a. durch Vertragsbindung und Expansion in Osteuropa laut Teaser (S. 1).",
-      "return_view": "Der Teaser nennt keine Renditezusage. Der Code rechnet ohne Kredit im Basisfall 1,8x und 12 % IRR, also genau am Maßstab. Der Plan liefert keinen Mehrwert, denn Basis- und Planfall sind gleich (je 5 % Wachstum). Der Exit-Multiple ist auf 8,0x gedeckelt, der Einstieg liegt bei 9,0x. Mit Kredit (3,5x EBITDA) steigt der IRR nur auf 13 %, der Hebel hilft kaum. Der freie Cashflow im Jahr 1 liegt bei 8 % des Eigenkapitals. Mögliche Zukäufe in Osteuropa sind nicht eingerechnet und wären zusätzlicher Wert.",
-      "pro": "Stetiges Wachstum und leicht steigende berichtete EBITDA-Marge von 10,4 % auf 10,8 % über drei Jahre bei Verträgen von durchschnittlich 5 Jahren laut Teaser (S. 1).",
-      "contra": "Preis von 9,0x liegt bei Exit von 8,0x gerade an der 12-%-Grenze, ohne Puffer für Fehlentwicklungen (S. 1).",
+      "valuation": "6,5x EBITDA 2025, Enterprise Value rund 51 Mio. € (S. 1)",
+      "growth_story": "Moderates Umsatzwachstum von 66,0 auf 73,0 Mio. € bis 2028 laut Plan bei stabiler Marge um 12 % (S. 1).",
+      "return_view": "Das Dokument nennt keine Renditezusage. Der Code rechnet im Basisfall mit 4 % Wachstum auf 2,0x und 15 % IRR ohne Kredit, im Planfall 2,2x und 17 %. Der freie Cashflow im Jahr 1 liegt bei 12 % des Eigenkapitals. Die Preisgrenze liegt bei 8,2x, verlangt sind 6,5x. Die Annahmen wirken mit Wachstum von 4–5 % plausibel, da die Historie rund 5 % p. a. zeigt (S. 1). Sie unterstellen aber den Fortbestand des Hauptkunden, und das Exit-Multiple von 6,5x ist bei dieser Konzentration nicht gesichert. Die Rendite ist ohne Kredit tragfähig; der Kredit (IRR 20 %) ist nur ein Zusatz.",
+      "pro": "Preis von 6,5x EBITDA liegt klar unter der Preisgrenze von 8,2x, bei 15 % IRR ohne Kredit und stabiler Marge von rund 12 % (S. 1).",
+      "contra": "Der Rahmenvertrag mit dem Kunden für 46 % des Umsatzes läuft Ende 2027 aus; ein Verlust oder Preisdruck würde EBITDA und Wert stark treffen (S. 1).",
       "warnings": [
-        "Behauptung \"starke Cash-Generierung\" ohne Capex, Working Capital oder Cashflow-Zahlen belegt (S. 1).",
-        "Logistik ist kapitalintensiv und margenschwach; EBITDA ohne Leasing- und Capex-Angaben aussagekräftig nur begrenzt (S. 1).",
-        "Keine Angaben zu Kundenkonzentration, Top-Kunden oder Vertragsverlängerungen trotz \"hoher Vertragsbindung\" (S. 1).",
-        "Familiengeführt: Rolle der Verkäufer nach dem Verkauf und zweite Führungsebene nicht genannt (S. 1).",
-        "Expansion in Osteuropa als Wachstumstreiber ohne Herleitung oder Zahlen (S. 1)."
+        "Die Highlights sprechen von „Wachstum und soliden Margen trotz schwierigem Markt“, die Marge sinkt aber leicht von 12,5 % auf 12,2 % (S. 1).",
+        "Rund 30 % des Umsatzes hängen an Verbrennerkomponenten und sind einem Technologiewandel ausgesetzt (S. 1).",
+        "Finanzinvestor hält seit 2019 und verkauft 100 %, daher Exit-Druck möglich; Gründe und Management-Verbleib nicht genannt (S. 1).",
+        "Capex, Cashflow und Konditionen der Kundenverträge sind nicht genannt; der Werkzeugbau und die Maschinenparks könnten hohen Investitionsbedarf bedeuten (S. 1)."
       ],
-      "next_question": "Ist der Verkäufer bei einem Preis unter 9,0x gesprächsbereit, und wie hoch sind Capex, Leasing und die Top-3-Kundenanteile?",
-      "investment_case": "Marktführer mit 3.400 Mitarbeitern, langen Verträgen und stabil steigender Marge bietet planbares Wachstum und rund 12 % IRR ohne Kredit. Risiken sind Capex- und Leasingbelastung, Kundenkonzentration, Abhängigkeit von der Familie und ein Preis ohne Sicherheitsmarge. Eine Prüfung lohnt, wenn der Preis verhandelbar ist und der Cashflow nach Investitionen die Aussage \"stark\" bestätigt.",
+      "next_question": "Wie sind Verlängerung, Preisgestaltung und Marge des Rahmenvertrags (46 % Umsatz, Ende 2027) und gibt es dazu belastbare Signale oder Nachfolgeaufträge?",
+      "investment_case": "Solider Mittelständler mit konstant rund 12 % EBITDA-Marge, zu 6,5x bewertet und bei 15 % IRR ohne Kredit unter der Preisgrenze. Es kann schiefgehen, wenn der Hauptkunde den Vertrag 2027 nicht verlängert, die Preise drückt oder der Verbrenneranteil schneller wegbricht und Capex den Cashflow belastet. Trotzdem lohnt eine vertiefte Prüfung, da die Bewertung einen Puffer bietet und Konzentration über Vertragslaufzeit, Kaufpreismechanik oder Earn-out adressierbar sein kann.",
       "identity_guess": "",
+      "criteria_checks": [
+        {
+          "name": "Region",
+          "status": "erfüllt",
+          "note": "Thüringen, Deutschland; zwei Standorte (S. 1)"
+        },
+        {
+          "name": "Größe",
+          "status": "erfüllt",
+          "note": "Umsatz 64,8 Mio. €, EBITDA 7,9 Mio. € (2025) (S. 1)"
+        },
+        {
+          "name": "Eigenkapital",
+          "status": "nicht erfüllt",
+          "note": "Ticket laut Renditerechnung 37,0 Mio. € für 100 %, über 30 Mio. € (S. 1)"
+        },
+        {
+          "name": "Marge",
+          "status": "erfüllt",
+          "note": "EBITDA-Marge 2025 berichtet 12,2 % (S. 1)"
+        },
+        {
+          "name": "Branche",
+          "status": "erfüllt",
+          "note": "Industrie: technische Kunststoffspritzgussteile, eigener Werkzeugbau (S. 1)"
+        },
+        {
+          "name": "Beteiligung",
+          "status": "erfüllt",
+          "note": "Verkauf von 100 %, also Mehrheit (S. 1)"
+        },
+        {
+          "name": "Preis",
+          "status": "erfüllt",
+          "note": "6,5x EBITDA 2025 (S. 1)"
+        },
+        {
+          "name": "Kunden",
+          "status": "nicht erfüllt",
+          "note": "Strategischer Partner rund 46 % des Umsatzes, Top-3 71 % (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "erfüllt",
+          "note": "Kein Ausschlussbereich erkennbar; B2B-Zulieferer, kein Sanierungsfall genannt (S. 1)"
+        }
+      ],
       "unverified_numbers": [],
       "returns": {
         "applicable": true,
         "reason": "",
         "currency": "EUR",
         "leverage": 0.0,
-        "entry_multiple": 9.0,
-        "exit_multiple": 8.0,
-        "equity_ticket": 199.79999999999998,
-        "stake": 0.6,
-        "debt_at_entry": 135.0,
+        "entry_multiple": 6.455696202531645,
+        "exit_multiple": 6.455696202531645,
+        "equity_ticket": 37.0,
+        "stake": 1.0,
+        "debt_at_entry": 14.0,
         "base": {
-          "growth": 0.054651149779513686,
-          "moic": 1.7532382600234666,
-          "irr": 0.11884052379558363
+          "growth": 0.040284471104859776,
+          "moic": 2.0285154384854813,
+          "irr": 0.151955396127603
         },
         "plan": {
-          "growth": 0.054651149779513686,
-          "moic": 1.7532382600234666,
-          "irr": 0.11884052379558363
+          "growth": 0.05209166181989744,
+          "moic": 2.153588545620963,
+          "irr": 0.16582280527510185
         },
-        "cash_yield": 0.08370626310868132,
+        "cash_yield": 0.12173331534059055,
         "target_irr": 0.12,
-        "credit_irr": 0.12836078987668254,
+        "no_credit_irr": 0.151955396127603,
+        "credit_irr": 0.1988760077370908,
         "credit_leverage": 3.5,
-        "max_entry_multiple": 8.966920761117763
+        "max_entry_multiple": 8.230658095792023
       },
       "deal_inputs": {
         "applicable": true,
         "reason": "",
         "structure": "Anteilskauf",
         "currency": "EUR",
-        "enterprise_value": 468.0,
-        "ebitda": 52.0,
+        "enterprise_value": 51.0,
+        "ebitda": 7.9,
         "ebitda_history": [
-          45.0,
-          48.0,
-          52.0
+          7.3,
+          7.6,
+          7.9
         ],
         "ebitda_plan": [
-          55.0,
-          58.0,
-          61.0
+          8.0,
+          8.6,
+          9.2
         ],
-        "net_debt": 135.0,
-        "stake": 0.6,
+        "net_debt": 14.0,
+        "stake": 1.0,
         "new_money": 0.0,
         "capex": null
       },
-      "rank": 7,
+      "rank": 6,
       "error": ""
     },
     {
       "file": "A03_Projekt_Bergkristall.pdf",
-      "project": "Bergkristall",
+      "project": "Projekt Bergkristall",
       "deal_type": "Direktbeteiligung",
       "country": "Schweiz",
       "sector": "Labor-Software (LIMS)",
       "revenue": 14.1,
       "ticket": 17.1,
-      "decision_reason": "Gutes, wiederkehrendes Geschäft, aber 18,8x EBITDA gegen Preisgrenze 11,9x; Basisfall nur 2 % IRR (S. 1)",
+      "decision_reason": "Gutes, profitables Geschäft, aber 18,8x EBITDA liegt weit über der Preisgrenze von 11,9x; Basisfall nur 2 % IRR (S. 1).",
       "decision": "Prüfen",
-      "score": 2.8,
+      "score": 3.0,
       "scores": {
         "quality": {
-          "value": 4,
-          "reason": "EBITDA-Marge 18,4 %, 72 % wiederkehrend, größter Kunde 6 %, Wachstum belegt (S. 1)",
+          "value": 5,
+          "reason": "EBITDA-Marge 18,4 %, 72 % wiederkehrend, größter Kunde 6 %, Wachstum 2023-25 belegt.",
           "source": "Modell"
         },
         "price": {
@@ -762,35 +947,82 @@
         },
         "risk": {
           "value": 3,
-          "reason": "CTO-Ausstieg, Minderheit von 35 % ohne genannte Schutzrechte (S. 1)",
+          "reason": "Minderheit von 35 % ohne genannte Schutzrechte; CTO-Wechsel und Cloud-Umstellung als Risiken.",
           "source": "Modell"
         },
         "data": {
           "value": 3,
-          "reason": "Ist-Zahlen 2023-2025 konsistent, aber ungeprüft, Capex und Cashflow nicht genannt (S. 1)",
+          "reason": "Ist-Zahlen nur für 3 Jahre, ungeprüft, Teaser ohne Cashflow- und Bilanzdetails.",
           "source": "Modell"
         }
       },
       "key_figures": [
-        "Umsatz 2025: 14,1 Mio. CHF, +11,9 % ggü. 2024 (berechnet) (S. 1)",
+        "Umsatz 2025: 14,1 Mio. CHF, +119 % gegenüber 2024 (berechnet) (S. 1)",
         "EBITDA 2025: 2,6 Mio. CHF, Marge 18,4 % (S. 1)",
-        "Wiederkehrender Umsatzanteil 72 %, Abwanderung unter 3 % (S. 1)"
+        "Wiederkehrender Umsatz 72 %, Abwanderung unter 3 % laut Teaser (S. 1)"
       ],
-      "valuation": "EV 49 Mio. CHF = 3,5x Umsatz 2025; 35 % für rund 17 Mio. CHF (S. 1)",
-      "growth_story": "Umstellung der Bestandskunden auf Cloud-Abonnements erhöht den wiederkehrenden Anteil und treibt Umsatz- und Margenwachstum (S. 1).",
-      "return_view": "Das Dokument nennt keine Renditezusage. Der Code rechnet im Basisfall 1,1x und 2 % IRR, im Planfall 1,2x und 3 % IRR, jeweils ohne Kredit. Das liegt weit unter 12 %. Der Exit-Multiple ist auf 8x gedeckelt, der Einstieg liegt bei 18,8x EBITDA. Wachstum von 15 bis 16 % p. a. ist bereits ambitioniert gegenüber rund 12 % in der Historie (berechnet). Die Rendite hängt am Preis, nicht an der Qualität.",
-      "pro": "Profitables, schuldenfreies Geschäft mit hohen Wechselkosten, 72 % wiederkehrenden Umsätzen und Abwanderung unter 3 % (S. 1).",
-      "contra": "Der Preis liegt bei 18,8x EBITDA, die Preisgrenze für 12 % IRR bei 11,9x; im Basisfall bleiben nur 2 % IRR (S. 1).",
+      "valuation": "EV 49 Mio. CHF = 3,5x Umsatz 2025; 35 % für rund 17 Mio. CHF; 18,8x EBITDA laut Code (S. 1)",
+      "growth_story": "Umstellung der Bestandskunden auf Cloud-Abonnements erhöht den wiederkehrenden Anteil, der Umsatz soll laut Plan auf 19,8 Mio. CHF 2028 steigen.",
+      "return_view": "Das Dokument nennt keine Renditezusage. Der Code rechnet im Basisfall 1,1x und 2 % IRR, im Planfall 1,2x und 3 % IRR. Der Exit ist bei 8x gedeckelt, der Einstieg liegt bei 18,8x. Das Wachstum von 15 % p. a. ist ambitioniert, da der Umsatz zuletzt rund 12 % wuchs (berechnet). Selbst der Planfall erreicht die 12 % nicht. Der Free Cashflow beträgt im Jahr 1 nur 4 % des Eigenkapitals. Der Preis ist der Kernpunkt, nicht die Qualität.",
+      "pro": "Profitables, schuldenfreies Geschäft mit hohen Wechselkosten, 72 % wiederkehrenden Umsätzen und breiter Kundenbasis (größter Kunde 6 %) (S. 1).",
+      "contra": "Mit 18,8x EBITDA (Preisgrenze 11,9x) ist der Preis klar zu hoch, der Basisfall bringt nur 1,1x und 2 % IRR (S. 1).",
       "warnings": [
-        "Plan 2026e bis 2028p unterstellt Wachstum von rund 12 % p. a. und steigende Marge, die Historie zeigt ähnliche Werte, die Cloud-Umstellung ist aber nicht belegt (S. 1).",
-        "Der Mitgründer und CTO (58) verkauft seine 35 % und steigt aus; der Nachfolger ist nur intern benannt, Know-how-Transfer offen (S. 1).",
-        "Minderheit von 35 % neben einem CEO mit 50 %: Schutz- und Exitrechte sind nicht genannt (S. 1).",
-        "Die Bewertung verweist auf den Umsatz (3,5x) statt auf das EBITDA; das verdeckt die hohe Ergebnisbewertung (S. 1).",
-        "Capex, Cashflow und Aktivierung von Entwicklungskosten sind nicht genannt; EBITDA kann Entwicklungskosten beschönigen (S. 1)."
+        "Der Preis wird über 3,5x Umsatz dargestellt, was die hohe EBITDA-Bewertung von 18,8x (berechnet) kaschiert (S. 1).",
+        "Der ausscheidende CTO (58, 35 %) verkauft komplett; der Nachfolger ist nur intern benannt, Know-how-Abfluss ist möglich (S. 1).",
+        "Minderheit von 35 % neben CEO mit 50 %: Schutz- und Mitspracherechte sowie Exit-Weg sind nicht genannt (S. 1).",
+        "Der Plan unterstellt steigende Margen und Wachstum von 12 % auf 15 % p. a. ohne Herleitung (S. 1).",
+        "Die Cloud-Umstellung kann kurzfristig Umsatz und Marge belasten; dazu sind keine Angaben gemacht (S. 1)."
       ],
-      "next_question": "Ist der Verkäufer zu einem Preis nahe 11,9x EBITDA (rund 31 Mio. CHF EV, berechnet) gesprächsbereit, und welche Minderheitsschutzrechte gibt es?",
-      "investment_case": "Ein profitabler, schuldenfreier LIMS-Anbieter mit hohen Wechselkosten und stabilen wiederkehrenden Umsätzen ist qualitativ attraktiv. Der geforderte Preis von 18,8x EBITDA lässt nach Code-Rechnung nur 2 bis 3 % IRR zu, dazu kommen CTO-Wechsel und eine Minderheit ohne bekannte Schutzrechte. Eine vertiefte Prüfung lohnt nur, wenn der Preis deutlich Richtung Preisgrenze sinkt oder Zukäufe und Cloud-Umstellung den Wert klar treiben.",
+      "next_question": "Ist der Verkäufer bereit, den Preis auf höchstens rund 11,9x EBITDA (Preisgrenze) zu senken, und welche Schutzrechte und Exit-Rechte gibt es für die 35 %?",
+      "investment_case": "Ein profitables, schuldenfreies LIMS-Haus mit hohen Wechselkosten, wiederkehrenden Umsätzen und geringer Abwanderung ist qualitativ stark. Der Preis von 18,8x EBITDA lässt bei gedeckeltem Exit von 8x nur etwa 2 % IRR zu, dazu kommen CTO-Abgang und fehlende Schutzrechte für die Minderheit. Eine vertiefte Prüfung lohnt nur, wenn der Verkäufer deutlich Richtung 11,9x geht oder Gewinn und Wachstum klar über Plan liegen.",
       "identity_guess": "",
+      "criteria_checks": [
+        {
+          "name": "Region",
+          "status": "erfüllt",
+          "note": "Schweizer Softwarehaus, Kunden in DACH (S. 1)"
+        },
+        {
+          "name": "Größe",
+          "status": "erfüllt",
+          "note": "Umsatz 14,1 Mio. CHF, EBITDA 2,6 Mio. CHF, in € rund 14,8 bzw. 2,7 (berechnet) (S. 1)"
+        },
+        {
+          "name": "Eigenkapital",
+          "status": "erfüllt",
+          "note": "Ticket 17,1 Mio. CHF, rund 18 Mio. € (berechnet) (S. 1)"
+        },
+        {
+          "name": "Marge",
+          "status": "erfüllt",
+          "note": "Berichtete EBITDA-Marge 2025: 18,4 % (S. 1)"
+        },
+        {
+          "name": "Branche",
+          "status": "erfüllt",
+          "note": "Labor-Software (LIMS), profitable B2B-Software, schuldenfrei (S. 1)"
+        },
+        {
+          "name": "Beteiligung",
+          "status": "unklar",
+          "note": "35 % angeboten, Beiratssitz nicht genannt (S. 1)"
+        },
+        {
+          "name": "Preis",
+          "status": "nicht erfüllt",
+          "note": "Einstieg 18,8x EBITDA laut Renditerechnung, Kriterium 5–8x (S. 1)"
+        },
+        {
+          "name": "Kunden",
+          "status": "erfüllt",
+          "note": "Größter Kunde 6 % des Umsatzes (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "erfüllt",
+          "note": "B2B-Software für Labore, kein ausgeschlossener Bereich, kein Sanierungsfall (S. 1)"
+        }
+      ],
       "unverified_numbers": [],
       "returns": {
         "applicable": true,
@@ -814,6 +1046,7 @@
         },
         "cash_yield": 0.03890051020408163,
         "target_irr": 0.12,
+        "no_credit_irr": 0.022207994431809874,
         "credit_irr": null,
         "credit_leverage": null,
         "max_entry_multiple": 11.935180308338204
@@ -840,24 +1073,180 @@
         "new_money": 0.0,
         "capex": null
       },
+      "rank": 7,
+      "error": ""
+    },
+    {
+      "file": "A10_Projekt_Grossglockner.pdf",
+      "project": "Projekt Großglockner",
+      "deal_type": "Direktbeteiligung",
+      "country": "Österreich",
+      "sector": "Kontraktlogistik",
+      "revenue": 480.0,
+      "ticket": 200.0,
+      "decision_reason": "Solide Substanz, Preis genau an der Grenze (9,0x, IRR 12 %), aber Marge nur ~10,8 % und Kundenstruktur, Capex und Schutzrechte offen (S. 1).",
+      "decision": "Prüfen",
+      "score": 3.0,
+      "scores": {
+        "quality": {
+          "value": 3,
+          "reason": "Stabile Marge 10,4–10,8 % und Wachstum belegt, aber Kunden- und Capex-Angaben fehlen.",
+          "source": "Modell"
+        },
+        "price": {
+          "value": 3,
+          "reason": "Preisgrenze 9,0x, verlangt 9,0x (darüber 0 %)",
+          "source": "Code"
+        },
+        "risk": {
+          "value": 3,
+          "reason": "Familiengeführt, Verkäuferrolle offen; Nettoschulden rund 2,6x EBITDA (berechnet); Minderheit 40 % bleibt.",
+          "source": "Modell"
+        },
+        "data": {
+          "value": 3,
+          "reason": "Nur drei Ist-Jahre auf Teaser-Niveau; keine Capex-, Cashflow- oder Kundendaten.",
+          "source": "Modell"
+        }
+      },
+      "key_figures": [
+        "Umsatz 2025: 480 Mio. €, EBITDA 52 Mio. € (Marge 10,8 %) (S. 1)",
+        "Umsatzwachstum 2023–2025: 431 auf 480 Mio. €, rund 5,5 % p. a. (berechnet) (S. 1)",
+        "Nettofinanzverschuldung 135 Mio. € zum 31.12.2025 (S. 1)"
+      ],
+      "valuation": "9,0x EBITDA 2025, Enterprise Value 468 Mio. €, Eigenkapitalbedarf rund 200 Mio. € für 60 % (S. 1)",
+      "growth_story": "Moderates organisches Wachstum von rund 5 % p. a. sowie Expansionspotenzial in Osteuropa laut Teaser (S. 1).",
+      "return_view": "Der Teaser nennt keine Renditezusage. Laut Code ergibt sich ohne Kredit 1,8x und 12 % IRR bei 5 % Wachstum, bei Exit 8,0x (gedeckelt), der freie Cashflow im Jahr 1 liegt bei 8 % des Eigenkapitals. Mit Kredit (3,5x) sind es 13 % IRR, der Hebel bringt also kaum Mehrwert. Die Annahmen passen zur Historie, da der Plan nicht steiler ist als diese. Der Preis liegt genau an der Grenze, ohne Puffer. Zukäufe in Osteuropa wären ein zusätzlicher, nicht eingerechneter Treiber.",
+      "pro": "Stetiges Wachstum und leicht steigende Marge über drei Jahre bei Verträgen mit durchschnittlich 5 Jahren Laufzeit laut Teaser (S. 1).",
+      "contra": "Der Preis hat keinen Puffer: 9,0x liegt genau an der Preisgrenze, und die Marge von rund 11 % ist für kapitalintensive Logistik dünn (S. 1).",
+      "warnings": [
+        "Kundenkonzentration, größter Kunde und Vertragsauslauf sind nicht genannt, trotz Aussage zu 'hoher Vertragsbindung' (S. 1).",
+        "'Starke Cash-Generierung' ist nicht belegt: Capex, Mietverpflichtungen (Leasing/IFRS 16) und freier Cashflow fehlen (S. 1).",
+        "Ob das EBITDA vor oder nach Leasingkosten ausgewiesen ist, ist nicht genannt, und das beeinflusst Marge und Verschuldung (S. 1).",
+        "Familiengeführt: Rolle der Familie nach dem Verkauf, Management-Nachfolge und Minderheitenrechte der 40 % sind nicht genannt (S. 1).",
+        "Der Teaser nennt keine Details zur Osteuropa-Expansion und keine Aufteilung nach Ländern (S. 1)."
+      ],
+      "next_question": "Wie hoch sind Capex, Leasingverpflichtungen und freier Cashflow 2023–2025, und wie konzentriert sind die Kunden (Top 3, Laufzeiten)?",
+      "investment_case": "Eine Mehrheit an einem etablierten, stetig wachsenden Logistikkonzern mit langen Verträgen bietet bei 9,0x rund 12 % IRR ohne Kredit und laufende Ausschüttungen von etwa 8 % im Jahr 1. Es kann schiefgehen, wenn Capex und Leasing den Cashflow aufzehren, große Kunden wegbrechen oder die Familie ihre Rolle nicht regelt. Trotzdem lohnt die Prüfung, weil Historie und Plan konsistent sind und der Preis verhandelbar ist, etwa Richtung unter 9,0x.",
+      "identity_guess": "",
+      "criteria_checks": [
+        {
+          "name": "Region",
+          "status": "erfüllt",
+          "note": "Sitz in Oberösterreich, Österreich (S. 1)"
+        },
+        {
+          "name": "Größe",
+          "status": "nicht erfüllt",
+          "note": "Umsatz 480 Mio. €, EBITDA 52 Mio. € (S. 1)"
+        },
+        {
+          "name": "Eigenkapital",
+          "status": "nicht erfüllt",
+          "note": "Ticket 199,8 Mio. € für 60 % laut Renditerechnung"
+        },
+        {
+          "name": "Marge",
+          "status": "erfüllt",
+          "note": "EBITDA-Marge 2025 berichtet 10,8 % (S. 1)"
+        },
+        {
+          "name": "Branche",
+          "status": "unklar",
+          "note": "Kontraktlogistik für Handel und Industrie; Zuordnung zu B2B-Dienstleistungen nicht ausdrücklich (S. 1)"
+        },
+        {
+          "name": "Beteiligung",
+          "status": "erfüllt",
+          "note": "Verkauf einer Mehrheit von 60 % (S. 1)"
+        },
+        {
+          "name": "Preis",
+          "status": "nicht erfüllt",
+          "note": "9,0x EBITDA 2025 verlangt (S. 1)"
+        },
+        {
+          "name": "Kunden",
+          "status": "unklar",
+          "note": "Größter Kunde und Konzentration nicht genannt (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "erfüllt",
+          "note": "Kunden aus Handel und Industrie, B2B; kein Ausschluss erkennbar (S. 1)"
+        }
+      ],
+      "unverified_numbers": [
+        "16",
+        "40"
+      ],
+      "returns": {
+        "applicable": true,
+        "reason": "",
+        "currency": "EUR",
+        "leverage": 0.0,
+        "entry_multiple": 9.0,
+        "exit_multiple": 8.0,
+        "equity_ticket": 199.79999999999998,
+        "stake": 0.6,
+        "debt_at_entry": 135.0,
+        "base": {
+          "growth": 0.054651149779513686,
+          "moic": 1.7532382600234666,
+          "irr": 0.11884052379558363
+        },
+        "plan": {
+          "growth": 0.054651149779513686,
+          "moic": 1.7532382600234666,
+          "irr": 0.11884052379558363
+        },
+        "cash_yield": 0.08370626310868132,
+        "target_irr": 0.12,
+        "no_credit_irr": 0.11884052379558363,
+        "credit_irr": 0.12836078987668254,
+        "credit_leverage": 3.5,
+        "max_entry_multiple": 8.966920761117763
+      },
+      "deal_inputs": {
+        "applicable": true,
+        "reason": "",
+        "structure": "Anteilskauf",
+        "currency": "EUR",
+        "enterprise_value": 468.0,
+        "ebitda": 52.0,
+        "ebitda_history": [
+          45.0,
+          48.0,
+          52.0
+        ],
+        "ebitda_plan": [
+          55.0,
+          58.0,
+          61.0
+        ],
+        "net_debt": 135.0,
+        "stake": 0.6,
+        "new_money": 0.0,
+        "capex": null
+      },
       "rank": 8,
       "error": ""
     },
     {
       "file": "A05_Projekt_Lindenhof.pdf",
-      "project": "Lindenhof",
+      "project": "Projekt Lindenhof",
       "deal_type": "Direktbeteiligung",
       "country": "Deutschland",
-      "sector": "B2B-Facility-Services",
+      "sector": "Facility Services (Gebäudereinigung)",
       "revenue": 38.2,
       "ticket": 41.6,
-      "decision_reason": "Preis 18,1x berichtetes EBITDA (Code) bei 1 % IRR; Bereinigungen von 2,9 Mio. € machen über 55 % des bereinigten EBITDA aus (S. 1).",
+      "decision_reason": "Berichtetes EBITDA 2,3 Mio. € statt bereinigt 5,2 Mio. €; Preis entspricht 18,1x berichtet, IRR nur 1 % (S. 1).",
       "decision": "Aussortieren",
       "score": 2.0,
       "scores": {
         "quality": {
           "value": 2,
-          "reason": "Berichtete Marge rund 6 % (berechnet) bei 38,2 Mio. € Umsatz; Wachstum belegt, Ertrag schwach (S. 1).",
+          "reason": "Berichtete Marge rund 6 % (berechnet), Bereinigungen machen über die Hälfte des EBITDA aus.",
           "source": "Modell"
         },
         "price": {
@@ -867,39 +1256,83 @@
         },
         "risk": {
           "value": 2,
-          "reason": "Gründer-Exit ohne genannte zweite Führungsebene; personalintensiv mit 1.150 Mitarbeitern; Bereinigungen wiederkehrend (S. 1).",
+          "reason": "Gründer-Exit, Personalintensität, Bereinigungen wiederkehrend; Kredit würde Risiko ohne Renditegewinn erhöhen.",
           "source": "Modell"
         },
         "data": {
           "value": 3,
-          "reason": "Ist-Zahlen für 3 Jahre vorhanden, aber nur bereinigt im Fokus; Bilanz, Cashflow und Kundenliste nicht genannt (S. 1).",
+          "reason": "Drei Ist-Jahre mit Überleitung vorhanden, aber Bereinigungen unbelegt und Selbstauskunft.",
           "source": "Modell"
         }
       },
       "key_figures": [
-        "Umsatz 2025: 38,2 Mio. €, 2023: 33,0 Mio. € (S. 1)",
-        "Berichtetes EBITDA 2025: 2,3 Mio. € gegenüber bereinigtem 5,2 Mio. € (S. 1)",
-        "Verlangter EV 41,6 Mio. € = 8,0x bereinigtes EBITDA (S. 1)"
+        "Umsatz 2025: 38,2 Mio. € (S. 1)",
+        "Berichtetes EBITDA 2025: 2,3 Mio. € gegenüber bereinigt 5,2 Mio. € (S. 1)",
+        "Bereinigungen 2025: 2,9 Mio. €, 2023 und 2024: je 2,8 Mio. € (S. 1)"
       ],
-      "valuation": "EV 41,6 Mio. €, 8,0x bereinigtes EBITDA 2025; laut Code 18,1x berichtetes EBITDA (S. 1)",
-      "growth_story": "Weiteres organisches Umsatzwachstum von 38,2 auf 45,0 Mio. € bis 2028 bei gleichbleibender Marge laut Plan; Zukäufe nicht genannt.",
-      "return_view": "Das Dokument nennt kein Renditeversprechen. Der Code errechnet im Basisfall 1,1x und 1 % IRR gegen den Maßstab von 12 %. Auch mit Kredit (3,5x EBITDA) bleibt der IRR bei 1 %, der Hebel hilft also nicht. Die Preisgrenze liegt bei 11,0x, verlangt werden 18,1x. Die Plan-Annahmen sind gemessen an der Historie plausibel, der Preis ist der Mangel.",
-      "pro": "Umsatz wuchs von 33,0 auf 38,2 Mio. € bei laut Teaser breiter Kundenbasis ohne Kunden über 5 % (S. 1).",
-      "contra": "Rund 2,9 Mio. € Bereinigungen von 5,2 Mio. € bereinigtem EBITDA fallen in allen drei Jahren an, die berichtete Marge liegt bei rund 6 % (berechnet) (S. 1).",
+      "valuation": "8,0x bereinigtes EBITDA 2025, Enterprise Value 41,6 Mio. €, also 18,1x berichtetes EBITDA laut Code (S. 1)",
+      "growth_story": "Laut Teaser steigt der Umsatz von 38,2 auf 45,0 Mio. € bis 2028 bei konstanter Marge, ohne konkrete Treiber (S. 1).",
+      "return_view": "Der Teaser nennt kein Renditeversprechen, nur einen Multiple auf bereinigter Basis. Der Code rechnet im Basisfall 1,1x und IRR 1 % ohne Kredit, mit Kredit (3,5x EBITDA) ebenfalls 1 %. Der freie Cashflow im Jahr 1 beträgt 4 % des Eigenkapitals. Die Preisgrenze für 12 % liegt bei 11,0x gegenüber verlangten 18,1x. Selbst ein 13 % Wachstum p. a. trägt den Preis nicht.",
+      "pro": "Breite Kundenbasis mit laut Teaser keinem Kunden über 5 % und stetigem Umsatzwachstum von 33,0 auf 38,2 Mio. € (S. 1).",
+      "contra": "Die Bereinigungen von jährlich rund 2,8 bis 2,9 Mio. € sind wiederkehrend und übersteigen das berichtete EBITDA; der Preis ist 18,1x berichtet (S. 1).",
       "warnings": [
-        "Bereinigungen von 2,8 / 2,8 / 2,9 Mio. € wiederholen sich jährlich, 'Einmalkosten' sind daher faktisch laufende Kosten (S. 1).",
-        "Der Teaser hebt die bereinigte Marge von 13,6 % hervor, die berichtete Marge nennt er nicht (S. 1).",
-        "Nur 0,4 Mio. € der Bereinigungen sind als Gesellschaftervergütung beziffert; die übrigen rund 2,5 Mio. € (berechnet) sind nicht aufgeschlüsselt (S. 1).",
-        "Die bereinigte Marge sinkt von 13,9 % auf 13,6 %, während der Plan wieder steigt, also ein leichter Hockey-Stick (S. 1).",
-        "Die Gründer verkaufen 100 % aus Altersgründen; eine zweite Führungsebene und eine Übergabe sind nicht genannt (S. 1).",
-        "Die 'hohe Verlängerungsquote' und die 'langfristigen Rahmenverträge' sind ohne Zahlen belegt (S. 1)."
+        "Die Highlights nennen nur die bereinigte Marge von 13,6 %; die berichtete Marge liegt bei rund 6,0 % (berechnet) (S. 1).",
+        "Personalgewinnung, Rechts- und Beratungskosten sowie Anlaufkosten neuer Objekte fallen in einem wachsenden Dienstleister jährlich an und sind keine Einmalkosten (S. 1).",
+        "Nur 0,4 Mio. € der Bereinigungen sind als Gesellschaftervergütung beziffert; die übrigen rund 2,5 Mio. € sind nicht aufgeschlüsselt (berechnet) (S. 1).",
+        "Die Aussage 'deutlich über dem Branchenschnitt' ist nicht belegt, und die Verlängerungsquote der Rahmenverträge ist nicht genannt (S. 1).",
+        "Die Planmarge steigt auf 14,0 % ohne Herleitung, Bilanz, Capex und Nettoverschuldung sind nicht genannt (S. 1)."
       ],
-      "next_question": "Welche Posten bilden die rund 2,5 Mio. € nicht aufgeschlüsselten Bereinigungen, und warum fallen sie jedes Jahr an? Ist der Verkäufer zudem bei 11,0x oder weniger auf berichtetes EBITDA gesprächsbereit?",
+      "next_question": "Wie setzen sich die Bereinigungen von 2,9 Mio. € im Detail zusammen und welcher Teil ist nachweislich einmalig?",
       "investment_case": "",
       "identity_guess": "",
-      "unverified_numbers": [
-        "55"
+      "criteria_checks": [
+        {
+          "name": "Region",
+          "status": "unklar",
+          "note": "Nordrhein-Westfalen genannt, Land nicht ausdrücklich genannt (S. 1)"
+        },
+        {
+          "name": "Größe",
+          "status": "erfüllt",
+          "note": "Umsatz 38,2 Mio. €, berichtetes EBITDA 2,3 Mio. € (S. 1)"
+        },
+        {
+          "name": "Eigenkapital",
+          "status": "nicht erfüllt",
+          "note": "Ticket 41,6 Mio. € für 100 %, ohne Finanzierung (S. 1)"
+        },
+        {
+          "name": "Marge",
+          "status": "nicht erfüllt",
+          "note": "Berichtetes EBITDA 2,3 von 38,2 Mio. €, rund 6 % (berechnet) (S. 1)"
+        },
+        {
+          "name": "Branche",
+          "status": "erfüllt",
+          "note": "B2B-Facility-Services für Gewerbekunden (S. 1)"
+        },
+        {
+          "name": "Beteiligung",
+          "status": "erfüllt",
+          "note": "Verkauf von 100 % der Anteile (S. 1)"
+        },
+        {
+          "name": "Preis",
+          "status": "nicht erfüllt",
+          "note": "18,1x berichtetes EBITDA laut Code, gefordert 8,0x bereinigt (S. 1)"
+        },
+        {
+          "name": "Kunden",
+          "status": "erfüllt",
+          "note": "Laut Teaser kein Kunde über 5 % des Umsatzes (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "erfüllt",
+          "note": "Gewerbekunden-Geschäft, kein ausgeschlossener Bereich genannt (S. 1)"
+        }
       ],
+      "unverified_numbers": [],
       "returns": {
         "applicable": true,
         "reason": "",
@@ -918,6 +1351,7 @@
         "plan": null,
         "cash_yield": 0.039842112731399926,
         "target_irr": 0.12,
+        "no_credit_irr": 0.014514730332515047,
         "credit_irr": 0.01051974126606825,
         "credit_leverage": 3.5,
         "max_entry_multiple": 11.029788053961056
@@ -951,7 +1385,7 @@
       "sector": "Industrielle IoT-Sensorik",
       "revenue": 10.4,
       "ticket": 12.0,
-      "decision_reason": "EBITDA sinkt seit 2023 (0,9 auf 0,6 Mio. €), Plan ohne Verträge, Einstieg 30x EBITDA; Basisfall 0,5x (S. 1).",
+      "decision_reason": "EBITDA sinkt seit 2023 von 0,9 auf 0,6 Mio. €, Plan ohne Verträge; Einstieg 30x berichtetes EBITDA (S. 1).",
       "decision": "Aussortieren",
       "score": 2.0,
       "scores": {
@@ -967,39 +1401,83 @@
         },
         "risk": {
           "value": 2,
-          "reason": "Plan hängt an drei Großkunden ohne Verträge; Plattform erst ab 2027 (S. 1).",
+          "reason": "Plan hängt an drei unsignierten Großkunden und einer Plattform erst ab 2027 (S. 1).",
           "source": "Modell"
         },
         "data": {
           "value": 3,
-          "reason": "Drei Ist-Jahre vorhanden, aber ohne Kundenstruktur, Bilanz oder Cashflow (S. 1).",
+          "reason": "Drei Ist-Jahre vorhanden, aber nur Umsatz und EBITDA, keine Cashflow- oder Bilanzdaten.",
           "source": "Modell"
         }
       },
       "key_figures": [
         "EBITDA 2023–2025: 0,9 / 0,7 / 0,6 Mio. €, Marge 5,8 % in 2025 (S. 1)",
-        "Umsatz 2025: 10,4 Mio. €, Plan 2029: 33,0 Mio. € (S. 1)",
-        "Pre-Money 18 Mio. €, 12 Mio. € für 40 % (S. 1)"
+        "Umsatz 2025: 10,4 Mio. € (2023: 9,8 Mio. €) (S. 1)",
+        "Plan-EBITDA 2029: 8,6 Mio. € bei 33,0 Mio. € Umsatz (S. 1)"
       ],
-      "valuation": "Pre-Money 18 Mio. €, Kapitalerhöhung 12 Mio. € für 40 % (S. 1); laut Code 30,0x berichtetes EBITDA beim Einstieg.",
-      "growth_story": "Neue KI-Plattform „Weitblick 4.0“ ab 2027 und drei internationale Großkunden sollen den Umsatz von 11 auf 33 Mio. € treiben (S. 1).",
-      "return_view": "Laut Teaser IRR über 35 % bei Exit 2030 zu 12x EBITDA (S. 1). Der Code kommt im Basisfall auf 0,5x und IRR -13 %. Nur der Planfall (95 % p. a. Wachstum) erreicht 5,6x und 41 % IRR. Der Exit-Multiple liegt mit 12x über dem vom Code gedeckelten Wert von 8x. Die Preisgrenze für 12 % IRR ist nicht erreichbar.",
-      "pro": "Technisch relevantes Nischenthema (Predictive Maintenance) mit bestehendem Kundenstamm bei Maschinenbauern und Betreibern (S. 1).",
-      "contra": "Der Plan verlangt eine Umsatzverdreifachung und eine EBITDA-Steigerung auf das 14-Fache (berechnet) bei fallender Historie und ohne unterschriebene Verträge (S. 1).",
+      "valuation": "Pre-Money 18 Mio. €, 12 Mio. € für 40 % (S. 1); Einstieg 30,0x EBITDA 2025 laut Renditerechnung",
+      "growth_story": "Neue KI-Plattform „Weitblick 4.0“ ab 2027 und drei internationale Großkunden sollen den Umsatz bis 2029 mehr als verdreifachen.",
+      "return_view": "Das Dokument verspricht IRR über 35 % bei Exit 2030 zu 12x EBITDA (S. 1), ohne Herleitung. Die Rechnung des Codes ergibt im Basisfall 0,5x bzw. IRR -13 % und im Planfall (95 % p. a.) 5,6x bzw. IRR 41 %. Die 12 % IRR sind selbst bei 1,0x Einstieg nicht erreichbar. Der Exit-Multiple von 12x ist höher als der gedeckelte Ansatz von 8x. Der Planfall setzt voraus, dass alle Großkunden gewonnen werden.",
+      "pro": "Technologisches Potenzial in einem wachsenden Markt (Predictive Maintenance), mit laut Teaser fortgeschrittenen Gesprächen mit Großkunden (S. 1).",
+      "contra": "Das Geschäft stagniert und wird weniger profitabel, während der Preis 30x berichtetes EBITDA beträgt und der Basisfall Kapital vernichtet (S. 1).",
       "warnings": [
-        "Klassischer Hockey-Stick: EBITDA fällt 2023–2025, danach steigt die Marge im Plan auf 26,1 % (S. 1).",
-        "Die Marge von 26 % im Plan liegt weit über der historischen Spanne von 5,8 bis 9,2 % (S. 1).",
-        "Die drei Großkunden sind nur „fortgeschrittene Gespräche“, ohne Verträge (S. 1).",
-        "Die Bewertung von 18 Mio. € vor Geld entspricht rund dem 1,7-Fachen des Umsatzes (berechnet) bei sinkendem Ergebnis (S. 1).",
-        "Der Markt von über 30 Mrd. US-Dollar ist ohne Quelle und sagt nichts über den erreichbaren Anteil (S. 1).",
-        "Das IRR-Versprechen von über 35 % stützt sich allein auf den Plan und einen Exit zu 12x (S. 1)."
+        "Hockey-Stick: Umsatz steigt von 11,2 auf 33,0 Mio. € (2026e–2029p) nach nur +3 % p. a. in der Historie (S. 1).",
+        "EBITDA-Marge soll von 5,8 % auf 26,1 % steigen, bei fallender Historie (S. 1).",
+        "Mit den drei Großkunden bestehen noch keine unterschriebenen Verträge (S. 1).",
+        "Marktgröße von über 30 Mrd. US-Dollar ohne Quelle und ohne Bezug zum adressierbaren Anteil (S. 1).",
+        "Renditeversprechen von über 35 % IRR beruht auf Planwerten und einem Exit-Multiple von 12x ohne Herleitung (S. 1)."
       ],
-      "next_question": "Gibt es unterschriebene Verträge oder Letters of Intent der drei Großkunden, und ist der Verkäufer zu einer deutlich niedrigeren, an Meilensteine gekoppelten Bewertung bereit?",
+      "next_question": "",
       "investment_case": "",
       "identity_guess": "",
-      "unverified_numbers": [
-        "26"
+      "criteria_checks": [
+        {
+          "name": "Region",
+          "status": "erfüllt",
+          "note": "Sitz in Sachsen, Deutschland (S. 1)"
+        },
+        {
+          "name": "Größe",
+          "status": "nicht erfüllt",
+          "note": "Umsatz 10,4 Mio. € passt, EBITDA 0,6 Mio. € unter 2 Mio. (S. 1)"
+        },
+        {
+          "name": "Eigenkapital",
+          "status": "erfüllt",
+          "note": "Ticket 12,0 Mio. € liegt innerhalb 5–30 Mio. € (S. 1)"
+        },
+        {
+          "name": "Marge",
+          "status": "nicht erfüllt",
+          "note": "EBITDA-Marge 2025 bei 5,8 %, unter 10 % (S. 1)"
+        },
+        {
+          "name": "Branche",
+          "status": "erfüllt",
+          "note": "Hersteller industrieller Sensorik für Maschinenbau und Produktion (S. 1)"
+        },
+        {
+          "name": "Beteiligung",
+          "status": "erfüllt",
+          "note": "40 % über Kapitalerhöhung; Beiratssitz nicht genannt (S. 1)"
+        },
+        {
+          "name": "Preis",
+          "status": "nicht erfüllt",
+          "note": "Einstieg 30,0x EBITDA laut Renditerechnung, Vorgabe 5–8x"
+        },
+        {
+          "name": "Kunden",
+          "status": "unklar",
+          "note": "Größter Kunde und Konzentration nicht genannt (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "erfüllt",
+          "note": "Keiner trifft zu: B2B-Industrie, kein Sanierungsfall erkennbar (S. 1)"
+        }
       ],
+      "unverified_numbers": [],
       "returns": {
         "applicable": true,
         "reason": "",
@@ -1022,6 +1500,7 @@
         },
         "cash_yield": 0.0108375,
         "target_irr": 0.12,
+        "no_credit_irr": -0.1255889356759171,
         "credit_irr": null,
         "credit_leverage": null,
         "max_entry_multiple": null
@@ -1054,61 +1533,92 @@
     },
     {
       "file": "V01_Fluxwerk_Seed.pdf",
-      "project": "Fluxwerk (fiktiv): Seed-Runde",
+      "project": "Fluxwerk (fiktiv)",
       "deal_type": "Seed/Venture",
       "country": "Deutschland",
-      "sector": "Instandhaltungssoftware für Fertigung",
+      "sector": "Instandhaltungssoftware Fertigung (B2B-SaaS)",
       "revenue": 0.42,
       "ticket": 0.5,
-      "decision_reason": "Zahlende Kunden, 3x ARR-Wachstum und zugesagter Lead, aber Bewertung hoch und Wachstumsziel auf 2 Mio. € ARR ehrgeizig (S. 1).",
+      "decision_reason": "Gute Traktion und Lead zugesagt, aber Bewertung von rund 19x ARR (berechnet) ist hoch; Skalierbarkeit offen (S. 1).",
       "decision": "Prüfen",
-      "score": 3.0,
+      "score": 2.8,
       "scores": {
         "quality": {
           "value": 4,
-          "reason": "14 zahlende Kunden, ARR 3x, NRR 135 %, Branchenerfahrung im Team, Lead zugesagt (S. 1).",
+          "reason": "14 zahlende Kunden, ARR verdreifacht, NRR 135 %, Lead zugesagt; Team branchennah.",
           "source": "Modell"
         },
         "price": {
-          "value": 3,
-          "reason": "Pre-Money rund 19x ARR (berechnet): hoch, durch Wachstum teilweise gedeckt (S. 1).",
+          "value": 2,
+          "reason": "10,5 Mio. Post-Money (berechnet) entsprechen rund 25x ARR (berechnet), hoch bei dieser Traktion.",
           "source": "Modell"
         },
         "risk": {
           "value": 3,
-          "reason": "Kleine Kundenbasis, nur zwei Gründer als Schlüsselpersonen, Schutzrechte und Verwässerung offen (S. 1).",
+          "reason": "Frühe Phase, 11 Mitarbeiter, Series-A-Ziel setzt weiteres Wachstum voraus; Runway 22 Monate.",
           "source": "Modell"
         },
         "data": {
           "value": 2,
-          "reason": "Nur zwei ARR-Stichtage, keine Umsatz-, Churn- oder Pipeline-Zahlen, alles Selbstauskunft (S. 1).",
+          "reason": "Nur zwei ARR-Stände, keine GuV, Kohorten oder Churn-Angaben; Selbstauskunft.",
           "source": "Modell"
         }
       },
       "key_figures": [
-        "ARR 420.000 € (Dez. 2026), Vorjahr 140.000 €; NRR 135 % (S. 1)",
-        "14 zahlende Kunden, Ø Vertrag 30.000 €/Jahr, Laufzeit 2–3 Jahre (S. 1)",
-        "Burn 110.000 €/Monat, Runway nach Runde 22 Monate (S. 1)"
+        "ARR 420.000 € (Dez. 2026), Vorjahr 140.000 € (S. 1)",
+        "14 zahlende Kunden, NRR 135 %, Ø Vertrag 30.000 € pro Jahr (S. 1)",
+        "Burn 110.000 € pro Monat, Runway nach Runde 22 Monate (S. 1)"
       ],
-      "valuation": "Pre-Money 8,0 Mio. € bei Runde von 2,5 Mio. € (S. 1); Post-Money 10,5 Mio. € (berechnet); rund 19x ARR (berechnet)",
-      "growth_story": "Ausbau der Industriekunden im Mittelstand und Ausweitung der Bestandskunden (NRR 135 %) bis Series A mit ARR-Ziel 2 Mio. € in 2028 (S. 1).",
-      "return_view": "Der Code hat keine Rendite berechnet (kein EBITDA). Ein Renditeversprechen nennt das Dokument nicht. Das Ticket entspräche rund 4,8 % Post-Money (berechnet). Bei 19x ARR hängt die Rendite am ARR-Ziel von 2 Mio. € (rund 4,8x, berechnet) und an der Series-A-Bewertung.",
-      "pro": "ARR hat sich laut Teaser auf 420.000 € verdreifacht, bei NRR 135 % und einem zugesagten Lead mit 1,5 Mio. € (S. 1).",
-      "contra": "Rund 19x ARR (berechnet) bei 14 Kunden, und der Plan verlangt knapp das Fünffache des ARR in etwa einem Jahr (S. 1).",
+      "valuation": "Pre-Money 8,0 Mio. €, Runde 2,5 Mio. € (S. 1); rund 19x ARR Pre-Money (berechnet)",
+      "growth_story": "Ausbau der Industriekunden und Expansion in Bestandskunden (NRR 135 %) bis ARR 2 Mio. € zur Series A 2028 (S. 1).",
+      "return_view": "Kein Renditeversprechen genannt; der Code rechnet nicht. Das Ziel von 2 Mio. € ARR bis 2028 bedeutet rund das 4,8-Fache (berechnet) in ca. 1 Jahr, was ambitioniert ist. Bei einem Einstieg zu 10,5 Mio. Post-Money braucht ein Ergebnis von 12 % p. a. über 5 Jahre eine Bewertung von rund 18,5 Mio. € (berechnet), vor Verwässerung durch Folgerunden.",
+      "pro": "ARR hat sich auf 420.000 € verdreifacht, NRR liegt bei 135 % und der Lead-Investor hat 1,5 Mio. € zugesagt (S. 1).",
+      "contra": "Die Bewertung von 8,0 Mio. € Pre-Money entspricht rund 19x ARR (berechnet) bei kleiner Basis von 14 Kunden (S. 1).",
       "warnings": [
-        "ARR-Ziel 2 Mio. € bis 2028 ist ein Plan, der steil über der flachen Ein-Jahres-Historie liegt (S. 1).",
-        "Der Burn von 110.000 € pro Monat (S. 1) ist konstant angesetzt, obwohl das Team für das Wachstumsziel kaum gleich groß bleiben dürfte.",
-        "Rundenlücke: 1,5 Mio. € Lead plus 0,5 Mio. € Ticket ergeben 2,0 Mio. € von 2,5 Mio. € (berechnet, S. 1). Ob die Restsumme gedeckt ist, bleibt offen.",
-        "Der Dezember-2026-Wert für ARR liegt am Dokumentdatum; unklar, ob Ist-Zahl oder Hochrechnung (S. 1).",
-        "Der Lead ist ein Fonds II mit 14 Beteiligungen (S. 1). Seine Qualität ist nicht belegt, und Konditionen wie Liquidationspräferenz sind nicht genannt."
+        "Das Ziel von 2 Mio. € ARR bis 2028 ist ein Plan ohne Herleitung (S. 1).",
+        "Ein Jahr Historie bei 14 Kunden ist dünn; Churn, Bruttomarge und Pipeline sind nicht genannt (S. 1).",
+        "Der Lead-Fonds ist mit Fonds II und 14 Beteiligungen noch jung; die Zusage ist laut Teaser (S. 1).",
+        "Laut Teaser reicht der Runway 22 Monate; bis zur Series A 2028 bleibt wenig Puffer (S. 1)."
       ],
-      "next_question": "Wie setzt sich der ARR-Zuwachs zusammen (Neukunden gegen Upsell, Churn, Pipeline), und welche Konditionen hat der Lead (Liquidationspräferenz, Pro-rata-Rechte)?",
-      "investment_case": "Verdreifachter ARR, NRR 135 % und ein Gründerteam mit Branchenerfahrung deuten auf echten Produkt-Markt-Fit in einem klar umrissenen B2B-Segment, mit zugesagtem Lead. Es kann schiefgehen, weil die Bewertung von rund 19x ARR (berechnet) wenig Spielraum lässt, wenn das Wachstum Richtung Series A nachlässt. Trotzdem lohnt eine vertiefte Prüfung, weil Kundenzahl, Vertragslaufzeit und Runway von 22 Monate (S. 1) eine belastbare Basis für die Klärung der offenen Punkte bieten.",
+      "next_question": "Wie sind Churn, Bruttomarge und Pipeline belegt, und welche Bedingungen (Liquidationspräferenz, Verwässerungsschutz) hat der Lead verhandelt?",
+      "investment_case": "Echte Traktion mit zahlenden Industriekunden, hoher NRR, branchenerfahrenem CEO und zugesagtem Lead rechtfertigen eine vertiefte Prüfung. Risiken sind die hohe Bewertung, die schmale Datenbasis und der ambitionierte Sprung zur Series A. Bei validierten Kohorten und marktüblichen Konditionen kann das Ticket von 0,5 Mio. € dennoch attraktiv sein.",
       "identity_guess": "",
+      "criteria_checks": [
+        {
+          "name": "Region",
+          "status": "erfüllt",
+          "note": "Sitz in München, Deutschland (S. 1)"
+        },
+        {
+          "name": "Modell",
+          "status": "erfüllt",
+          "note": "B2B-Cloud-Software, Seed-Runde (S. 1)"
+        },
+        {
+          "name": "Lead-Investor",
+          "status": "unklar",
+          "note": "Seed-Fonds Fonds II, 14 Beteiligungen, 1,5 Mio. € zugesagt; Erfahrung offen (S. 1)"
+        },
+        {
+          "name": "Traktion",
+          "status": "erfüllt",
+          "note": "14 zahlende Industriekunden, ARR 420.000 € (S. 1)"
+        },
+        {
+          "name": "Eigenkapital",
+          "status": "erfüllt",
+          "note": "Angefragtes Ticket 0,5 Mio. €, Bereich 0,25–1 Mio. € (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "erfüllt",
+          "note": "Industrie-B2B-Software, kein Ausschlussfeld erkennbar (S. 1)"
+        }
+      ],
       "unverified_numbers": [],
       "returns": {
         "applicable": false,
-        "reason": "Seed-Startup ohne EBITDA (nur ARR 0,42 Mio. €, monatlicher Burn 0,11 Mio. €); keine EBITDA-Basis für Multiple und IRR-Rechnung.",
+        "reason": "Seed-Startup ohne EBITDA (nur ARR, Burn 110.000 € pro Monat); keine EBITDA-Historie oder Planwerte, daher keine Multiple- oder Renditerechnung möglich.",
         "currency": "EUR",
         "leverage": 0.0,
         "entry_multiple": null,
@@ -1120,13 +1630,14 @@
         "plan": null,
         "cash_yield": null,
         "target_irr": null,
+        "no_credit_irr": null,
         "credit_irr": null,
         "credit_leverage": null,
         "max_entry_multiple": null
       },
       "deal_inputs": {
         "applicable": false,
-        "reason": "Seed-Startup ohne EBITDA (nur ARR 0,42 Mio. €, monatlicher Burn 0,11 Mio. €); keine EBITDA-Basis für Multiple und IRR-Rechnung.",
+        "reason": "Seed-Startup ohne EBITDA (nur ARR, Burn 110.000 € pro Monat); keine EBITDA-Historie oder Planwerte, daher keine Multiple- oder Renditerechnung möglich.",
         "structure": "Kapitalerhöhung",
         "currency": "EUR",
         "enterprise_value": 8.0,
@@ -1146,58 +1657,90 @@
       "project": "Nimbus Health (fiktiv)",
       "deal_type": "Seed/Venture",
       "country": "Deutschland",
-      "sector": "Schlaf-Coaching-App (Digital Health)",
+      "sector": "Schlaf-Coaching-App, Digital Health",
       "revenue": 0.0,
       "ticket": 3.0,
-      "decision_reason": "Kein Umsatz, Gründer ohne Branchenerfahrung, kein Lead-Investor und 18 Mio. € Pre-Money ohne Traktion (S. 1).",
+      "decision_reason": "Kein Umsatz, unerfahrenes Team ohne Gesundheitsexpertise, kein Lead-Investor, Bewertung von 18 Mio. € pre-money ohne Traktion (S. 1).",
       "decision": "Aussortieren",
-      "score": 1.2,
+      "score": 1.0,
       "scores": {
         "quality": {
           "value": 1,
-          "reason": "Keine zahlenden Kunden, nur 12.000 Downloads, unerfahrenes Team, kein Lead (S. 1).",
+          "reason": "Keine zahlenden Kunden, kein Umsatz, Team ohne Branchenerfahrung, kein Lead.",
           "source": "Modell"
         },
         "price": {
           "value": 1,
-          "reason": "18 Mio. € Pre-Money ohne Umsatz und ohne Traktionsnachweis überzogen (S. 1).",
+          "reason": "18 Mio. € Pre-Money bei null Umsatz und kaum Traktion nicht begründet.",
           "source": "Modell"
         },
         "risk": {
-          "value": 2,
-          "reason": "Unerfahrenes Team, kein Lead, Runway nicht genannt, Regulierung im Gesundheitsmarkt unklar.",
+          "value": 1,
+          "reason": "Totalverlust-Risiko hoch, kein Lead, keine genannten Schutzrechte, Runway nicht genannt.",
           "source": "Modell"
         },
         "data": {
           "value": 1,
-          "reason": "Nur Plan-Zahlen, keine Ist-Umsätze, keine Kosten, kein Runway (S. 1).",
+          "reason": "Nur Plan und Marktbehauptungen, keine Ist-Zahlen außer 12.000 Downloads.",
           "source": "Modell"
         }
       },
       "key_figures": [
         "12.000 Downloads, noch kein Umsatz (S. 1)",
-        "Plan-Umsatz Jahr 1 bis 5: 0,4 auf 120 Mio. € (S. 1)",
-        "Runde 3 Mio. € bei 18 Mio. € Pre-Money (S. 1)"
+        "Rundengröße 3 Mio. € bei 18 Mio. € Pre-Money (S. 1)",
+        "Umsatzplan Jahr 5: 120 Mio. € nach 0,4 Mio. € in Jahr 1 (S. 1)"
       ],
-      "valuation": "Pre-Money 18 Mio. €, Runde 3 Mio. €, also Post-Money 21 Mio. € (berechnet) (S. 1)",
-      "growth_story": "Laut Teaser steigen die Nutzer von 60 Tsd. auf 8 Mio. in fünf Jahren, getragen von KI-gestützten Schlafprogrammen für Endkunden.",
-      "return_view": "Der Code hat keine Rendite berechnet. Das Dokument nennt kein Renditeversprechen. Der Plan (120 Mio. € Umsatz in Jahr 5) hat keine Herleitung und keine Ist-Basis.",
-      "pro": "Großes Thema mit Endkundennachfrage, und 12.000 Downloads zeigen erstes Interesse (S. 1).",
-      "contra": "Keine Umsätze, kein Lead-Investor und Gründer ohne Gesundheitserfahrung bei einer Bewertung von 18 Mio. € (S. 1).",
+      "valuation": "18 Mio. € Pre-Money, 21 Mio. € Post-Money (berechnet), Anteil für 3 Mio. € rund 14 % (berechnet) (S. 1)",
+      "growth_story": "Laut Teaser soll die KI-gestützte Schlaf-App Nutzer von 60.000 auf 8 Mio. in fünf Jahren steigern (S. 1).",
+      "return_view": "Kein Renditeversprechen genannt; der Code rechnet nicht, da kein EBITDA vorliegt. Der Umsatzplan (0,4 auf 120 Mio. €, S. 1) ist ein Hockey-Stick ohne Historie und Herleitung, daher keine belastbare Renditebasis.",
+      "pro": "Großer Endkundenmarkt für Schlaf und Wellness und erste Nachfrage von 12.000 Downloads (S. 1).",
+      "contra": "Keine Umsätze, zwei Gründer ohne Berufs- oder Gesundheitserfahrung, kein Lead-Investor, aber 18 Mio. € Pre-Money (S. 1).",
       "warnings": [
-        "Marktgröße von über 450 Mrd. € mit 0,1 % Anteil ist eine Top-down-Rechnung ohne Herleitung (S. 1).",
-        "Hockey-Stick: Umsatz von 0 auf 0,4 Mio. € in Jahr 1 und auf 120 Mio. € in Jahr 5 ohne Ist-Basis (S. 1).",
-        "Der Launch ist für September 2026 angegeben, dennoch gibt es keinen Umsatz und keine Conversion- oder Retention-Daten (S. 1).",
-        "Der Plan nennt 60 Tsd. Nutzer in Jahr 1 bei 12.000 Downloads, ohne Akquisekosten (CAC) oder Mittelverwendung (S. 1).",
-        "Beide Gründer haben nur einen BWL-Master (2025) und keine Gesundheits- oder Tech-Erfahrung; die technische Führung ist nicht genannt (S. 1)."
+        "Marktgröße per Top-down-Rechnung (0,1 % von 450 Mrd. €) ist keine Herleitung des Umsatzes (S. 1).",
+        "Plan wächst von 3,5 Mio. € in Jahr 2 auf 120 Mio. € in Jahr 5 ohne belegte Historie oder Kundengewinnungskosten (S. 1).",
+        "Launch für September 2026 genannt, aber nur 12.000 Downloads und kein Umsatz; Zahlungsbereitschaft ungeprüft (S. 1).",
+        "Gesundheitsbezug (KI-Programme) ohne Hinweis auf Regulierung, Datenschutz oder medizinische Expertise (S. 1).",
+        "Runway, Mittelverwendung und Gesellschafterrechte nicht genannt (S. 1)."
       ],
-      "next_question": "Entfällt für die Triage; Voraussetzung für eine neue Prüfung wären zahlende Nutzer mit Retention-Daten und ein zugesagter Lead-Investor.",
+      "next_question": "Welche Konversion zu zahlenden Kunden und welche Akquisekosten pro Nutzer zeigen die bisherigen 12.000 Downloads, und wer führt die Runde als Lead?",
       "investment_case": "",
       "identity_guess": "",
+      "criteria_checks": [
+        {
+          "name": "Region",
+          "status": "erfüllt",
+          "note": "Sitz in Berlin, Deutschland (S. 1)"
+        },
+        {
+          "name": "Modell",
+          "status": "nicht erfüllt",
+          "note": "Endkunden-App (B2C), Seed-Phase (S. 1)"
+        },
+        {
+          "name": "Lead-Investor",
+          "status": "nicht erfüllt",
+          "note": "Lead-Investor wird noch gesucht (S. 1)"
+        },
+        {
+          "name": "Traktion",
+          "status": "nicht erfüllt",
+          "note": "12.000 Downloads, noch kein Umsatz (S. 1)"
+        },
+        {
+          "name": "Eigenkapital",
+          "status": "nicht erfüllt",
+          "note": "Rundengröße 3 Mio. €, Ticket des Investors nicht genannt (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "nicht erfüllt",
+          "note": "B2C-Endkundenprodukt trifft den Ausschluss (S. 1)"
+        }
+      ],
       "unverified_numbers": [],
       "returns": {
         "applicable": false,
-        "reason": "Seed-Startup ohne Umsatz und ohne EBITDA; keine Ist-Zahlen und keine EBITDA-Planwerte im Dokument, daher keine Renditerechnung über EBITDA-Multiple möglich.",
+        "reason": "Seed-Startup ohne Umsatz und ohne EBITDA (weder Ist noch Plan-EBITDA genannt). Nur Umsatzplan vorhanden, daher keine Renditerechnung auf EBITDA-Basis möglich.",
         "currency": "EUR",
         "leverage": 0.0,
         "entry_multiple": null,
@@ -1209,13 +1752,14 @@
         "plan": null,
         "cash_yield": null,
         "target_irr": null,
+        "no_credit_irr": null,
         "credit_irr": null,
         "credit_leverage": null,
         "max_entry_multiple": null
       },
       "deal_inputs": {
         "applicable": false,
-        "reason": "Seed-Startup ohne Umsatz und ohne EBITDA; keine Ist-Zahlen und keine EBITDA-Planwerte im Dokument, daher keine Renditerechnung über EBITDA-Multiple möglich.",
+        "reason": "Seed-Startup ohne Umsatz und ohne EBITDA (weder Ist noch Plan-EBITDA genannt). Nur Umsatzplan vorhanden, daher keine Renditerechnung auf EBITDA-Basis möglich.",
         "structure": "Kapitalerhöhung",
         "currency": "EUR",
         "enterprise_value": 18.0,
@@ -1235,58 +1779,85 @@
       "project": "Kranichstein Beteiligungsfonds III",
       "deal_type": "Fonds",
       "country": "nicht genannt",
-      "sector": "Buyout DACH-Mittelstand",
+      "sector": "Buyout-Fonds DACH-Mittelstand",
       "revenue": null,
       "ticket": 2.0,
-      "decision_reason": "Fonds I stark und realisiert, aber Fonds II mit DPI 0,5x kaum realisiert; Güte ohne Vintage-Vergleich offen (S. 1).",
+      "decision_reason": "Fonds I stark, aber Fonds II mit DPI 0,5x kaum realisiert; Güte im Vintage-Vergleich offen, Angaben ungeprüft (S. 1)",
       "decision": "Prüfen",
       "score": 2.8,
       "scores": {
         "quality": {
           "value": 3,
-          "reason": "Fonds I stark, Fonds II wenig realisiert; stabiles Team, klare Strategie.",
+          "reason": "Fonds I stark und realisiert, Fonds II (2019) erst wenig realisiert; stabiles Partnerteam.",
           "source": "Modell"
         },
         "price": {
           "value": 3,
-          "reason": "2,0 % Fee auf zugesagtes Kapital, Carry 20 % mit 8 % Hurdle: marktüblich bis leicht investorenfreundlich.",
+          "reason": "2,0 % Fee auf zugesagtes Kapital und 20 % Carry marktüblich; Hurdle 8 % über Marktstandard.",
           "source": "Modell"
         },
         "risk": {
           "value": 3,
-          "reason": "Blind Pool, 10–12 Beteiligungen; Partner-Eigenbeteiligung 2 % als Interessenausgleich.",
+          "reason": "Blind Pool mit 10–12 Beteiligungen; Konzentration moderat, Partner-Eigenbeteiligung 2 % als Ausrichtung.",
           "source": "Modell"
         },
         "data": {
           "value": 2,
-          "reason": "Nur zwei Vorgängerfonds, ungeprüfte Managerangaben, keine Einzelinvestments.",
+          "reason": "Nur zwei Vorgängerfonds, ungeprüfte Selbstauskunft des Managers, kein Vintage-Vergleich.",
           "source": "Modell"
         }
       },
       "key_figures": [
         "Fonds I (2014, 120 Mio. €): Netto-TVPI 2,4x, Netto-IRR 19 %, DPI 2,1x laut Manager (S. 1)",
         "Fonds II (2019, 210 Mio. €): Netto-TVPI 1,6x, Netto-IRR 15 %, DPI 0,5x laut Manager (S. 1)",
-        "Fonds III: Ziel 300 Mio. €, Mindestzeichnung 2 Mio. €, First Closing Q2 2027 (S. 1)"
+        "Fonds III: Zielgröße 300 Mio. €, Mindestzeichnung 2 Mio. €, First Closing 2. Quartal 2027 (S. 1)"
       ],
-      "valuation": "Kein Kaufpreis; Konditionen: 2,0 % Management Fee auf zugesagtes Kapital, 20 % Carry nach 8 % Hurdle (S. 1).",
-      "growth_story": "Mehrheitsbeteiligungen an Mittelständlern, oft in Nachfolgesituationen, mit 10–12 Beteiligungen je Fonds (S. 1).",
-      "return_view": "Das Dokument nennt kein Renditeziel für Fonds III; der Code hat keine Rendite berechnet (Blind Pool). Die Vorgängerzahlen (Netto-IRR 19 % und 15 % laut Manager) liegen über 12 %, Fonds II ist aber zu 0,5x realisiert und daher überwiegend Bewertung.",
-      "pro": "Fonds I zeigt realisierte Spitzenwerte (Netto-TVPI 2,4x, DPI 2,1x laut Manager) bei konstantem Partnerteam seit 2013 (S. 1).",
-      "contra": "Fonds II (2019) hat erst 0,5x DPI bei 1,6x TVPI, der Wert hängt also überwiegend an ungeprüften Bewertungen (S. 1).",
+      "valuation": "Kein Kaufpreis; Konditionen: 2,0 % Management Fee auf zugesagtes Kapital, 20 % Carry nach 8 % Hurdle (S. 1)",
+      "growth_story": "Mehrheitsbeteiligungen an mittelständischen DACH-Unternehmen, oft in Nachfolgesituationen, mit Wertsteigerung bis zum Exit.",
+      "return_view": "Der Code hat keine Rendite berechnet (Blind Pool). Ein Renditeversprechen für Fonds III nennt das Dokument nicht. Als Anhaltspunkt dienen nur die Netto-Zahlen der Vorgängerfonds laut Manager. Fonds II zeigt TVPI 1,6x vor allem als nicht realisierten Wert.",
+      "pro": "Fonds I liefert laut Manager Netto-TVPI 2,4x bei DPI 2,1x, also überwiegend realisiert, und das Team ist seit 2013 stabil (S. 1).",
+      "contra": "Fonds II hat nach rund sieben Jahren erst DPI 0,5x bei TVPI 1,6x laut Manager, der Großteil des Werts ist also unrealisiert (S. 1).",
       "warnings": [
-        "Alle Kennzahlen sind laut Dokument ungeprüfte Angaben des Managers (S. 1).",
-        "Fondsgröße wächst von 120 über 210 auf Ziel 300 Mio. €; Strategiedrift und Platzierungsdruck sind möglich (S. 1).",
-        "Fonds I (2014) ist nur ein einzelner realisierter Beleg; Fonds II ist noch nicht bewährt (S. 1).",
-        "Die Management Fee von 2,0 % auf zugesagtes Kapital belastet auch nicht investiertes Kapital (S. 1).",
-        "Länderfokus DACH ist breit gefasst, Sitz des Managers und Fondsdomizil sind nicht genannt (S. 1)."
+        "Alle Kennzahlen sind ungeprüfte Angaben des Managers, Stand 30.09.2026 (S. 1).",
+        "Track Record beruht auf nur zwei Fonds; Fonds I (120 Mio. €) ist deutlich kleiner als das Ziel von 300 Mio. € für Fonds III (S. 1).",
+        "Gebühr von 2,0 % auf zugesagtes (nicht investiertes) Kapital belastet die Netto-Rendite über die gesamte Laufzeit (S. 1).",
+        "Fondsvolumen wächst von 210 auf 300 Mio. € (rund +43 %, berechnet); Strategie- und Teamkapazität für größere Tickets nicht belegt (S. 1).",
+        "Fonds II hat laut Manager Netto-IRR 15 %, doch Bewertung unrealisierter Positionen liegt beim Manager (S. 1)."
       ],
-      "next_question": "In welchem Quartil liegen Fonds I und II im Vintage-Vergleich (2014 bzw. 2019), und was sagen bestehende LPs in Referenzgesprächen?",
-      "investment_case": "Stabiles Partnerteam mit klarer Mittelstandsstrategie und starkem, realisiertem Fonds I laut Manager. Risiken: Fonds II ist kaum realisiert (DPI 0,5x), die Zahlen sind ungeprüft, und der größere Fonds III ist ein Blind Pool. Eine vertiefte Prüfung lohnt sich, weil Konditionen marktüblich sind und der Vintage-Vergleich sowie Referenzen das Bild schnell klären.",
+      "next_question": "In welchem Quartil im Vintage-Vergleich (2014, 2019) liegen Fonds I und II, wie sind die unrealisierten Positionen in Fonds II bewertet, und was sagen Referenzen bestehender Investoren?",
+      "investment_case": "Ein eingespieltes Partnerteam mit starkem, überwiegend realisiertem Fonds I und vernünftigen Konditionen (2 %/20 %, 8 % Hurdle) rechtfertigt eine vertiefte Prüfung. Risiken sind der dünne, ungeprüfte Track Record, der unrealisierte Fonds II und die Skalierung auf 300 Mio. € im Blind Pool. Bestätigen Vintage-Quartile und Investoren-Referenzen die Zahlen, ist das Chance-Risiko-Profil trotzdem attraktiv.",
       "identity_guess": "",
+      "criteria_checks": [
+        {
+          "name": "Track Record",
+          "status": "erfüllt",
+          "note": "Zwei Vorgängerfonds: Fonds I (2014) und Fonds II (2019) (S. 1)"
+        },
+        {
+          "name": "Management Fee",
+          "status": "erfüllt",
+          "note": "2,0 % auf zugesagtes Kapital, also nicht über 2,0 % (S. 1)"
+        },
+        {
+          "name": "Carry",
+          "status": "erfüllt",
+          "note": "20 % Carry nach 8 % Hurdle Rate (S. 1)"
+        },
+        {
+          "name": "Fokus",
+          "status": "erfüllt",
+          "note": "Buyout-Fonds für den DACH-Mittelstand (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "unklar",
+          "note": "Fokus Industrie, B2B-Dienstleistungen, Gesundheit; Ausschlusskriterien nicht ausdrücklich geregelt, Sanierungsfälle nicht genannt (S. 1)"
+        }
+      ],
       "unverified_numbers": [],
       "returns": {
         "applicable": false,
-        "reason": "Fonds (Blind Pool): kein Zielunternehmen, kein Unternehmenswert, kein EBITDA, keine Verschuldung und kein Anteilskauf im Dokument. Eine Renditerechnung auf Unternehmensebene ist nicht möglich.",
+        "reason": "Fonds (Blind-Pool-Buyout-Fonds): Es gibt kein einzelnes Zielunternehmen, daher keine Angaben zu Unternehmenswert, EBITDA, Nettoverschuldung oder Beteiligungsquote. Die Rendite lässt sich nicht berechnen.",
         "currency": "EUR",
         "leverage": 0.0,
         "entry_multiple": null,
@@ -1298,13 +1869,14 @@
         "plan": null,
         "cash_yield": null,
         "target_irr": null,
+        "no_credit_irr": null,
         "credit_irr": null,
         "credit_leverage": null,
         "max_entry_multiple": null
       },
       "deal_inputs": {
         "applicable": false,
-        "reason": "Fonds (Blind Pool): kein Zielunternehmen, kein Unternehmenswert, kein EBITDA, keine Verschuldung und kein Anteilskauf im Dokument. Eine Renditerechnung auf Unternehmensebene ist nicht möglich.",
+        "reason": "Fonds (Blind-Pool-Buyout-Fonds): Es gibt kein einzelnes Zielunternehmen, daher keine Angaben zu Unternehmenswert, EBITDA, Nettoverschuldung oder Beteiligungsquote. Die Rendite lässt sich nicht berechnen.",
         "structure": "Anteilskauf",
         "currency": "EUR",
         "enterprise_value": 0.0,
@@ -1327,55 +1899,82 @@
       "sector": "Deep Tech Venture Fonds",
       "revenue": null,
       "ticket": 1.0,
-      "decision_reason": "Erstfonds ohne belegten Track Record (2 ungeprüfte Exits aus 9 Angel-Investments) bei überhöhten Konditionen: 2,5 % Fee, 25 % Carry, keine Hurdle (S. 1).",
+      "decision_reason": "Erstfonds ohne belegten Track Record (9 Angel-Investments, 2 ungeprüfte Exits) bei überdurchschnittlichen Konditionen: 2,5 % Fee, 25 % Carry, keine Hurdle (S. 1).",
       "decision": "Aussortieren",
-      "score": 1.5,
+      "score": 1.2,
       "scores": {
         "quality": {
-          "value": 2,
-          "reason": "Nur Angel-Erfahrung, 2 Exits ungeprüft, keine Kennzahlen (TVPI, DPI, IRR) genannt.",
+          "value": 1,
+          "reason": "Kein Fonds-Track-Record; nur ungeprüfte Angel-Erfahrung von 9 Investments seit 2019 (S. 1).",
           "source": "Modell"
         },
         "price": {
           "value": 1,
-          "reason": "2,5 % Fee und 25 % Carry ohne Hurdle liegen klar über marktüblich 2 %/20 % mit Hurdle.",
+          "reason": "2,5 % Fee und 25 % Carry ohne Hurdle liegen klar über dem Marktstandard 2 %/20 % mit Hurdle (S. 1).",
           "source": "Modell"
         },
         "risk": {
           "value": 2,
-          "reason": "Erstfonds, Blind Pool, Closing ab 50 Mio. €; Rechtsform, Domizil, Governance nicht genannt.",
+          "reason": "Erstfonds, Frühphase, Deep Tech mit langer Entwicklungszeit, 25–30 Beteiligungen, kein Lead/Anchor genannt (S. 1).",
           "source": "Modell"
         },
         "data": {
           "value": 1,
-          "reason": "Kaum Zahlen, nur Selbstauskunft ohne Prüfung; keine Angaben zu Exit-Erlösen.",
+          "reason": "Nur Selbstauskunft, ungeprüft; keine TVPI/DPI/IRR, keine Portfoliodaten (S. 1).",
           "source": "Modell"
         }
       },
       "key_figures": [
-        "Zielgröße 150 Mio. €, Mindestzeichnung 1 Mio. € (S. 1)",
-        "9 Angel-Investments seit 2019, laut Teaser 2 Exits, ungeprüft (S. 1)",
-        "Management Fee 2,5 % p. a., Carry 25 % ohne Hurdle (S. 1)"
+        "Zielgröße 150 Mio. €, First Closing ab 50 Mio. € (S. 1)",
+        "Management Fee 2,5 % p. a., Carry 25 % ohne Hurdle (S. 1)",
+        "9 Angel-Investments seit 2019, 2 Exits laut Team, ungeprüft (S. 1)"
       ],
       "valuation": "nicht genannt",
-      "growth_story": "Wertsteigerung durch Seed- und Series-A-Beteiligungen an 25–30 Deep-Tech-Startups in Quanten, Raumfahrt und Fusion (S. 1).",
-      "return_view": "Kein Renditeversprechen im Dokument und keine Renditerechnung des Codes (Fonds). Die Gebührenlast ohne Hurdle senkt die Nettorendite für Anleger zusätzlich.",
-      "pro": "Thematischer Fokus auf Wachstumsfelder Quanten, Raumfahrt und Fusion mit breiter Streuung auf 25–30 Beteiligungen (S. 1).",
-      "contra": "Kein institutioneller Track Record, und die Konditionen (2,5 % / 25 % ohne Hurdle) begünstigen das Management klar gegenüber den Anlegern (S. 1).",
+      "growth_story": "Seed- und Series-A-Beteiligungen an 25–30 Deep-Tech-Startups in Quanten, Raumfahrt und Kernfusion (S. 1).",
+      "return_view": "Kein Renditeversprechen im Dokument; der Code hat keine Rendite berechnet (Fonds). Ohne Hurdle zahlen Anleger Carry ab dem ersten Euro Gewinn, und die Fee von 2,5 % p. a. belastet die Nettorendite zusätzlich.",
+      "pro": "Klare Strategie in wachstumsstarken Zukunftsfeldern mit niedriger Mindestzeichnung von 1 Mio. € (S. 1).",
+      "contra": "Erstfonds eines Teams ohne institutionellen Track Record, dafür mit teuren Konditionen ohne Hurdle (S. 1).",
       "warnings": [
-        "Die 2 Exits sind laut Manager nur ungeprüft und ohne Multiple, Haltedauer oder Erlöse belegt (S. 1).",
-        "Carry ohne Hurdle Rate: Das Management verdient Erfolgsbeteiligung schon bei minimaler Rendite (S. 1).",
-        "9 Angel-Investments in rund 7 Jahren sind eine zu kleine Stichprobe für Aussagen zur Strategie (berechnet, S. 1).",
-        "Mit 25–30 Beteiligungen und weltweitem Fokus bei 150 Mio. € ist der Fokus unklar, und Fondsdomizil, Rechtsform und Sourcing-Vorteil fehlen (S. 1).",
-        "Drei Gründungspartner ohne Fondserfahrung; Anreizstruktur, Co-Invest und Key-Person-Klauseln nicht genannt (S. 1)."
+        "Die 2 Exits sind laut Team ungeprüft; Höhe, Multiple und Haltedauer fehlen (S. 1).",
+        "9 Angel-Investments sind zu wenig Stichprobe, um Selektionsfähigkeit für 25–30 Deep-Tech-Beteiligungen zu belegen (S. 1).",
+        "Carry von 25 % ohne Hurdle richtet die Anreize auf Risiko statt auf Kapitalerhalt aus (S. 1).",
+        "First Closing schon bei 50 Mio. € (rund ein Drittel der Zielgröße) heißt: Der Fonds kann kleiner und weniger diversifiziert starten (S. 1).",
+        "Angaben zu Fondsdomizil, Rechtsform, Laufzeit, Investitionszeitraum und Team-Commitment fehlen (S. 1)."
       ],
-      "next_question": "Nur falls Neubewertung gewünscht: Gibt es geprüfte Exit-Nachweise und ein Entgegenkommen bei Gebühren (Hurdle, 2 %/20 %) samt nennenswertem GP-Commitment?",
+      "next_question": "Nicht erforderlich, solange die Konditionen so bleiben. Sonst: Werden Fee und Carry marktüblich gesenkt (z. B. 2 %/20 % mit 8 % Hurdle)? Wie hoch ist das GP-Commitment, und wie sieht der Quartilsvergleich der Angel-Investments im Vintage aus (mit Referenzen)?",
       "investment_case": "",
       "identity_guess": "",
+      "criteria_checks": [
+        {
+          "name": "Track Record",
+          "status": "nicht erfüllt",
+          "note": "Erstfonds, keine Vorgängerfonds; nur 9 Angel-Investments (S. 1)"
+        },
+        {
+          "name": "Management Fee",
+          "status": "nicht erfüllt",
+          "note": "2,5 % p. a. über Grenze von 2,0 % (S. 1)"
+        },
+        {
+          "name": "Carry",
+          "status": "nicht erfüllt",
+          "note": "25 % ohne Hurdle Rate, Grenze 20 % mit Hurdle (S. 1)"
+        },
+        {
+          "name": "Fokus",
+          "status": "nicht erfüllt",
+          "note": "Weltweite Strategie, kein Europa- oder DACH-Fokus (S. 1)"
+        },
+        {
+          "name": "Ausschlüsse",
+          "status": "unklar",
+          "note": "Deep Tech Quanten, Raumfahrt, Fusion; Rüstungsbezug nicht genannt (S. 1)"
+        }
+      ],
       "unverified_numbers": [],
       "returns": {
         "applicable": false,
-        "reason": "Fonds (Erstfonds, Seed/Series-A-Dachstrategie): kein Unternehmenswert, kein EBITDA und keine Beteiligungsquote im Dokument genannt, daher keine Renditerechnung berechenbar.",
+        "reason": "Fonds (Erstfonds, Seed/Series-A Deep Tech): kein Unternehmenswert, kein EBITDA und keine Beteiligungsquote vorhanden, daher keine Renditerechnung auf Basis von Multiples möglich.",
         "currency": "EUR",
         "leverage": 0.0,
         "entry_multiple": null,
@@ -1387,21 +1986,22 @@
         "plan": null,
         "cash_yield": null,
         "target_irr": null,
+        "no_credit_irr": null,
         "credit_irr": null,
         "credit_leverage": null,
         "max_entry_multiple": null
       },
       "deal_inputs": {
         "applicable": false,
-        "reason": "Fonds (Erstfonds, Seed/Series-A-Dachstrategie): kein Unternehmenswert, kein EBITDA und keine Beteiligungsquote im Dokument genannt, daher keine Renditerechnung berechenbar.",
-        "structure": "Anteilskauf",
+        "reason": "Fonds (Erstfonds, Seed/Series-A Deep Tech): kein Unternehmenswert, kein EBITDA und keine Beteiligungsquote vorhanden, daher keine Renditerechnung auf Basis von Multiples möglich.",
+        "structure": "Kapitalerhöhung",
         "currency": "EUR",
-        "enterprise_value": null,
-        "ebitda": null,
+        "enterprise_value": 0.0,
+        "ebitda": 0.0,
         "ebitda_history": [],
         "ebitda_plan": [],
         "net_debt": 0.0,
-        "stake": null,
+        "stake": 0.0,
         "new_money": 0.0,
         "capex": null
       },
@@ -1413,60 +2013,67 @@
       "project": "Projekt Stadtquartier",
       "deal_type": "Sonstiges",
       "country": "Deutschland",
-      "sector": "Wohnungsprojektentwicklung (Neubau)",
+      "sector": "Wohnungsprojektentwicklung",
       "revenue": null,
       "ticket": 12.0,
-      "decision_reason": "Baugenehmigung liegt vor, aber der 18-%-Ziel-IRR hängt am vollen Verkaufserlös von 74 Mio. € bei nachrangigem Eigenkapital (S. 1).",
+      "decision_reason": "Plausible Struktur, aber Rendite nur aus Plan, nachrangig hinter 41 Mio. € Bankdarlehen, keine Sensitivität oder Track-Record-Belege (S. 1).",
       "decision": "Prüfen",
       "score": 2.5,
       "scores": {
         "quality": {
           "value": 3,
-          "reason": "Baugenehmigung erteilt, 12 Projekte laut Teaser; Entwicklername und Referenzen nicht genannt.",
+          "reason": "Baugenehmigung vorhanden, Entwickler mit 12 Projekten laut Teaser, aber ohne Belege.",
           "source": "Modell"
         },
         "price": {
           "value": 3,
-          "reason": "Ziel-IRR 18 % plausibel, aber nur im Planfall; Gewinnverteilung nicht genannt.",
+          "reason": "18 % Ziel-IRR laut Teaser, rechnerisch stimmig, aber ohne Puffer bei Erlösrückgang.",
           "source": "Modell"
         },
         "risk": {
           "value": 2,
-          "reason": "Eigenkapital steht hinter 41 Mio. € Bankdarlehen; Bau-, Preis- und Terminrisiko.",
+          "reason": "Eigenkapital nachrangig, Fremdkapital rund 71 % der Kosten (berechnet), Bau- und Vermarktungsrisiko.",
           "source": "Modell"
         },
         "data": {
           "value": 2,
-          "reason": "Nur Eckwerte und Zielrendite; keine Kostenaufstellung, Vermarktung oder Gutachten.",
+          "reason": "Nur Eckdaten und Zielwerte, keine Kostenaufstellung, Preise, Vorvermarktung oder Gutachten.",
           "source": "Modell"
         }
       },
       "key_figures": [
-        "Gesamtinvestition 58,0 Mio. €, davon Bank 41,0 Mio. € (S. 1)",
-        "Verkaufserlös 74 Mio. € für 186 Wohneinheiten, Fertigstellung 2029 (S. 1)",
-        "Gesuchtes Eigenkapital 12,0 Mio. €, Entwickler 5,0 Mio. €, Mindestbetrag 2 Mio. € (S. 1)"
+        "Geplanter Verkaufserlös 74 Mio. € bei Gesamtinvestition 58,0 Mio. € (S. 1)",
+        "Bankfinanzierung 41,0 Mio. €, Eigenkapital Entwickler 5,0 Mio. €, gesucht 12,0 Mio. € (S. 1)",
+        "186 Wohneinheiten, Fertigstellung 2029, Ziel-IRR 18 % bei 4 Jahren (S. 1)"
       ],
-      "valuation": "Kein Kaufpreis. Gesamtinvestition 58,0 Mio. € gegen Verkaufserlös 74 Mio. € (S. 1); rund 398 T€ je Einheit (berechnet).",
-      "growth_story": "Kein Unternehmenswachstum: Wertschöpfung durch Bau und Verkauf der 186 Wohnungen bei laut Teaser hoher Nachfrage in Leipzig.",
-      "return_view": "Der Code rechnet keine Rendite. Laut Teaser Ziel-IRR 18 % bei 4 Jahren (S. 1). Grobprobe (berechnet): Bleibt nach Bankrückzahlung 33 Mio. € für 17 Mio. € Eigenkapital, ergibt das rund 1,9x und etwa 18 % p. a. Das gilt nur bei vollem Erlös, pünktlichem Verkauf und gleicher Gewinnverteilung für alle Eigenkapitalgeber. Bei 10 % weniger Erlös sinkt der IRR auf rund 11 % (berechnet), also unter die Vergleichsmarke von 12 %. Die Marge reagiert stark auf Erlös und Kosten.",
-      "pro": "Baugenehmigung liegt vor, und der Entwickler hat laut Teaser 12 Projekte abgeschlossen und bringt 5,0 Mio. € eigenes Kapital ein (S. 1).",
-      "contra": "Das Eigenkapital ist mit rund 71 % Bankanteil (berechnet) hoch gehebelt und trägt Preis-, Kosten- und Terminrisiko; die 18 % sind nur ein Planwert (S. 1).",
+      "valuation": "Kein Kaufpreis. Beteiligung an Projektgesellschaft, Mindestbetrag 2 Mio. €; Konditionen und Gewinnverteilung nicht genannt (S. 1).",
+      "growth_story": "Kein Wachstum, sondern Wertschöpfung durch Bau und Verkauf von 186 Wohneinheiten in Leipzig bis 2029 bei laut Teaser hoher Nachfrage.",
+      "return_view": "Die Renditerechnung des Codes entfällt (kein EBITDA). Rechnerisch ergibt Erlös 74 Mio. € minus Kosten 58,0 Mio. € rund 16 Mio. € Gewinn auf 17 Mio. € Eigenkapital, etwa 1,9x und rund 18 % p. a. bei 4 Jahren (berechnet). Das deckt sich mit dem Ziel-IRR (S. 1), setzt aber voraus, dass 58,0 Mio. € alle Kosten enthalten (Finanzierung, Vertrieb, Steuern). Zudem müssen Gewinn und Zahlungen gleichrangig zwischen Entwickler und Investor fließen, und der Erlös muss voll erreicht werden. Bei 10 % weniger Erlös sinkt die Rendite auf etwa 11 % p. a. (berechnet). Der Break-even liegt bei rund 22 % Erlösminus (berechnet).",
+      "pro": "Baugenehmigung liegt vor, und Kosten, Finanzierung sowie Erlös ergeben rechnerisch eine konsistente Struktur mit rund 1,9x auf das Eigenkapital (S. 1, berechnet).",
+      "contra": "Das Eigenkapital steht hinter 41,0 Mio. € Bankdarlehen und trägt Baukosten-, Verkaufspreis- und Terminrisiko, während der Entwickler nur 5,0 Mio. € einbringt (S. 1).",
       "warnings": [
-        "Der Entwickler trägt nur rund 8,6 % der Gesamtinvestition (berechnet) und steht bei 5,0 Mio. € Eigenkapital (S. 1).",
-        "Der Verkaufserlös von 74 Mio. € ist nicht belegt: keine Vorverkäufe, kein Gutachten, keine Preise je m² (S. 1).",
-        "Es ist offen, ob Finanzierungs-, Vertriebs- und Baupreissteigerungskosten in den 58,0 Mio. € enthalten sind. Ein Risikopuffer ist nicht genannt (S. 1).",
-        "Rang, Sicherheiten, Gewinnverteilung (Waterfall), Mitspracherechte und Ausstiegsregeln der Projektgesellschaft sind nicht genannt (S. 1).",
-        "Der Entwickler ist nicht namentlich genannt, die 12 Projekte sind nicht belegt, und die Bankzusage ist unbestätigt (S. 1)."
+        "Der Ziel-IRR von 18 % ist ein Planwert ohne Herleitung, Sensitivität oder Downside-Szenario (S. 1).",
+        "Verkaufserlös von 74 Mio. € (rund 398 Tsd. € je Einheit, berechnet) ist nicht belegt: keine Preise je m², Vorverkäufe oder Gutachten (S. 1).",
+        "Die 12 abgeschlossenen Projekte des Entwicklers sind Selbstauskunft ohne Renditen oder Referenzen (S. 1).",
+        "Unklar bleiben Rang, Gewinnverteilung (Promote), Sicherheiten, Kontrollrechte und Auszahlungsmodus der Beteiligung über die Projektgesellschaft (S. 1).",
+        "Anteil des Entwicklers am Eigenkapital rund 29 % (berechnet), geringes Eigenengagement; Bankkonditionen, Covenants und Baukostenpuffer nicht genannt (S. 1)."
       ],
-      "next_question": "Wie sehen Kostenplan, Gewinnverteilung und Rang des Eigenkapitals aus, und wie viel des Erlöses ist durch Vorverkäufe oder ein Gutachten belegt?",
-      "investment_case": "Eine genehmigte Wohnentwicklung mit 12 Mio. € Eigenkapital kann bei Planerfüllung etwa 18 % p. a. liefern (S. 1). Schiefgehen können Baukosten, Verkaufspreise und Verzögerungen, weil das Eigenkapital hinter 41 Mio. € Bankschulden steht. Eine vertiefte Prüfung lohnt, wenn Kostenplan, Entwicklerreferenzen, Gewinnverteilung und Preisbelege überzeugen und die Rendite bei 10 % weniger Erlös tragfähig bleibt.",
+      "next_question": "Welche Kostenstruktur, Vorvermarktung und Gewinnverteilung (Rang, Promote) gelten, und wie sieht die Rendite bei 10 % weniger Erlös oder 12 Monaten Verzug aus?",
+      "investment_case": "Eine genehmigte Wohnungsentwicklung mit rechnerisch stimmiger Kapitalstruktur und rund 1,9x Zielmultiple auf das Eigenkapital könnte bei kurzer Laufzeit attraktiv sein. Schiefgehen kann vieles: Baukostensteigerung, geringere Verkaufspreise oder Verzögerungen treffen das nachrangige Eigenkapital zuerst, und die Rendite hängt allein vom Plan ab. Eine vertiefte Prüfung lohnt sich, weil Entwickler-Track-Record, Kostenplan, Vorvermarktung und Beteiligungsrechte die Frage klären können, ob die 18 % mit Sicherheitspuffer tragen.",
       "identity_guess": "",
+      "criteria_checks": [
+        {
+          "name": "Ausschlüsse",
+          "status": "nicht erfüllt",
+          "note": "Wohnungsprojektentwicklung in Leipzig ist Immobilie, laut Kriterien nicht gewünscht (S. 1)."
+        }
+      ],
       "unverified_numbers": [
-        "10"
+        "1,9"
       ],
       "returns": {
         "applicable": false,
-        "reason": "Immobilien-Projektentwicklung ohne EBITDA und ohne Unternehmenswert. Die Renditerechnung über EBITDA-Multiple ist nicht möglich. Angegeben sind nur Projektkosten, Verkaufserlös und Ziel-IRR.",
+        "reason": "Immobilien-Projektentwicklung ohne EBITDA und ohne Unternehmenswert; Rendite nicht über EBITDA-Multiple berechenbar (Sonstiges)",
         "currency": "EUR",
         "leverage": 0.0,
         "entry_multiple": null,
@@ -1478,13 +2085,14 @@
         "plan": null,
         "cash_yield": null,
         "target_irr": null,
+        "no_credit_irr": null,
         "credit_irr": null,
         "credit_leverage": null,
         "max_entry_multiple": null
       },
       "deal_inputs": {
         "applicable": false,
-        "reason": "Immobilien-Projektentwicklung ohne EBITDA und ohne Unternehmenswert. Die Renditerechnung über EBITDA-Multiple ist nicht möglich. Angegeben sind nur Projektkosten, Verkaufserlös und Ziel-IRR.",
+        "reason": "Immobilien-Projektentwicklung ohne EBITDA und ohne Unternehmenswert; Rendite nicht über EBITDA-Multiple berechenbar (Sonstiges)",
         "structure": "Kapitalerhöhung",
         "currency": "EUR",
         "enterprise_value": 0.0,
@@ -1501,61 +2109,98 @@
     },
     {
       "file": "V03_Ledgerline_Token.pdf",
-      "project": "Ledgerline (fiktiv): Token-Vorverkauf",
+      "project": "Ledgerline (Token-Vorverkauf)",
       "deal_type": "Sonstiges",
       "country": "Schweiz",
       "sector": "Dezentrales Kreditprotokoll (Krypto)",
       "revenue": null,
       "ticket": 0.25,
-      "decision_reason": "Keine belegte Substanz: keine Umsätze, kein Produktnachweis, keine Rechtsstellung, 25 % Rendite ohne Herleitung (S. 1).",
+      "decision_reason": "Keine Substanz belegt: keine Umsatz-, Nutzer- oder Kreditzahlen, 25 % p. a. ohne Herleitung, Bewertung 40 Mio. USD unbegründet (S. 1).",
       "decision": "Aussortieren",
       "score": 1.0,
       "scores": {
         "quality": {
           "value": 1,
-          "reason": "Keine Kunden, Umsätze, Team oder Traktion genannt; nur Produktbeschreibung.",
+          "reason": "Keine belegte Substanz, Traktion oder Ertragskraft des Protokolls genannt.",
           "source": "Modell"
         },
         "price": {
           "value": 1,
-          "reason": "Bis zu 25 % p. a. ohne Herleitung; Bewertung 40 Mio. USD ohne Substanz.",
+          "reason": "25 % p. a. ohne Herleitung deutet auf hohes Risiko; Bewertung 40 Mio. USD ohne Traktion.",
           "source": "Modell"
         },
         "risk": {
           "value": 1,
-          "reason": "SAFT ohne Gesellschafterrechte, 12 Monate Sperrfrist, Smart-Contract- und Regulierungsrisiko, Listung nur geplant.",
+          "reason": "Token ohne Rang oder Sicherheit, 12 Monate Sperrfrist, Smart-Contract-, Regulierungs- und Liquiditätsrisiko.",
           "source": "Modell"
         },
         "data": {
           "value": 1,
-          "reason": "Nur Volumen und Bewertung genannt, keine Ist-Zahlen oder Tokenomics.",
+          "reason": "Nur Behauptungen, keine Ist-Zahlen, kein Team, kein Whitepaper genannt.",
           "source": "Modell"
         }
       },
       "key_figures": [
         "Vorverkaufsvolumen 4,0 Mio. USD (S. 1)",
-        "Bewertung Fully Diluted 40 Mio. USD (S. 1)",
+        "Fully-Diluted-Bewertung 40 Mio. USD (S. 1)",
         "Mindestbetrag 250.000 USD, Sperrfrist 12 Monate (S. 1)"
       ],
-      "valuation": "40 Mio. USD Fully Diluted; Vorverkauf 4,0 Mio. USD (S. 1), das sind rund 10 % der Bewertung (berechnet)",
-      "growth_story": "Nicht genannt; implizit Wachstum des Protokolls und Börsenlistung an zwei Kryptobörsen (geplant).",
-      "return_view": "Der Code berechnet keine Rendite. Die 25 % p. a. in Stablecoins (S. 1) gelten für Kreditgeber, nicht für Token-Käufer, und sind nicht hergeleitet. Für 12 % p. a. Ertrag auf den Token fehlt jede Grundlage.",
-      "pro": "Token soll laut Teaser Anspruch auf Protokollgebühren geben, also einen möglichen Cashflow-Bezug (S. 1).",
-      "contra": "Keine Angaben zu Team, Nutzung, Gebührenvolumen, Audit oder Rechtsform. Ein SAFT ist nur ein Anspruch auf künftige Token (S. 1).",
+      "valuation": "40 Mio. USD Fully Diluted, Volumen 4,0 Mio. USD (rund 10 % der Token, berechnet) (S. 1)",
+      "growth_story": "Nicht genannt; implizit Wachstum des Protokollvolumens und Börsenlistung an zwei Kryptobörsen (geplant, S. 1).",
+      "return_view": "Die Renditerechnung des Codes entfällt (kein EBITDA, keine Zahlen). Die Aussage 'bis zu 25 % p. a.' (S. 1) gilt für Anleger des Protokolls, nicht für Token-Käufer, und ist nicht hergeleitet. Der Token-Wert hängt allein von Börsenlistung und Nachfrage ab.",
+      "pro": "Token soll Anspruch auf Protokollgebühren vermitteln, also einen möglichen laufenden Ertragsbezug (S. 1).",
+      "contra": "Keinerlei Nachweis zu Geschäft, Volumen, Ausfällen oder Team; Rückzahlung bzw. Wert hängt von Spekulation und Listung ab (S. 1).",
       "warnings": [
-        "Renditen 'bis zu 25 % p. a.' sind ohne Herleitung und werden mit Krypto-Besicherung beworben, Kreditausfall- und Liquidationsrisiko fehlen (S. 1).",
-        "Besicherung mit Kryptowährungen ist volatil und korreliert, Sicherheit fällt in Krisen gleichzeitig (S. 1).",
-        "Listung nur 'geplant', Verkauf nach Sperrfrist nicht gesichert, Liquidität offen (S. 1).",
-        "Kontakt 'direkt vom Gründerteam', keine Namen, kein Regulator, keine Lizenz (FINMA) genannt (S. 1).",
-        "Regulatorisches Risiko: Token-Anspruch auf Gebühren kann als Wertpapier gelten; Status nicht genannt (S. 1)."
+        "'Bis zu 25 % p. a.' ist ein Maximalwert ohne Herleitung und deutet auf hohe Ausfallrisiken der Kreditnehmer hin (S. 1).",
+        "Besicherung 'mit Kryptowährungen' ist bei Kursverfall prozyklisch und kann Kaskaden-Liquidationen auslösen (S. 1).",
+        "Listung ist nur 'geplant', die Sperrfrist beträgt 12 Monate; Ausstieg ist ungewiss (S. 1).",
+        "Anspruch auf Protokollgebühren ist nicht beziffert und rechtlich nicht beschrieben; Token-Rechte bei SAFT sind gegenüber dem Emittenten schwach (S. 1).",
+        "Kontakt nur direkt vom Gründerteam; Namen, Track Record, Audits und Regulierung (FINMA) nicht genannt (S. 1)."
       ],
-      "next_question": "Wer ist das Team, gibt es ein auditiertes, laufendes Protokoll mit belegtem Kreditvolumen und Gebühren, und wie ist der Token regulatorisch eingestuft?",
+      "next_question": "Gibt es belegte Protokolldaten (Kreditvolumen, Ausfälle, Gebühreneinnahmen), Audits und ein benanntes Team mit Track Record?",
       "investment_case": "",
       "identity_guess": "",
+      "criteria_checks": [
+        {
+          "name": "Ausschlüsse",
+          "status": "nicht erfüllt",
+          "note": "Token-Vorverkauf eines Krypto-Protokolls, Kryptowährungen und Token ausgeschlossen (S. 1)"
+        },
+        {
+          "name": "Region",
+          "status": "erfüllt",
+          "note": "Sitz in Zug, Schweiz (S. 1)"
+        },
+        {
+          "name": "Modell",
+          "status": "unklar",
+          "note": "Unternehmen als Kreditnehmer genannt; B2B-Modell des Emittenten nicht eindeutig (S. 1)"
+        },
+        {
+          "name": "Runde/Lead",
+          "status": "unklar",
+          "note": "Kein Lead-Investor genannt (S. 1)"
+        },
+        {
+          "name": "Traktion",
+          "status": "unklar",
+          "note": "Keine zahlenden Kunden oder Volumen genannt (S. 1)"
+        },
+        {
+          "name": "Eigenkapital",
+          "status": "unklar",
+          "note": "Mindestbetrag 250.000 USD; Renditerechnung nicht berechnet, Währung USD (S. 1)"
+        },
+        {
+          "name": "Phase",
+          "status": "unklar",
+          "note": "Token-Vorverkauf, Seed bis Series A nicht zuordenbar (S. 1)"
+        }
+      ],
       "unverified_numbers": [],
       "returns": {
         "applicable": false,
-        "reason": "Token-Vorverkauf (SAFT) eines Krypto-Protokolls: kein Unternehmenswert, kein EBITDA, keine Ist-Zahlen, keine Beteiligung am Unternehmen. Eine Renditerechnung auf EBITDA-Basis ist nicht möglich.",
+        "reason": "Token-Vorverkauf (SAFT) eines Krypto-Protokolls: kein EBITDA, kein Unternehmenswert aus Ertragszahlen, keine Ist- oder Plan-Zahlen genannt. Eine Renditerechnung ist nicht berechenbar.",
         "currency": "USD",
         "leverage": 0.0,
         "entry_multiple": null,
@@ -1567,13 +2212,14 @@
         "plan": null,
         "cash_yield": null,
         "target_irr": null,
+        "no_credit_irr": null,
         "credit_irr": null,
         "credit_leverage": null,
         "max_entry_multiple": null
       },
       "deal_inputs": {
         "applicable": false,
-        "reason": "Token-Vorverkauf (SAFT) eines Krypto-Protokolls: kein Unternehmenswert, kein EBITDA, keine Ist-Zahlen, keine Beteiligung am Unternehmen. Eine Renditerechnung auf EBITDA-Basis ist nicht möglich.",
+        "reason": "Token-Vorverkauf (SAFT) eines Krypto-Protokolls: kein EBITDA, kein Unternehmenswert aus Ertragszahlen, keine Ist- oder Plan-Zahlen genannt. Eine Renditerechnung ist nicht berechenbar.",
         "structure": "Kapitalerhöhung",
         "currency": "USD",
         "enterprise_value": 40.0,

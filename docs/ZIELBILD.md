@@ -9,7 +9,7 @@ damit ein Mensch schneller und besser entscheiden kann: tiefer prüfen oder auss
 
 **Was es nicht ist**
 - Keine Mandatsprüfung: Jede Opportunity wird geschlossen und losgelöst betrachtet. Region, Größe und
-  Ticket sind Fakten zum Filtern, kein Grund für Urteil oder Score.
+  Ticket sind Fakten zum Filtern, kein Grund für Urteil oder Score. Eigene Kriterien werden nur abgeglichen.
 - Keine Asset Allocation: Das Tool verteilt kein Kapital und kennt kein Portfolio.
 - Keine Anlageberatung und keine Investitionsentscheidung.
 
@@ -65,6 +65,8 @@ vertiefte Prüfung zu stecken?*
 
 **Eingabe**
 - Pro Anfrage ein Dokument (Teaser, Info-Memorandum, Pitch-Deck, Fonds-Factsheet), optional eine URL.
+- Rolle: Family Office oder Private Equity (Blickwinkel und Rendite-Maßstab).
+- Eigene Kriterien: einfach ins Feld kopieren. Ein Beispiel pro Rolle ist vorausgefüllt.
 
 **Ablauf in zwei Stufen**
 1. **Triage pro Anfrage:** günstiges Modell (Sonnet), Dokument ist die Hauptquelle, kurze
@@ -78,6 +80,7 @@ vertiefte Prüfung zu stecken?*
 | Rang (innerhalb der Gruppe), Projekt, Typ | Direktbeteiligung, Wachstum, Seed/Venture oder Fonds |
 | Fakten | Land, Branche, Umsatz, Ticket: neutral, zum Filtern |
 | Urteil, Score | Aussortieren / Prüfen / Starkes Interesse, Score 1–5, ausschlaggebender Grund |
+| Kriterien | "5 von 6 erfüllt; nicht erfüllt: Region". Nur Anzeige |
 | Kernzahlen | 3 Zahlen je nach Typ (z. B. Umsatz, EBITDA-Marge, Wachstum) |
 | Bewertung | Kaufpreis, Multiple oder Pre-Money, falls genannt, sonst "nicht genannt" |
 | Wachstumsstory | in einem Satz: woher soll das Wachstum kommen |
@@ -90,8 +93,10 @@ was schiefgehen kann, warum das Chance-Risiko-Verhältnis trotzdem stimmt.
 
 **Regeln**
 - Verglichen wird nur Vergleichbares: eigene Rangfolge für Unternehmen, Startups, Fonds und Sonstiges.
-- Score aus Qualität, Preis, Risiko und Datenlage. Rendite für alle gleich gerechnet: ohne Kredit gegen
-  12 % pro Jahr, bei Mehrheiten zusätzlich mit Kredit.
+- Score aus Qualität, Preis, Risiko und Datenlage. Preisgrenze je Rolle: Family Office
+  12 % pro Jahr ohne Kredit, Private Equity 20 % mit Kredit.
+- Eigene Kriterien ändern weder Urteil noch Score. Die KI sieht sie erst, wenn das Urteil feststeht.
+- Rollen schließen keinen Deal-Typ aus. Nicht geplant: VC und M&A-Berater.
 - Pro Typ eigene Kriterien. Fonds (einfach in v1): Track Record, Gebühren, Team, Strategie.
 - Jede Zahl mit Seitenangabe. Aussagen aus dem Teaser heißen "laut Teaser": Verkaufsmaterial,
   kein geprüfter Fakt.

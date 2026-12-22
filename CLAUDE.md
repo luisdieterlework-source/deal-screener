@@ -13,6 +13,8 @@
   einsortiert, damit ein Mensch schneller und besser entscheidet.
 - **Was es nicht ist:** keine Mandatsprüfung, keine Asset Allocation, keine Anlageberatung. Jede Opportunity
   wird geschlossen und losgelöst betrachtet; Region, Größe und Ticket sind nur Filter.
+- **Rollen und Kriterien bleiben:** Rolle (Family Office, Private Equity) = Blickwinkel. Der Nutzer kopiert seine
+  Kriterien ins Feld, lädt alles hoch, startet. Ein verfehltes Kriterium wird nur angezeigt, es sortiert nie aus.
 - **Fokus:** DACH-Mittelstand für Family Offices (nicht allgemeine Firmenprofile, nicht VC-Startups:
   dort sind PitchBook & Co. die vertrauenswürdigere Quelle).
 - **Hebel:** Spezialisierung + IC-Simulation (3 zum Fall passende Investoren-Sichten, nur auf Fakten
@@ -20,7 +22,8 @@
 - **Red Flags:** aktiv suchen, aber nur mit Quelle. Nichts gefunden = "gesucht, nichts gefunden".
   Keine Halluzinationen.
 - **Umfang:** maximal 2 Seiten inklusive Quellen. Jede Information nur einmal, kein Füllstoff.
-- **Kosten:** Qualität darf kosten, Wiederholung und unnötige Infos nicht.
+- **Kosten:** Qualität darf kosten, Wiederholung und unnötige Infos nicht. Mehr Kosten sind ok, wenn die
+  Einschätzung dadurch besser wird.
 - **Daten:** Bundesanzeiger/Handelsregister blockieren automatische Abfragen (Captcha). Keine Captchas
   umgehen. Stattdessen: Upload von Dokumenten (Jahresabschluss, Teaser) oder lizenzierte Datenanbieter.
 

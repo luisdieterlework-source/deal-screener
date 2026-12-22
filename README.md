@@ -5,8 +5,8 @@
 1. **Deal-flow triage.** Upload a week's inbound opportunities (teasers, IMs, decks, fund
    factsheets), get a ranked list in minutes: which few deserve a deeper look
    and **why**, and a one-line reason for every rejection, so you can reply to the sender quickly.
-   Each opportunity is judged on its own merits: no investor mandate, no asset allocation. Region, size
-   and ticket are filters, never a reason for the verdict.
+   Each opportunity is judged on its own merits, from a family office or private equity point of view.
+   Paste your own criteria: the tool shows which ones a deal meets, but they never change the verdict.
    Returns are computed in code, not by the language model: ticket, entry multiple, 5-year IRR and
    a **price limit**, the highest entry multiple at which the deal still returns 12 % a year without debt.
    A price above that limit is a negotiation point, not an automatic rejection.
@@ -68,13 +68,15 @@ Screen many opportunities (one document each: teaser, IM, deck, fund factsheet)
 and get a ranked list, in the app tab "Deal-Flow-Triage" or via:
 
 ```bash
-python -m deal_screener triage teaser/*.pdf --out triage/
+python -m deal_screener triage teaser/*.pdf --role fo --criteria testdata/triage/KRITERIEN.md --out triage/
 ```
 
 - **Stand-alone judgement.** The verdict depends on quality, price, risk and data only. Country, revenue
   and ticket are extracted as facts to filter by in the app and in Excel.
-- **One yardstick for all:** return without acquisition debt against 12 % a year; for majority deals the
-  return with 3.5x debt is shown next to it, for information.
+- **Roles set the point of view:** `fo` (family office: capital preservation, 12 % a year without debt) and `pe`
+  (private equity: exit, 20 % with 3.5x debt). Both returns are always shown.
+- **Your criteria are compared last.** The model first sees them after the verdict is fixed, so they cannot
+  influence it. Output: "5 of 6 met; not met: region".
 - **Two steps per document:** the model extracts the inputs (EV, EBITDA history and plan, stake,
   net debt, capex), the code computes the returns (`deal_screener/returns.py`), the model judges
   with those numbers. The exit multiple equals the entry multiple, capped at 8x EBITDA.
@@ -84,9 +86,9 @@ python -m deal_screener triage teaser/*.pdf --out triage/
 **Test set.** `testdata/triage/` holds 16 fictional teasers (direct deals, a carve-out, seed rounds,
 a token sale, real estate, funds) with rough expectations fixed before the first run and hidden problems
 (customer concentration, adjusted vs. reported EBITDA, hockey-stick plan, standalone costs). Check a run with
-`python testdata/triage/evaluate.py triage/triage.json`. Latest results (Sonnet, two identical runs,
-$0.40–0.89 per 16 documents): 13/13 clear cases as expected, all verdicts the same in both runs, all hidden
-problems found. Log: [testdata/triage/ERGEBNISSE.md](testdata/triage/ERGEBNISSE.md). The expectations come from
+`python testdata/triage/evaluate.py triage/triage.json --role fo`. Latest results (Sonnet, about
+$1.75 per 16 documents and role): all clear cases as expected (13/13 family office, 9/9 private equity), all
+hidden problems found, 16/16 clearly missed criteria recognised. Log: [testdata/triage/ERGEBNISSE.md](testdata/triage/ERGEBNISSE.md). The expectations come from
 the tool's author, so this is a sanity check, not independent proof (see Limitations).
 
 ## Architecture
@@ -183,6 +185,7 @@ deal_screener/
   documents.py    PDF, Word, PowerPoint, Excel and text readers, header cleanup, size caps
   triage.py       triage: prompts, two-step run per document, number check, ranking
   returns.py      return calculator: ticket, multiples, IRR, price limit (see docs/METHODIK.md)
+  roles.py        roles: point of view, return yardstick, example criteria
   triage_render.py  triage as Markdown, Excel and PDF
   cli.py          python -m deal_screener (memo) and python -m deal_screener triage
 app.py            Streamlit UI (memo and triage tabs)
@@ -197,7 +200,7 @@ tests/            pytest suite, agent mocked; no network or key needed
 pip install -e ".[dev]" && pytest -q
 ```
 
-109 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
+113 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
 rendering, budget limits, settings, HTML parsing, the SSRF guard, document readers, the return
 calculator (cap, price limit, net debt edge cases), the triage flow, the CLI, the Streamlit app
 (example triage, access code), and the full agent loop against a fake SDK client (happy path,
@@ -254,7 +257,7 @@ and 3.13.
   checks: re-screen past deals with known outcomes, blind rating by an M&A practitioner.
 - **Without a mandate fewer deals drop out** (5 of 16 in the test set). The ranking has to do the work.
 - **Return calculator is a first-pass model.** No working capital, transaction costs or management
-  equity; the 8x exit cap and the 12 % yardstick are assumptions of the tool, not market data.
+  equity; the 8x exit cap and the 12 % / 20 % yardsticks are assumptions of the tool, not market data.
   Base-case growth from short histories can be generous. Use it to compare, not to decide.
 - **Each Streamlit run blocks its session** for a few minutes. That is fine for a single user, but
   there is no job queue.

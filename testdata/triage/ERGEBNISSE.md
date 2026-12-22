@@ -166,5 +166,20 @@ Musterlösung: 13 klare Fälle (weiter oder raus), 3 offene.
 - Schwäche: Die Zahlenprüfung markiert 5 (Lauf 11) und 7 (Lauf 12) Bewertungen. Die Markierungen sind nicht
   einzeln am Dokument geprüft.
 - Die Erwartungen stammen vom Autor des Tools. Das ist eine Plausibilitätsprüfung, kein unabhängiger Beweis.
-- Lauf 11 ist das Beispiel in der App (examples/triage/beispiel.json). Anzeigetexte zur Rendite wurden danach
-  gekürzt, die Zahlen sind unverändert.
+
+## Rollen und eigene Kriterien zurück, nur als Abgleich (Lauf 13)
+
+Die Rolle ist der Blickwinkel. Die Kriterien bekommt das Modell erst, wenn das Urteil feststeht.
+Erwartungen wieder vor dem Lauf festgelegt (PE: 9 klare, 7 offene Fälle).
+
+| Rolle | Klare Fälle | Versteckte Probleme | Verfehlte Kriterien erkannt | Verteilung | Kosten |
+|---|---|---|---|---|---|
+| Family Office | 13/13 | 5/5 | 8/8 | 4 Starkes Interesse, 7 Prüfen, 5 Aussortieren | 1,72 $ |
+| Private Equity | 9/9 | 5/5 | 8/8 | 2 Starkes Interesse, 9 Prüfen, 5 Aussortieren | 1,75 $ |
+
+- Family Office: alle 16 Urteile wie in Lauf 11 und 12.
+- Private Equity ist strenger beim Preis: A02 und A11 "Prüfen" statt "Starkes Interesse" (20 % nicht erreicht).
+- A08 (USA) bleibt "Starkes Interesse", daneben steht "nicht erfüllt: Region".
+- Die Zahlenprüfung markiert 4 (FO) und 7 (PE) Bewertungen, nicht einzeln am Dokument geprüft.
+- Je Rolle nur ein Lauf in dieser Fassung. Die Erwartungen stammen vom Autor des Tools.
+- Der Family-Office-Lauf ist das Beispiel in der App.
