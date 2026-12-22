@@ -43,7 +43,8 @@ async def test_run_repairs_once_and_uses_no_tools():
 
     def factory(options, answers=("kein JSON", GOOD)):
         client = FakeClient(options, [[ResultMessage(subtype="success", duration_ms=1, duration_api_ms=1, is_error=False,
-                                                     num_turns=1, session_id="s", total_cost_usd=0.01, result=a)] for a in answers])
+                                                     num_turns=1, session_id="s", total_cost_usd=0.01 * n, result=a)]
+                                      for n, a in enumerate(answers, 1)])
         seen.append(client)
         return client
 

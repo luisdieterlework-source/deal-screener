@@ -25,6 +25,7 @@ class Budget:
     wrap_up_ratio: float = 0.8
     tool_calls: int = 0
     tokens: int = 0
+    cost_seen: float = 0.0   # running cost total the SDK reported so far
     _seen_messages: set[str] = field(default_factory=set, repr=False)
 
     def __post_init__(self) -> None:

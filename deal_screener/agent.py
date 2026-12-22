@@ -119,7 +119,9 @@ async def _run_turn(
                 await client.interrupt()
                 raise
         elif isinstance(msg, ResultMessage):
-            cost = msg.total_cost_usd
+            if msg.total_cost_usd is not None:   # running total of the conversation, not the price of this turn
+                cost = max(msg.total_cost_usd - budget.cost_seen, 0.0)
+                budget.cost_seen = msg.total_cost_usd
             if msg.is_error:
                 detail = "; ".join(msg.errors or []) or msg.subtype
                 raise AgentRunError(f"Agent run failed: {detail}")

@@ -65,7 +65,7 @@ async def test_checker_runs_fresh_without_tools_and_survives_garbage():
         async def query(self, prompt):
             await super().query(prompt)
             self.turns = [[ResultMessage(subtype="success", duration_ms=1, duration_api_ms=1, is_error=False,
-                                         num_turns=1, session_id="s", total_cost_usd=0.01, result="kein JSON")]]
+                                         num_turns=1, session_id="s", total_cost_usd=0.01 * len(self.prompts), result="kein JSON")]]
 
     def factory(options):
         seen.append(options)

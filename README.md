@@ -97,7 +97,7 @@ python -m deal_screener triage teaser/*.pdf --role fo --criteria testdata/triage
 a token sale, real estate, funds) with rough expectations fixed before the first run and hidden problems
 (customer concentration, adjusted vs. reported EBITDA, hockey-stick plan, standalone costs). Check a run with
 `python testdata/triage/evaluate.py triage/triage.json --role fo`. Latest results (Sonnet, about
-$1.35 per 16 documents and role): all clear cases as expected (13/13 family office, 9/9 private equity), all
+up to $1.35 per 16 documents and role): all clear cases as expected (13/13 family office, 9/9 private equity), all
 hidden problems found, 16/16 clearly missed criteria recognised. Log: [testdata/triage/ERGEBNISSE.md](testdata/triage/ERGEBNISSE.md). The expectations come from
 the tool's author, so this is a sanity check, not independent proof (see Limitations).
 
