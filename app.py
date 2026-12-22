@@ -21,7 +21,7 @@ from deal_screener.render_pdf import render_pdf
 from deal_screener.roles import ROLES
 from deal_screener.triage import TriageItem, TriageResult, result_from_json, triage
 from deal_screener.triage_render import (ICON, reject_reason, render_triage_markdown, render_triage_pdf,
-                                         render_triage_xlsx, returns_line, RETURN_LEGEND, score_text)
+                                         render_triage_xlsx, returns_line, number_note, RETURN_LEGEND, score_text)
 
 EXAMPLES = Path(__file__).parent / "examples"
 EXAMPLE_TRIAGE = EXAMPLES / "triage" / "family_office.json"
@@ -104,6 +104,8 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
             c1, c2 = st.columns(2)
             c1.markdown(f"**Contra:** {i.contra}")
             c2.markdown(f"**Nächste Frage:** {i.next_question}")
+            if number_note(i):
+                st.caption(f"🔎 {number_note(i)}")
             if i.scores is not None and i.scores.criteria():
                 with st.expander(f"Score-Matrix ({score_text(i)})"):
                     rows = ["| Kriterium | Wert | Quelle | Begründung |", "|---|---|---|---|"]

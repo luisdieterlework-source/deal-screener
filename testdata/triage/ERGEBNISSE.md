@@ -133,8 +133,14 @@ nicht hier.
 | Zahlenprüfung | 25 Markierungen, davon 4 Datumsangaben, viele durch TEUR/Mio. Nach der Korrektur bleibt 1 (im PDF zusammenklebende Spalten, Zahl richtig). Preis dafür: Bei Prospekten rutschen 4–8 % zufällig erfundener Zahlen durch (vorher 2–5 %), bei den Teasern unverändert 1 %. |
 | Kosten | 3,78 $, im Schnitt 0,42 $ je Dokument (erfundene Teaser: rund 0,06 $) |
 
-Offen: Die Zahlenprüfung deckt nur Kernzahlen, Bewertung und Rendite-Einordnung ab, nicht Pro,
-Contra und Warnungen. Fehler (1) blieb deshalb unbemerkt.
+Fehler (1) blieb unbemerkt, weil die Zahlenprüfung Pro, Contra und Warnungen nicht abdeckte.
+
+**Nachtrag, Zahlenprüfung erweitert** (nachgerechnet auf den gespeicherten Läufen 9 und 10, kein neuer Lauf):
+Sie prüft jetzt auch Pro, Contra, Warnungen und Investment Case und markiert die falschen 22,0 Mio. €.
+Die übrigen 5 Markierungen in 41 Bewertungen sind Fehlalarme (gerundet oder selbst gerechnet ohne
+"(berechnet)", einmal zusammenklebende PDF-Spalten). Zufällig erfundene Zahlen rutschen bei Prospekten
+zu 2–6 % durch, bei drei geprüften Teasern zu 1 %. Glatte Beträge wie "22,0" sind schwächer geprüft:
+9–27 % bei Prospekten. Falsche Aussagen ohne falsche Zahl (Fehler 2) und falsche Seiten (Fehler 3) erkennt sie nicht.
 
 Grenze dieses Tests: Anleihen sind kein Beteiligungs-Deal-Flow. "Aussortieren" ist richtig, sagt
 aber nichts über die Urteilskraft bei passenden Deals. Dafür braucht es echte Beteiligungsunterlagen.

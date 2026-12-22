@@ -26,6 +26,7 @@ def test_example_triage_renders(monkeypatch):
     headers = [s.value for s in at.subheader]
     assert any(h.startswith("Lohnt die Vertiefung") for h in headers)
     assert any(h.startswith("Aussortiert") for h in headers)
+    assert any("nicht im Dokument gefunden" in c.value for c in at.caption)
 
 
 def test_access_code_blocks_runs_but_not_examples(monkeypatch):
