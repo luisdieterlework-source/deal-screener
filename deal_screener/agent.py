@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -15,6 +16,7 @@ from deal_screener.parsing import CitationReport, MemoParseError, parse_memo, ve
 from deal_screener.prompts import SYSTEM_PROMPT, build_repair_prompt, build_user_prompt
 from deal_screener.render_md import render_markdown
 from deal_screener.render_pdf import count_pages, render_pdf
+from deal_screener.spend import MEMO_USD, reserved
 from deal_screener.tools import build_research_server, normalize_url
 
 FETCH_TOOL = "mcp__research__fetch_page"
@@ -62,6 +64,8 @@ def build_options(
     """Agent options: only search + fetch (or no tools at all), budget hook, no local settings or file access."""
     from claude_agent_sdk import ClaudeAgentOptions, HookMatcher
 
+    budget.daily_limit = settings.daily_limit      # every paid run passes here
+
     async def guard(input_data: dict[str, Any], tool_use_id: str | None, context: Any) -> dict[str, Any]:
         allowed, reason = budget.request_tool()
         if allowed:
@@ -100,32 +104,42 @@ async def _run_turn(
     texts: list[str] = []
     final: str | None = None
     cost: float | None = None
-    async for msg in client.receive_response():
-        if isinstance(msg, AssistantMessage):
-            if msg.error:
-                raise AgentRunError(f"Model API error: {msg.error}")
-            budget.add_usage(msg.usage, msg.message_id)
-            for block in msg.content:
-                if isinstance(block, ToolUseBlock):
-                    event = describe_tool_use(block.name, block.input)
-                    if log is not None and event.kind in ("search", "fetch"):
-                        log.append(event.message)
-                    emit(event)
-                elif isinstance(block, TextBlock) and block.text.strip():
-                    texts.append(block.text)
-            try:
-                budget.check_tokens()
-            except BudgetExceededError:
-                await client.interrupt()
-                raise
-        elif isinstance(msg, ResultMessage):
-            if msg.total_cost_usd is not None:   # running total of the conversation, not the price of this turn
-                cost = max(msg.total_cost_usd - budget.cost_seen, 0.0)
-                budget.cost_seen = msg.total_cost_usd
-            if msg.is_error:
-                detail = "; ".join(msg.errors or []) or msg.subtype
-                raise AgentRunError(f"Agent run failed: {detail}")
-            final = msg.result
+    tokens_before = budget.tokens
+    stopped = False
+    try:
+        async for msg in client.receive_response():
+            if isinstance(msg, AssistantMessage):
+                if msg.error:
+                    raise AgentRunError(f"Model API error: {msg.error}")
+                budget.add_usage(msg.usage, msg.message_id)
+                for block in msg.content:
+                    if isinstance(block, ToolUseBlock):
+                        event = describe_tool_use(block.name, block.input)
+                        if log is not None and event.kind in ("search", "fetch"):
+                            log.append(event.message)
+                        emit(event)
+                    elif isinstance(block, TextBlock) and block.text.strip():
+                        texts.append(block.text)
+                try:
+                    budget.check_tokens()
+                except BudgetExceededError:
+                    await client.interrupt()
+                    raise
+            elif isinstance(msg, ResultMessage):
+                if msg.total_cost_usd is not None:   # running total of the conversation, not the price of this turn
+                    cost = max(msg.total_cost_usd - budget.cost_seen, 0.0)
+                    budget.cost_seen = msg.total_cost_usd
+                    budget.charge(cost)
+                if msg.is_error:
+                    detail = "; ".join(msg.errors or []) or msg.subtype
+                    raise AgentRunError(f"Agent run failed: {detail}")
+                final = msg.result
+    except (asyncio.CancelledError, BudgetExceededError):
+        stopped = True
+        raise
+    finally:
+        if cost is None:
+            budget.charge_unfinished(budget.tokens - tokens_before, stopped)
     return (final or (texts[-1] if texts else "")), cost
 
 
@@ -168,7 +182,7 @@ async def screen(
     total_cost = 0.0
     research_log: list[str] = []
     prompt = build_user_prompt(url, company_name, today_str, format_documents(docs))
-    async with client_factory(options) as client:
+    async with reserved(settings.daily_limit, MEMO_USD), client_factory(options) as client:
         text, cost = await _run_turn(client, prompt, budget, emit, research_log)
         total_cost += cost or 0.0
         try:

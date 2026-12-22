@@ -18,6 +18,7 @@ from deal_screener.documents import Document
 from deal_screener.guardrails import Budget
 from deal_screener.parsing import MemoParseError, extract_json
 from deal_screener.roles import Role
+from deal_screener.spend import BUYER_BOX_USD, reserved
 from deal_screener.verify import find_quote
 
 MAX_RAW_CHARS = 30_000
@@ -126,7 +127,7 @@ async def generate_buyer_box(
 
     options = build_options(settings, budget, silent, system_prompt=BOX_SYSTEM, tools=False)
     prompt = f"Der Investor ist: {role.label}.\n\n<rohtext>\n{text}\n</rohtext>\n\nErstelle die Buyer Box."
-    async with client_factory(options) as client:
+    async with reserved(settings.daily_limit, BUYER_BOX_USD), client_factory(options) as client:
         answer, cost = await _run_turn(client, prompt, budget, silent)
         try:
             box = parse_box(answer, text)

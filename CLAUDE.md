@@ -38,6 +38,8 @@
 - **Umfang:** maximal 2 Seiten inklusive Quellen. Jede Information nur einmal, kein Füllstoff.
 - **Kosten:** Qualität darf kosten, Wiederholung und unnötige Infos nicht. Mehr Kosten sind ok, wenn die
   Einschätzung dadurch besser wird.
+- **Tageslimit:** Die App startet nichts Neues, wenn das Limit pro Tag (Standard 10 US-Dollar, für alle Nutzer zusammen)
+  ausgeschöpft ist. Jeder neue kostenpflichtige Schritt muss über `build_options` und `_run_turn` laufen, sonst zählt er nicht mit.
 - **Daten:** Bundesanzeiger/Handelsregister blockieren automatische Abfragen (Captcha). Keine Captchas
   umgehen. Stattdessen: Upload von Dokumenten (Jahresabschluss, Teaser) oder lizenzierte Datenanbieter.
 

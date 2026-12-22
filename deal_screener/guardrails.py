@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from deal_screener.spend import ABORTED_USD_PER_TOKEN, STOPPED_MIN_USD, DailyLimit
+
 
 class BudgetExceededError(RuntimeError):
     """Raised when a run blows through its hard token limit."""
@@ -26,6 +28,7 @@ class Budget:
     tool_calls: int = 0
     tokens: int = 0
     cost_seen: float = 0.0   # running cost total the SDK reported so far
+    daily_limit: DailyLimit | None = None
     _seen_messages: set[str] = field(default_factory=set, repr=False)
 
     def __post_init__(self) -> None:
@@ -46,6 +49,15 @@ class Budget:
             )
         self.tool_calls += 1
         return True, ""
+
+    # --- daily limit -----------------------------------------------------------
+    def charge(self, usd: float) -> None:
+        if self.daily_limit is not None:
+            self.daily_limit.add(usd)
+
+    def charge_unfinished(self, tokens: int, stopped: bool) -> None:
+        """A turn that was cut off reports no price: estimate it, so that stopping never makes a run free."""
+        self.charge(max(tokens * ABORTED_USD_PER_TOKEN, STOPPED_MIN_USD if stopped else 0.0))
 
     # --- tokens ----------------------------------------------------------------
     def add_usage(self, usage: dict[str, Any] | None, message_id: str | None = None) -> None:

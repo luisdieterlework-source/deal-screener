@@ -132,3 +132,20 @@ def test_buyer_box_needs_the_access_code(monkeypatch):
     at.text_area(key="raw_fo").set_value("DACH").run()
     at.button(key="make_box_fo").click().run()
     assert any("Zugangscode" in e.value for e in at.error)
+
+
+def test_daily_limit_blocks_every_paid_button(monkeypatch):
+    from deal_screener.spend import DailyLimit
+
+    DailyLimit(3).add(2.95)
+    monkeypatch.setenv("DEAL_SCREENER_DAILY_LIMIT_USD", "3")
+    at = _app(monkeypatch)
+    _start(_upload(at, ("A.txt", b"Projekt A")))
+    assert "triage_job" not in at.session_state
+    assert [e.value for e in at.error] == [DailyLimit(3).message()]
+    at.text_area(key="raw_fo").set_value("DACH, Maschinenbau")
+    [b for b in at.button if b.label == "Generate Buyer Box"][0].click().run()
+    assert [e.value for e in at.error] == [DailyLimit(3).message()]
+    [t for t in at.text_input if t.label == "Firmen-Website"][0].set_value("https://example.com")
+    [b for b in at.button if b.label == "Screen"][0].click().run()
+    assert any("Tageslimit erreicht: heute 2,95 von 3,00" in e.value for e in at.error)
