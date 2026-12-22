@@ -48,6 +48,12 @@ def scores_detail(item: TriageItem) -> str:
     return "\n".join(f"{label} {c.value} ({c.source}): {c.reason}" for label, c in item.scores.criteria())
 
 
+def number_note(item: TriageItem) -> str:
+    """Hint for figures the code could not find in the document; empty if there are none."""
+    return f"Zahlen nicht im Dokument gefunden, bitte prüfen: {'; '.join(item.unverified_numbers)}" \
+        if item.unverified_numbers else ""
+
+
 def reject_reason(item: TriageItem) -> str:
     """Why an item was sorted out: the mandate reason if it does not fit, else the main contra."""
     if item.error:
@@ -205,6 +211,9 @@ def render_triage_pdf(result: TriageResult) -> bytes:
                   p(reject_reason(i), base)] for i in out]
         story += [Spacer(1, 6), p(f"Aussortiert ({len(out)})", h2), Spacer(1, 2),
                   Table(rows, colWidths=[w * width for w in (0.028, 0.24, 0.732)], repeatRows=1, style=style)]
+    flagged = " · ".join(f"#{i.rank} {'; '.join(i.unverified_numbers)}" for i in items if i.unverified_numbers)
+    if flagged:
+        story += [Spacer(1, 4), p(f"Zahlen nicht im Dokument gefunden, bitte prüfen: {flagged}", small)]
     story += [Spacer(1, 4), p(RETURN_LEGEND, small),
               p("Score: Mittelwert aus Mandat und Preis (vom Code) sowie Qualität, Risiko und Datenlage (vom "
                 "Modell nach festen Stufen); bei Mandatsverstoß höchstens 2,0. Begründungen im Excel.", small),

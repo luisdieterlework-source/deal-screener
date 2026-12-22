@@ -218,3 +218,48 @@ def test_unverified_numbers_accept_teur_to_millions():
                       decision="Prüfen", key_figures=["Umsatz 160,2 Mio. € (S. 1)", "EBITDA 12,5 Mio. € (S. 1)",
                                                       "Marge 99,9 % (S. 1)"])
     assert find_unverified_numbers(item, doc) == ["99,9"]
+
+
+def _prose_item(**kw):
+    return TriageItem(project="X", deal_type="Direktbeteiligung", mandate_fit="passt", mandate_reason="",
+                      decision="Prüfen", **kw)
+
+
+def test_unverified_numbers_cover_pro_contra_warnings_and_case():
+    from deal_screener.documents import Document
+
+    doc = Document(name="p.pdf", pages=["Marge 16 %, Umsatz 20 Mio. €, fällig am 30.06.2028"])
+    item = _prose_item(pro="Marge 16 % (S. 1, 14)", contra="Kunde mit 46 % Anteil (S. 1)",
+                       warnings=["Fällig 2028 (S. 54–55), Schulden 77,7 Mio. €"], investment_case="Umsatz 21,5 Mio. €.")
+    assert find_unverified_numbers(item, doc) == ["46", "77,7", "21,5"]
+
+
+def test_calculated_excuses_only_its_own_clause():
+    from deal_screener.documents import Document
+
+    doc = Document(name="p.pdf", pages=["Umsatz 20 Mio. €"])
+    item = _prose_item(contra="Multiple 7,7x bei 9,7 Mio. € (berechnet), Schulden 88,8 Mio. €",
+                       warnings=["Quote hoch (rund 71 %, berechnet)"])
+    assert find_unverified_numbers(item, doc) == ["88,8"]
+
+
+def test_bare_integer_does_not_back_a_decimal_amount():
+    from deal_screener.documents import Document
+
+    item = _prose_item(warnings=["Umtausch alter Anleihen (22,0 Mio. €)"])
+    assert find_unverified_numbers(item, Document(name="p", pages=["2.2 Risiken, am 22. Mai 2026"])) == ["22,0"]
+    assert find_unverified_numbers(item, Document(name="p", pages=["Anleihen von 22 Mio. €"])) == []
+    assert find_unverified_numbers(item, Document(name="p", pages=["Anleihen TEUR 22.004"])) == []
+
+
+def test_number_flags_are_visible_in_pdf():
+    import io
+
+    from pypdf import PdfReader
+
+    from deal_screener.triage import TriageResult
+    from deal_screener.triage_render import render_triage_pdf
+
+    item = _prose_item(rank=1, unverified_numbers=["22,0"])
+    text = PdfReader(io.BytesIO(render_triage_pdf(TriageResult(items=[item], role="Family Office")))).pages[0].extract_text()
+    assert "nicht im Dokument gefunden" in text and "#1 22,0" in text

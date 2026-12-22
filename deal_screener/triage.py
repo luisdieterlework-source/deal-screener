@@ -289,6 +289,11 @@ def build_triage_prompt(mandate: str, doc: Document) -> str:
 # --- checks done in code ---------------------------------------------------------------------
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+_PAGE_REF = re.compile(r"\bS\.\s*\d+(?:\s*[-–,]\s*\d+)*")
+_AMOUNT = re.compile(r"\d+(?:,\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?")   # no chapter numbers such as 2.2
+_YEAR = re.compile(r"(?:19|20)\d{2}")
+_INT_WITH_UNIT = re.compile(r"(?<![\d.,])(\d{1,3})\s*(?:Mio|Mrd|Tsd|TEUR|T€|%|x\b|€|EUR|Jahre|Prozent)")
+_DATE = re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{4}\b")
 
 
 def _norm_number(s: str) -> str:
@@ -315,25 +320,34 @@ def _with_unit_conversions(numbers: set[str]) -> set[str]:
 
 
 def find_unverified_numbers(item: TriageItem, doc: Document, mandate: str = "") -> list[str]:
-    """Numbers in the item's figure fields that appear neither in the document nor in the mandate.
+    """Numbers in the item's figures, pro, contra, warnings and case that are neither in the document nor mandate.
 
-    Values marked "(berechnet)" are skipped, as are page references "(S. n)". This is a
+    Values marked "(berechnet)" are skipped, as are page references "S. n" and dates. This is a
     hallucination tripwire, not proof: a number can appear in the document in another context.
     """
-    doc_numbers = _with_unit_conversions({_norm_number(n) for n in _NUMBER.findall(" ".join(doc.pages) + " " + mandate)})
-    fields = [*item.key_figures, item.valuation, item.return_view]
+    source = " ".join(doc.pages) + " " + mandate
+    tokens = _NUMBER.findall(source)
+    years = set(_YEAR.findall(source))        # also years inside dates such as 30.06.2028
+    doc_numbers = _with_unit_conversions({_norm_number(n) for n in tokens}) | years
+    # "22,0 Mio." is not backed by a bare 22 or a chapter 2.2: it needs 22,0, a unit or a conversion
+    amounts = _with_unit_conversions({_norm_number(n) for n in tokens
+                                      if _AMOUNT.fullmatch(n) and not (n.isdigit() and len(n) < 4)}
+                                     | set(_INT_WITH_UNIT.findall(source)))
+    figures = [part for text in (*item.key_figures, item.valuation, item.return_view) for part in text.split(";")]
+    # prose: split into clauses, so "(berechnet)" excuses only its own clause and not the whole sentence
+    prose = [part for text in (item.pro, item.contra, *item.warnings, item.investment_case)
+             for part in re.split(r"[;:]\s+|,\s+(?!berechnet)|\.\s+(?=[A-ZÄÖÜ])", _PAGE_REF.sub("", text))]
     missing: list[str] = []
-    for text in fields:
-        for part in re.split(r"[;]", text):
-            if "berechnet" in part:
+    for part in figures + prose:
+        if "berechnet" in part:
+            continue
+        part = _DATE.sub("", _PAGE_REF.sub("", part))
+        for n in _NUMBER.findall(part):
+            if len(n) < 2 and "," not in n:   # skip single digits like "3 Partner"
                 continue
-            part = re.sub(r"\(S\.\s*[\d\-–, ]+\)", "", part)
-            part = re.sub(r"\b\d{1,2}\.\d{1,2}\.\d{4}\b", "", part)   # dates are not figures
-            for n in _NUMBER.findall(part):
-                if len(n) < 2 and "," not in n:   # skip single digits like "3 Partner"
-                    continue
-                if _norm_number(n) not in doc_numbers and n not in missing:
-                    missing.append(n)
+            known = amounts if re.fullmatch(r"\d+,0", n) else doc_numbers
+            if _norm_number(n) not in known and n not in missing:
+                missing.append(n)
     return missing
 
 

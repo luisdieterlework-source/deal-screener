@@ -164,7 +164,9 @@
       "next_question": "Wie viele Sachverständige gehen in den nächsten 5 Jahren in Rente, und wie viele junge Prüfer kommen aus der Eigenausbildung nach? Dazu: Welche Minderheitenrechte (Vetorechte, Ausschüttung, Exit/Put) sind vorgesehen?",
       "investment_case": "Ein regulatorisch getriebenes, wiederkehrendes Geschäft mit 18,8 % Marge, breiter Kundenbasis und fairem Preis (6,9x, unter der Preisgrenze von 8,3x) passt klar zum Mandat. Der Basisfall liefert 1,8x und 13 % IRR, dazu rund 7 % freien Cashflow auf das Eigenkapital, die Zukäufe sind Upside. Schiefgehen können Fachkräftemangel, gescheiterte Integrationen und fehlende Schutzrechte als Minderheitsgesellschafter; Beiratssitz und vertragliche Rechte lassen sich in der Due Diligence absichern.",
       "identity_guess": "",
-      "unverified_numbers": [],
+      "unverified_numbers": [
+        "19"
+      ],
       "returns": {
         "applicable": true,
         "reason": "",
@@ -461,7 +463,9 @@
       "next_question": "In welchem Quartil liegen Fonds I und II im Vintage-Vergleich (2014 bzw. 2019), und was sagen bestehende Investoren als Referenz?",
       "investment_case": "Der Fonds passt in Strategie, Region und Gebührenrahmen zum Mandat, und Fonds I zeigt einen starken, realisierten Track Record. Es kann schiefgehen, dass Fonds II die Bewertungen nicht realisiert und das Wachstum der Fondsgröße die Auswahldisziplin verwässert. Eine vertiefte Prüfung lohnt sich trotzdem, weil Team-Kontinuität und 2 % Partner-Eigenbeteiligung für Interessengleichheit sprechen.",
       "identity_guess": "",
-      "unverified_numbers": [],
+      "unverified_numbers": [
+        "2,5"
+      ],
       "returns": {
         "applicable": false,
         "reason": "Fonds (Kranichstein Beteiligungsfonds III): kein einzelnes Zielunternehmen mit Unternehmenswert, EBITDA oder Nettoverschuldung. Es ist keine Renditerechnung für eine Direktbeteiligung möglich.",
