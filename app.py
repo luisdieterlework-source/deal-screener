@@ -21,7 +21,7 @@ from deal_screener.render_pdf import render_pdf
 from deal_screener.roles import ROLES
 from deal_screener.triage import TriageItem, TriageResult, result_from_json, triage
 from deal_screener.triage_render import (ICON, reject_reason, render_triage_markdown, render_triage_pdf,
-                                         render_triage_xlsx, returns_line, RETURN_LEGEND)
+                                         render_triage_xlsx, returns_line, RETURN_LEGEND, score_text)
 
 EXAMPLES = Path(__file__).parent / "examples"
 EXAMPLE_TRIAGE = EXAMPLES / "triage" / "family_office.json"
@@ -96,7 +96,7 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
     for i in keep:
         with st.container(border=True):
             st.markdown(f"**#{i.rank} {i.project}** · {i.deal_type} · {ICON[i.decision]} **{i.decision}** · "
-                        f"Score {i.score}/5 · Mandat: {i.mandate_fit}")
+                        f"Score {score_text(i)} · Mandat: {i.mandate_fit}")
             st.markdown(i.investment_case or i.pro)
             ret = returns_line(i)
             if ret:
@@ -104,6 +104,12 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
             c1, c2 = st.columns(2)
             c1.markdown(f"**Contra:** {i.contra}")
             c2.markdown(f"**Nächste Frage:** {i.next_question}")
+            if i.scores is not None and i.scores.criteria():
+                with st.expander(f"Score-Matrix ({score_text(i)})"):
+                    rows = ["| Kriterium | Wert | Quelle | Begründung |", "|---|---|---|---|"]
+                    rows += [f"| {label} | {c.value} | {c.source} | {_md(c.reason)} |" for label, c in i.scores.criteria()]
+                    st.markdown("\n".join(rows))
+                    st.caption("Gesamt-Score = Mittelwert der Kriterien; bei Mandatsverstoß höchstens 2,0.")
             if i.warnings:
                 with st.expander(f"⚠ Prüfhinweise ({len(i.warnings)})"):
                     st.markdown("\n".join(f"- {w}" for w in i.warnings))

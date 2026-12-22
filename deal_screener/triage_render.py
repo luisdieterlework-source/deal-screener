@@ -13,6 +13,7 @@ COLUMNS = [
     ("Rang", lambda i: i.rank), ("Projekt", lambda i: i.project), ("Datei", lambda i: i.file),
     ("Typ", lambda i: i.deal_type), ("Mandat", lambda i: i.mandate_fit),
     ("Mandat-Grund", lambda i: i.mandate_reason), ("Urteil", lambda i: i.decision), ("Score", lambda i: i.score),
+    ("Score-Matrix", lambda i: scores_detail(i)),
     ("Kernzahlen", lambda i: "; ".join(i.key_figures)), ("Bewertung", lambda i: i.valuation),
     ("Wachstumsstory", lambda i: i.growth_story),
     ("Renditerechnung (Code)", lambda i: i.returns.summary() if i.returns else ""),
@@ -24,8 +25,27 @@ COLUMNS = [
 ]
 
 
+URTEIL_COL = [c for c, _ in COLUMNS].index("Urteil")
+COLUMN_WIDTHS = {"Rang": 6, "Projekt": 22, "Datei": 26, "Typ": 16, "Mandat": 11, "Mandat-Grund": 30, "Urteil": 16,
+                 "Score": 7, "Score-Matrix": 60, "Kernzahlen": 40, "Bewertung": 30, "Wachstumsstory": 35,
+                 "Renditerechnung (Code)": 50, "Rendite-Einordnung": 35, "Pro": 40, "Contra": 40, "Warnungen": 50,
+                 "Nächste Frage": 35, "Investment Case": 50, "Identität (unbestätigt)": 25,
+                 "Zahlen nicht im Dokument": 20, "Fehler": 25}
+
+
 def _esc(text: object) -> str:
     return str(text).replace("|", "/").replace("$", "\\$").replace("\n", " ")
+
+
+def score_text(item: TriageItem) -> str:
+    return f"{item.score:.1f}".replace(".", ",") + "/5"
+
+
+def scores_detail(item: TriageItem) -> str:
+    """One line per criterion: 'Qualität 4 (Modell): reason'."""
+    if item.scores is None:
+        return ""
+    return "\n".join(f"{label} {c.value} ({c.source}): {c.reason}" for label, c in item.scores.criteria())
 
 
 def reject_reason(item: TriageItem) -> str:
@@ -73,7 +93,7 @@ def render_triage_markdown(result: TriageResult) -> str:
     for i in items:
         mandate = i.mandate_fit if i.mandate_fit == "passt" else f"{i.mandate_fit}: {i.mandate_reason}"
         out.append(f"| {i.rank} | **{_esc(i.project)}** | {i.deal_type} | {_esc(mandate)} | "
-                   f"{ICON[i.decision]} {i.decision} | {i.score}/5 | {_esc(i.pro)} | {_esc(i.contra)} |")
+                   f"{ICON[i.decision]} {i.decision} | {score_text(i)} | {_esc(i.pro)} | {_esc(i.contra)} |")
     for i in top_items(result):
         out += ["", f"## {i.rank}. {i.project}", ""]
         if i.investment_case:
@@ -117,12 +137,13 @@ def render_triage_xlsx(result: TriageResult) -> bytes:
     for cell in ws[1]:
         cell.font = Font(bold=True)
     for row in ws.iter_rows(min_row=2):
-        row[6].fill = PatternFill("solid", fgColor=fills.get(row[6].value, "FFFFFF"))
+        row[URTEIL_COL].fill = PatternFill("solid", fgColor=fills.get(row[URTEIL_COL].value, "FFFFFF"))
         for cell in row:
             cell.alignment = Alignment(wrap_text=True, vertical="top")
-    widths = [6, 22, 26, 16, 11, 30, 16, 7, 40, 30, 35, 50, 35, 40, 40, 50, 35, 50, 25, 20, 25]
-    for col, width in zip("ABCDEFGHIJKLMNOPQRSTU", widths):
-        ws.column_dimensions[col].width = width
+    from openpyxl.utils import get_column_letter
+
+    for idx, (name, _) in enumerate(COLUMNS, start=1):
+        ws.column_dimensions[get_column_letter(idx)].width = COLUMN_WIDTHS.get(name, 35)
     ws.freeze_panes = "C2"
     buf = io.BytesIO()
     wb.save(buf)
@@ -162,7 +183,7 @@ def render_triage_pdf(result: TriageResult) -> bytes:
 
     def verdict_cell(i: TriageItem) -> list:
         return [Paragraph(f'<font color="{color[i.decision]}"><b>{i.decision}</b></font>', base),
-                p(f"Score {i.score}/5 · Mandat {i.mandate_fit}", small)]
+                p(f"Score {score_text(i)}" + (f" ({i.scores.compact()})" if i.scores else ""), small)]
 
     items = result.items
     keep = [i for i in items if i.decision != "Aussortieren" and not i.error]
@@ -185,6 +206,8 @@ def render_triage_pdf(result: TriageResult) -> bytes:
         story += [Spacer(1, 6), p(f"Aussortiert ({len(out)})", h2), Spacer(1, 2),
                   Table(rows, colWidths=[w * width for w in (0.028, 0.24, 0.732)], repeatRows=1, style=style)]
     story += [Spacer(1, 4), p(RETURN_LEGEND, small),
+              p("Score: Mittelwert aus Mandat und Preis (vom Code) sowie Qualität, Risiko und Datenlage (vom "
+                "Modell nach festen Stufen); bei Mandatsverstoß höchstens 2,0. Begründungen im Excel.", small),
               p("Ersteinschätzung, keine Investitionsentscheidung und keine Anlageberatung. Aussagen aus Teasern "
                 "sind Angaben des Verkäufers.", small)]
     buf = io.BytesIO()

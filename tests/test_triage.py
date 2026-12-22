@@ -153,3 +153,57 @@ def test_fund_gets_self_reported_note():
     fund = TriageItem(project="Fonds III", deal_type="Fonds", mandate_fit="passt", mandate_reason="",
                       decision="Prüfen", score=3)
     assert "Selbstauskunft" in returns_line(fund)
+
+
+def _scored_item(**kw):
+    from deal_screener.triage import CriterionScore, ScoreCard, TriageItem
+
+    base = dict(project="X", deal_type="Direktbeteiligung", mandate_fit="passt", mandate_reason="passt",
+                decision="Prüfen", scores=ScoreCard(quality=CriterionScore(value=4, reason="q"),
+                                                    risk=CriterionScore(value=3, reason="r"),
+                                                    data=CriterionScore(value=5, reason="d")))
+    base.update(kw)
+    return TriageItem(**base)
+
+
+def test_scorecard_uses_code_for_mandate_and_price():
+    from deal_screener.returns import DealInputs, compute_returns
+    from deal_screener.triage import apply_scorecard
+
+    item = _scored_item()
+    item.returns = compute_returns(DealInputs(enterprise_value=49, ebitda=2.6, ebitda_history=[1.9, 2.3, 2.6],
+                                              stake=0.35), 0, target_irr=0.12)   # 18.8x asked, limit ~11.9x
+    apply_scorecard(item)
+    assert item.scores.mandate.value == 5 and item.scores.mandate.source == "Code"
+    assert item.scores.price.value == 1 and item.scores.price.source == "Code"   # 37 % above the limit
+    assert item.score == round((5 + 4 + 1 + 3 + 5) / 5, 1)
+
+
+def test_mandate_breach_caps_total():
+    from deal_screener.triage import apply_scorecard
+
+    item = _scored_item(mandate_fit="passt nicht", decision="Aussortieren")
+    apply_scorecard(item)
+    assert item.score == 2.0          # mean would be (1+4+3+5)/4 = 3.25
+
+
+def test_price_bands():
+    from deal_screener.returns import ReturnCase, ReturnResult
+    from deal_screener.triage import price_score
+
+    def res(limit, asked=8.0):
+        return ReturnResult(applicable=True, entry_multiple=asked, target_irr=0.12, max_entry_multiple=limit,
+                            base=ReturnCase(growth=0.0, moic=1.5, irr=0.1))
+
+    assert [price_score(res(x)).value for x in (10.0, 9.0, 8.0, 6.5, 5.0)] == [5, 4, 3, 2, 1]
+    assert price_score(res(None)).value == 1
+    assert price_score(ReturnResult(applicable=False)) is None
+
+
+def test_model_score_kept_without_model_criteria():
+    from deal_screener.triage import TriageItem, apply_scorecard
+
+    item = TriageItem(project="X", deal_type="Fonds", mandate_fit="passt", mandate_reason="", decision="Prüfen",
+                      score=3)
+    apply_scorecard(item)
+    assert item.score == 3

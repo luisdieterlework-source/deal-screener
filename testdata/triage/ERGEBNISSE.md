@@ -101,3 +101,19 @@ Alle 16 Urteile in allen 3 Läufen gleich und richtig (16/16, versteckte Problem
 Einzige Abweichung: Lauf 1 meldet bei A03 eine Zahl "13" als nicht im Dokument (Zahlenprüfung,
 kein Urteilsfehler). Die Schwankung bei PE A11 (Lauf 7/8) liegt also am Grenzfall, nicht an
 allgemeiner Unruhe des Modells. Lauf 2 ist das Beispiel in der App (examples/triage/family_office.json).
+
+## Score-Matrix (Lauf 9)
+
+Score jetzt aus 5 Teilwerten: Mandat und Preis vom Code, Qualität, Risiko und Datenlage vom Modell
+nach festen Stufen je Deal-Typ; K.o.-Regel: bei Mandatsverstoß höchstens 2,0 (docs/METHODIK.md).
+
+| Lauf | Rolle | Urteile richtig | Versteckte Probleme | Reihenfolge Mandat | Kosten |
+|---|---|---|---|---|---|
+| 9 | Family Office | 16/16 | 4/4 | ok | 0,90 $ |
+| 9 | Private Equity | 15/16 | 5/5 | ok | 0,88 $ |
+
+- Score und Urteil widersprechen sich nicht mehr: FO alle "Aussortieren" 1,0–2,6, alle "Prüfen"
+  3,0–3,6, "Starkes Interesse" 4,4–4,6.
+- PE A11 wieder "Prüfen" (Grenzfall an der 20-%-Schwelle, siehe Lauf 7/8).
+- Zahlenprüfung meldet bei A05 erneut "18" (18,1x vom Code, nicht als "berechnet" markiert); Fehlalarm.
+- Lauf 9 FO ist das neue Beispiel in der App.

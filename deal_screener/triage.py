@@ -11,7 +11,7 @@ import asyncio
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any, ClassVar, Literal
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
@@ -30,6 +30,44 @@ DEAL_TYPES = ("Direktbeteiligung", "Wachstum", "Seed/Venture", "Fonds", "Sonstig
 MAX_TOOL_CALLS_PER_ITEM = 4
 MAX_TOKENS_PER_ITEM = 80_000
 PARALLEL_RUNS = 3
+MANDATE_BREACH_CAP = 2.0
+
+
+class CriterionScore(BaseModel):
+    value: int = Field(ge=1, le=5)
+    reason: str = ""
+    source: Literal["Code", "Modell"] = "Modell"
+
+
+class ScoreCard(BaseModel):
+    """Score matrix (see docs/METHODIK.md). Mandate and price come from code, the rest from the model."""
+
+    mandate: CriterionScore | None = None
+    quality: CriterionScore | None = None
+    price: CriterionScore | None = None
+    risk: CriterionScore | None = None
+    data: CriterionScore | None = None
+
+    LABELS: ClassVar[dict[str, str]] = {"mandate": "Mandat", "quality": "Qualität", "price": "Preis",
+                                        "risk": "Risiko und Absicherung", "data": "Datenlage"}
+
+    def criteria(self) -> list[tuple[str, CriterionScore]]:
+        return [(label, c) for key, label in self.LABELS.items() if (c := getattr(self, key)) is not None]
+
+    def total(self) -> float | None:
+        values = [c.value for _, c in self.criteria()]
+        if not values:
+            return None
+        mean = sum(values) / len(values)
+        if self.mandate is not None and self.mandate.value == 1:   # K.o.: a mandate breach never looks good
+            mean = min(mean, MANDATE_BREACH_CAP)
+        return round(mean, 1)
+
+    SHORT: ClassVar[dict[str, str]] = {"Mandat": "Mandat", "Qualität": "Qualität", "Preis": "Preis",
+                                       "Risiko und Absicherung": "Risiko", "Datenlage": "Daten"}
+
+    def compact(self) -> str:
+        return ", ".join(f"{self.SHORT[label]} {c.value}" for label, c in self.criteria())
 
 
 class TriageItem(BaseModel):
@@ -41,7 +79,8 @@ class TriageItem(BaseModel):
     mandate_fit: Literal["passt", "teilweise", "passt nicht"]
     mandate_reason: str
     decision: Literal["Starkes Interesse", "Prüfen", "Aussortieren"]
-    score: int = Field(ge=1, le=5)
+    score: float = Field(default=0.0, ge=0, le=5)   # total of the score card, set by code
+    scores: ScoreCard | None = None
     key_figures: list[str] = Field(default_factory=list, max_length=3)
     valuation: str = "nicht genannt"
     growth_story: str = ""
@@ -105,7 +144,12 @@ TRIAGE_SCHEMA = """{
   "mandate_fit": "passt" | "teilweise" | "passt nicht",
   "mandate_reason": "konkreter Grund mit Bezug auf das Mandat, max. 20 Wörter",
   "decision": "Starkes Interesse" | "Prüfen" | "Aussortieren",
-  "score": 1-5,
+  "scores": {
+    "quality": {"value": 1-5, "reason": "max. 15 Wörter"},
+    "risk": {"value": 1-5, "reason": "max. 15 Wörter"},
+    "data": {"value": 1-5, "reason": "max. 15 Wörter"},
+    "price": {"value": 1-5, "reason": "NUR wenn der Code keine Rendite berechnet hat (Fonds, Startup), sonst weglassen"}
+  },
   "key_figures": ["max. 3 Kernzahlen passend zum Typ, je mit (S. n)"],
   "valuation": "Kaufpreis/Multiple/Pre-Money mit (S. n), sonst 'nicht genannt'",
   "growth_story": "woher das Wachstum kommen soll, 1 Satz",
@@ -150,7 +194,23 @@ URTEIL (Triage heißt: Lohnt sich die Zeit für eine vertiefte Prüfung?)
 - "Prüfen": passt zum Mandat, aber eine offene KERNFRAGE kann den Deal kippen (Preis klar über dem
   Rahmen, Schlüsselperson, Track Record, frühe Phase, Verkäufer-Vorbehalte).
 - "Aussortieren": Mandat verletzt oder schwerer Mangel.
-- Score 1-5 bewertet die Attraktivität für DIESES Mandat.
+
+SCORE-MATRIX (je 1-5, mit Begründung; Mandat und Preis setzt der Code, den Gesamt-Score auch)
+- quality, Qualität des Geschäfts, Maßstab je Typ:
+  Direkt/Wachstum: 5 = berichtete Marge klar über der Mandatsschwelle, überwiegend wiederkehrende oder
+  langjährige Umsätze, größter Kunde unter 10 %, Wachstum in der Historie belegt. 3 = solide mit einem
+  klaren Schwachpunkt. 1 = Marge unter der Schwelle oder Geschäft schrumpft.
+  Seed/Venture: 5 = zahlende Kunden, starkes belegtes Wachstum, erfahrenes Team, Lead-Investor zugesagt.
+  3 = erste Traktion, Lücken bei Team oder Lead. 1 = keine Kunden, kein Lead.
+  Fonds: 5 = Vorgängerfonds stark und überwiegend realisiert (DPI), stabiles Team, Strategie passt.
+  3 = ordentlicher, aber wenig realisierter Track Record. 1 = kein Track Record.
+- risk, Risiko und Absicherung (Kapitalerhalt): 5 = keine kritische Schlüsselperson, keine Klumpen,
+  solide Bilanz, Kontroll- oder Schutzrechte. 3 = ein wesentliches Risiko, das sich absichern lässt.
+  1 = schweres Risiko, kaum absicherbar.
+- data, Datenlage: 5 = Ist-Zahlen über mind. 3 Jahre, konsistent. 3 = teils Plan oder Selbstauskunft.
+  1 = kaum Zahlen, nur Behauptungen.
+- price, nur wenn der Code keine Rendite rechnet: Seed = Bewertung im Verhältnis zur Traktion;
+  Fonds = Gebühren und Konditionen (marktüblich etwa 2 % / 20 % mit Hurdle = 4). Sonst weglassen.
 
 ABLAUF IN ZWEI SCHRITTEN
 - Schritt 1: Du liest die Eingabewerte für die Renditerechnung aus dem Dokument (Schema folgt).
@@ -272,6 +332,43 @@ def rank_items(items: list[TriageItem]) -> list[TriageItem]:
     return ranked
 
 
+MANDATE_SCORE = {"passt": 5, "teilweise": 3, "passt nicht": 1}
+# price headroom = price limit / asking multiple -> score (1.25 means the price could be 25 % higher)
+PRICE_BANDS = ((1.25, 5), (1.10, 4), (0.95, 3), (0.75, 2))
+
+
+def price_score(returns: ReturnResult | None) -> CriterionScore | None:
+    """Score the asking price against the code's price limit; None if the code did not compute one."""
+    if returns is None or not returns.applicable or returns.target_irr is None or not returns.entry_multiple:
+        return None
+    limit = returns.max_entry_multiple
+    if limit is None:
+        return CriterionScore(value=1, source="Code", reason="Renditeziel zu keinem sinnvollen Preis erreichbar")
+    headroom = limit / returns.entry_multiple
+    value = next((v for floor, v in PRICE_BANDS if headroom >= floor), 1)
+    gap = (headroom - 1) * 100
+    reason = (f"Preisgrenze {limit:.1f}x, verlangt {returns.entry_multiple:.1f}x "
+              f"({'Puffer' if gap >= 0 else 'darüber'} {abs(gap):.0f} %)").replace(".", ",")
+    return CriterionScore(value=value, source="Code", reason=reason)
+
+
+def apply_scorecard(item: TriageItem) -> None:
+    """Fill the code-based criteria and the total. Model criteria stay as the model gave them."""
+    card = item.scores or ScoreCard()
+    card.mandate = CriterionScore(value=MANDATE_SCORE[item.mandate_fit], source="Code",
+                                  reason=item.mandate_reason[:160])
+    code_price = price_score(item.returns)
+    if code_price is not None:
+        card.price = code_price
+    elif card.price is not None:
+        card.price.source = "Modell"
+    item.scores = card
+    has_model_criteria = any(c is not None and c.source == "Modell" for c in (card.quality, card.risk, card.data))
+    total = card.total()
+    if total is not None and (has_model_criteria or not item.score):
+        item.score = total   # without model criteria, keep a score the model gave directly
+
+
 def parse_triage_item(text: str) -> TriageItem:
     data = extract_json(text)
     try:
@@ -320,6 +417,7 @@ async def triage_one(
                           error=f"{type(exc).__name__}: {exc}")
     item.file = doc.name
     item.returns, item.deal_inputs = returns, inputs
+    apply_scorecard(item)
     if not item.error:
         computed = returns.summary() if returns else ""
         item.unverified_numbers = find_unverified_numbers(item, doc, mandate + " " + computed)
