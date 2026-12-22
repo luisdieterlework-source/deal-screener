@@ -53,3 +53,23 @@ Due Diligence.
 
 **Zweck:** Vergleichbarkeit in der Erstsichtung. Vor jeder Investitionsentscheidung braucht es ein
 eigenes Finanzmodell.
+
+## Score-Matrix (Triage)
+
+Jede Anfrage bekommt fünf Teilwerte von 1 bis 5. Jeder Wert hat eine Begründung und eine Quelle
+(Code oder Modell). Sie stehen in der App unter "Score-Matrix" und im Excel.
+
+| Kriterium | Quelle | Wie |
+|---|---|---|
+| Mandat | Code | passt = 5, teilweise = 3, passt nicht = 1 |
+| Preis | Code | Preisgrenze geteilt durch verlangten Preis: ab 1,25 = 5, ab 1,10 = 4, ab 0,95 = 3, ab 0,75 = 2, darunter 1. Bei Fonds und Startups (keine Rendite berechnet) bewertet das Modell Bewertung bzw. Gebühren. |
+| Qualität | Modell | feste Stufen je Typ (Direkt/Wachstum: Marge, wiederkehrende Umsätze, Kundenstreuung, belegtes Wachstum; Seed: Kunden, Wachstum, Team, Lead-Investor; Fonds: realisierter Track Record, Team, Strategie) |
+| Risiko und Absicherung | Modell | Kapitalerhalt: Schlüsselpersonen, Klumpen, Bilanz, Kontroll- und Schutzrechte |
+| Datenlage | Modell | Ist-Zahlen über mind. 3 Jahre (5) bis nur Behauptungen (1) |
+
+**Gesamt-Score** = Mittelwert der Teilwerte. **K.o.-Regel:** Bei einem Mandatsverstoß ist der
+Gesamt-Score höchstens 2,0, damit gute Qualität einen Ausschlussgrund nicht überdeckt. Die
+Rangfolge richtet sich zuerst nach Mandat, dann nach Urteil, erst dann nach dem Score.
+
+Grenzen: Qualität, Risiko und Datenlage sind begründete Einschätzungen, keine Messwerte. Die
+Matrix macht sie nachprüfbar, nicht objektiv.
