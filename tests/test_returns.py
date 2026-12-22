@@ -99,3 +99,11 @@ def test_price_limit_with_net_debt_above_one_turn():
     r = compute_returns(DealInputs(enterprise_value=90, ebitda=10, ebitda_history=[10, 11], net_debt=20, capex=0,
                                    stake=1), 0, target_irr=0.12)
     assert r.max_entry_multiple is not None and r.max_entry_multiple > 2
+
+
+def test_plain_text_reads_like_a_sentence():
+    r = compute_returns(DealInputs(enterprise_value=49, ebitda=2.6, ebitda_history=[1.9, 2.3, 2.6], stake=0.35),
+                        0, target_irr=0.12)
+    text = r.plain_text()
+    assert text.startswith("Zum verlangten Preis (18,8-faches EBITDA) bringt der Deal rund")
+    assert "(Ziel: 12 %)" in text and text.endswith("Preis zu hoch.")

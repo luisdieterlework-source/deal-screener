@@ -35,16 +35,22 @@ def reject_reason(item: TriageItem) -> str:
     return item.mandate_reason if item.mandate_fit != "passt" else (item.contra or item.mandate_reason)
 
 
+FUND_NOTE = ("Keine Rendite berechnet (Fonds). Track Record ist Selbstauskunft des Managers; der "
+             "Vergleich mit Fonds desselben Auflagejahrs (Vintage) fehlt.")
+RETURN_LEGEND = ("Rendite-Check: vom Code gerechnet, nicht vom Sprachmodell. Annahmen: 5 Jahre halten, Gewinn "
+                 "wächst wie in der Vergangenheit oder laut Plan (das Vorsichtigere), Verkauf zum Einstiegspreis, "
+                 "höchstens zum 8-fachen EBITDA. Family Office ohne Kredit für den Kaufpreis, Private Equity mit "
+                 "Kredit bis zum 3,5-fachen EBITDA. Details: docs/METHODIK.md.")
+
+
 def returns_line(item: TriageItem) -> str:
-    """Short return line for cards and the PDF: base case and price limit from the code."""
+    """Return check in plain language for cards and the PDF (empty if nothing was computed)."""
     r = item.returns
-    if r is None or not r.applicable or r.base is None:
-        return ""
-    irr = f"{r.base.irr * 100:.0f} %" if r.base.irr is not None else "–"
-    line = f"Basisfall {r.base.moic:.1f}x, IRR {irr}".replace(".", ",")
-    if r.target_irr is not None:
-        line += " · " + r.price_limit_text()
-    return line
+    if r is not None and r.applicable and r.base is not None:
+        return r.plain_text()
+    if item.deal_type == "Fonds":
+        return FUND_NOTE
+    return ""
 
 
 def top_items(result: TriageResult) -> list[TriageItem]:
@@ -131,8 +137,11 @@ def render_triage_pdf(result: TriageResult) -> bytes:
     from reportlab.lib.units import mm
     from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+    def _x(text: object) -> str:
+        return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
     def p(text: object, style) -> Paragraph:
-        return Paragraph(str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"), style)
+        return Paragraph(_x(text), style)
 
     base = ParagraphStyle("b", fontName="Helvetica", fontSize=6.8, leading=8.2)
     small = ParagraphStyle("s", parent=base, fontSize=6.2, leading=7.4, textColor=colors.HexColor("#555555"))
@@ -162,22 +171,22 @@ def render_triage_pdf(result: TriageResult) -> bytes:
     story = [p(f"Deal-Flow-Triage ({result.role})", title), p(f"{len(items)} Anfragen: {counts}", base),
              Spacer(1, 4)]
     if keep:
-        rows = [[p(h, bold) for h in ("#", "Projekt", "Urteil", "Rendite (Code) und Preisgrenze", "Pro",
+        rows = [[p(h, bold) for h in ("#", "Projekt", "Urteil", "Rendite-Check (Code)", "Pro",
                                       "Contra", "Nächste Frage")]]
-        rows += [[p(i.rank, base), project_cell(i), verdict_cell(i), p(returns_line(i) or f"nicht berechnet ({i.deal_type})", base),
+        rows += [[p(i.rank, base), project_cell(i), verdict_cell(i), p(returns_line(i) or f"Keine Rendite berechnet ({i.deal_type}).", base),
                   p(i.pro, base), p(i.contra, base), p(i.next_question, base)] for i in keep]
         story += [p(f"Lohnt die Vertiefung ({len(keep)})", h2), Spacer(1, 2),
-                  Table(rows, colWidths=[w * width for w in (0.025, 0.115, 0.095, 0.145, 0.2, 0.21, 0.21)],
+                  Table(rows, colWidths=[w * width for w in (0.028, 0.105, 0.097, 0.195, 0.185, 0.193, 0.197)],
                         repeatRows=1, style=style)]
     if out:
-        rows = [[p(h, bold) for h in ("#", "Projekt", "Grund")]]
-        rows += [[p(i.rank, base), project_cell(i), p(reject_reason(i), base)] for i in out]
+        rows = [[p(h, bold) for h in ("#", "Projekt · Typ", "Grund")]]
+        rows += [[p(i.rank, base), Paragraph(f"<b>{_x(i.project)}</b> · {_x(i.deal_type)}", base),
+                  p(reject_reason(i), base)] for i in out]
         story += [Spacer(1, 6), p(f"Aussortiert ({len(out)})", h2), Spacer(1, 2),
-                  Table(rows, colWidths=[w * width for w in (0.025, 0.16, 0.815)], repeatRows=1, style=style)]
-    story += [Spacer(1, 4), p("Ersteinschätzung, keine Investitionsentscheidung und keine Anlageberatung. "
-                               "Aussagen aus Teasern sind Angaben des Verkäufers. Rendite: vereinfachtes Modell "
-                               "(5 Jahre, Exit höchstens 8x EBITDA), Details im Excel und in docs/METHODIK.md.",
-                               small)]
+                  Table(rows, colWidths=[w * width for w in (0.028, 0.24, 0.732)], repeatRows=1, style=style)]
+    story += [Spacer(1, 4), p(RETURN_LEGEND, small),
+              p("Ersteinschätzung, keine Investitionsentscheidung und keine Anlageberatung. Aussagen aus Teasern "
+                "sind Angaben des Verkäufers.", small)]
     buf = io.BytesIO()
     SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=10 * mm, rightMargin=10 * mm,
                       topMargin=8 * mm, bottomMargin=8 * mm, title="Deal-Flow-Triage", invariant=True).build(story)

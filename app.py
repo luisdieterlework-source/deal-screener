@@ -21,7 +21,7 @@ from deal_screener.render_pdf import render_pdf
 from deal_screener.roles import ROLES
 from deal_screener.triage import TriageItem, TriageResult, result_from_json, triage
 from deal_screener.triage_render import (ICON, reject_reason, render_triage_markdown, render_triage_pdf,
-                                         render_triage_xlsx, returns_line)
+                                         render_triage_xlsx, returns_line, RETURN_LEGEND)
 
 EXAMPLES = Path(__file__).parent / "examples"
 EXAMPLE_TRIAGE = EXAMPLES / "triage" / "family_office.json"
@@ -100,7 +100,7 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
             st.markdown(i.investment_case or i.pro)
             ret = returns_line(i)
             if ret:
-                st.markdown(f"📈 **Rendite (Code):** {ret}")
+                st.markdown(f"📈 **Rendite-Check:** {ret}", help=RETURN_LEGEND)
             c1, c2 = st.columns(2)
             c1.markdown(f"**Contra:** {i.contra}")
             c2.markdown(f"**Nächste Frage:** {i.next_question}")

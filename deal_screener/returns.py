@@ -91,6 +91,24 @@ class ReturnResult(BaseModel):
             parts.append(self.price_limit_text())
         return "; ".join(parts)
 
+    def plain_text(self) -> str:
+        """The return check in plain language, for readers without a finance model in their head."""
+        if not self.applicable or self.base is None:
+            return ""
+        irr = f"rund {_pct(self.base.irr)} pro Jahr" if self.base.irr is not None else "keinen Gewinn"
+        text = f"Zum verlangten Preis ({_de(self.entry_multiple)}-faches EBITDA) bringt der Deal {irr}"
+        if self.target_irr is None:
+            return text + "."
+        text += f" (Ziel: {_pct(self.target_irr)})."
+        m = self.max_entry_multiple
+        if m is None:
+            return text + " Das Ziel wird zu keinem sinnvollen Preis erreicht."
+        if m >= PRICE_SEARCH[1]:
+            return text + f" Das Ziel wird auch über dem {_de(PRICE_SEARCH[1])}-fachen noch erreicht. Preis passt."
+        ok = (self.entry_multiple or 0) <= m + 1e-9
+        return text + (f" Bis zu einem Preis vom {_de(m)}-fachen wird das Ziel noch erreicht. "
+                       + ("Preis passt." if ok else "Preis zu hoch."))
+
     def price_limit_text(self) -> str:
         goal = f"Preisgrenze für {_pct(self.target_irr)} IRR"
         asked = f"verlangt {_de(self.entry_multiple)}x"

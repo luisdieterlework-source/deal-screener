@@ -143,4 +143,13 @@ def test_example_triage_pdf_fits_one_page_with_price_limit():
     pdf = PdfReader(io.BytesIO(render_triage_pdf(result_from_json(example.read_text(encoding="utf-8")))))
     assert len(pdf.pages) == 1
     text = pdf.pages[0].extract_text()
-    assert "Preisgrenze" in text and "Aussortiert" in text and "Projektname:" not in text
+    assert "(Ziel: 12 %)" in text and "Aussortiert" in text and "Projektname:" not in text
+
+
+def test_fund_gets_self_reported_note():
+    from deal_screener.triage import TriageItem
+    from deal_screener.triage_render import returns_line
+
+    fund = TriageItem(project="Fonds III", deal_type="Fonds", mandate_fit="passt", mandate_reason="",
+                      decision="Prüfen", score=3)
+    assert "Selbstauskunft" in returns_line(fund)
