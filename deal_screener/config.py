@@ -6,9 +6,12 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from deal_screener.spend import DailyLimit
+
 DEFAULT_MODEL = "claude-opus-5-5"
 DEFAULT_MAX_TOOL_CALLS = 30
 DEFAULT_MAX_TOKENS = 400_000
+DEFAULT_DAILY_LIMIT_USD = 50.0     # web app only, about 250 opportunities
 
 
 class ConfigError(RuntimeError):
@@ -52,6 +55,12 @@ def _float_or_none(env: Mapping[str, str], name: str) -> float | None:
     return value
 
 
+def daily_limit_from_env(env: Mapping[str, str] | None = None) -> DailyLimit:
+    """The limit of the web app. Always on: an empty setting means the default."""
+    value = _float_or_none(os.environ if env is None else env, "DEAL_SCREENER_DAILY_LIMIT_USD")
+    return DailyLimit(value or DEFAULT_DAILY_LIMIT_USD)
+
+
 @dataclass(frozen=True)
 class Settings:
     """All knobs for one screening run."""
@@ -61,6 +70,7 @@ class Settings:
     max_tool_calls: int = DEFAULT_MAX_TOOL_CALLS
     max_tokens: int = DEFAULT_MAX_TOKENS
     max_budget_usd: float | None = None
+    daily_limit: DailyLimit | None = None      # set by the web app; None = no limit (command line)
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:

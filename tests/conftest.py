@@ -54,6 +54,16 @@ MINIMAL_MEMO: dict[str, Any] = {
 }
 
 
+@pytest.fixture(autouse=True)
+def fresh_daily_limit(tmp_path, monkeypatch):
+    """Every test starts at 0 USD and never touches the real counter in the home folder."""
+    from deal_screener import spend
+
+    monkeypatch.setattr(spend, "FILE", tmp_path / "spend.json")
+    monkeypatch.setattr(spend, "_memory", ("", 0.0))
+    monkeypatch.delenv("DEAL_SCREENER_DAILY_LIMIT_USD", raising=False)
+
+
 @pytest.fixture
 def memo_dict() -> dict[str, Any]:
     return copy.deepcopy(MINIMAL_MEMO)

@@ -5,14 +5,13 @@ from __future__ import annotations
 import asyncio
 import dataclasses
 import os
-from pathlib import Path
 
 import streamlit as st
 
 from deal_screener.agent import ProgressEvent, ScreenResult, screen
 from deal_screener.buyer_box import BuyerBox, generate_buyer_box
 from deal_screener.cli import ICONS, slugify
-from deal_screener.config import DEFAULT_MODEL, ConfigError, Settings
+from deal_screener.config import DEFAULT_MODEL, ConfigError, Settings, daily_limit_from_env
 from deal_screener.documents import RECOMMENDED_DOCUMENTS, Document, DocumentError, read_document
 from deal_screener.envfile import load_dotenv
 from deal_screener.job import TriageJob
@@ -27,8 +26,6 @@ from deal_screener.triage_render import (RETURN_LEGEND, SCORE_LEGEND, by_group, 
                                          render_triage_xlsx, returns_line, score_text, verdict_label)
 from deal_screener.uploads import UPLOAD_TYPES, expand_uploads
 
-EXAMPLES = Path(__file__).parent / "examples"
-
 st.set_page_config(page_title="Deal Screener", page_icon="📊", layout="wide")
 
 
@@ -37,7 +34,8 @@ def _load_secrets_into_env() -> None:
     load_dotenv()
     try:
         for key in ("ANTHROPIC_API_KEY", "DEAL_SCREENER_MAX_TOOL_CALLS",
-                    "DEAL_SCREENER_MAX_TOKENS", "DEAL_SCREENER_MAX_BUDGET_USD", "DEAL_SCREENER_ACCESS_CODE"):
+                    "DEAL_SCREENER_MAX_TOKENS", "DEAL_SCREENER_ACCESS_CODE",
+                    "DEAL_SCREENER_DAILY_LIMIT_USD"):
             if key in st.secrets and key not in os.environ:
                 os.environ[key] = str(st.secrets[key])
     except FileNotFoundError:  # no secrets.toml locally
@@ -45,8 +43,10 @@ def _load_secrets_into_env() -> None:
 
 
 def _settings() -> Settings:
-    """The app always uses the one tested model, whatever an old secret or .env still says."""
-    return dataclasses.replace(Settings.from_env(), model=DEFAULT_MODEL)
+    """One tested model and one loose daily limit, whatever an old secret or .env still says. No price cap per run:
+    it would cut off long documents in the middle."""
+    return dataclasses.replace(Settings.from_env(), model=DEFAULT_MODEL, max_budget_usd=None,
+                               daily_limit=daily_limit_from_env())
 
 
 def show_memo(memo: Memo, markdown: str) -> None:
@@ -63,13 +63,21 @@ DATA_NOTICE = ("Hochgeladene Dokumente werden zur Auswertung an die Anthropic-AP
 
 
 def _access_ok() -> bool:
-    """Optional access code for a public deployment: runs cost API credits, examples stay free."""
+    """Optional access code for a public deployment: runs cost API credits."""
     code = os.environ.get("DEAL_SCREENER_ACCESS_CODE", "").strip()
     if not code:
         return True
     if st.session_state.get("access_code", "") == code:
         return True
-    st.error("Für eigene Läufe ist ein Zugangscode nötig (Seitenleiste). Die Beispiele sind frei.")
+    st.error("Für eigene Läufe ist ein Zugangscode nötig (Seitenleiste).")
+    return False
+
+
+def _limit_ok(settings: Settings) -> bool:
+    """False (with the reason on the page) if today's limit is used up. Only asked before a run starts."""
+    if settings.daily_limit is None or not settings.daily_limit.reached():
+        return True
+    st.error(settings.daily_limit.message())
     return False
 
 
@@ -99,10 +107,12 @@ def buyer_box_input(role: Role) -> str:
                 st.info("Bitte zuerst einen Text hineinkopieren.")
             elif _access_ok():
                 try:
-                    with st.spinner("Ordne den Text …"):
-                        box = asyncio.run(generate_buyer_box(raw, role, _settings()))
-                    st.session_state[f"box_{role.key}"] = box
-                    st.session_state[key] = box.to_markdown(role.label)
+                    settings = _settings()
+                    if _limit_ok(settings):
+                        with st.spinner("Ordne den Text …"):
+                            box = asyncio.run(generate_buyer_box(raw, role, settings))
+                        st.session_state[f"box_{role.key}"] = box
+                        st.session_state[key] = box.to_markdown(role.label)
                 except Exception as exc:  # the old criteria stay in place
                     st.error(f"Buyer Box nicht erstellt ({exc}). Die bisherigen Kriterien bleiben stehen.")
     with right:
@@ -262,12 +272,6 @@ st.title("📊 Deal Screener")
 st.caption("Dealflow priorisieren, attraktive Opportunitäten vertiefen.")
 
 with st.sidebar:
-    st.subheader("Beispiel-Memos")
-    st.caption("Kostenlos ansehen, ohne API-Key.")
-    for path in sorted(EXAMPLES.glob("*.json")):
-        if st.button(path.stem.replace("-", " ").title(), width="stretch"):
-            st.session_state["result"] = Memo.model_validate_json(path.read_text(encoding="utf-8"))
-    st.divider()
     if os.environ.get("DEAL_SCREENER_ACCESS_CODE", "").strip():
         st.text_input("Zugangscode für eigene Läufe", type="password", key="access_code")
     st.caption("Keine Anlageberatung. Ergebnisse sind eine Ersteinschätzung durch KI und können Fehler "
@@ -300,6 +304,8 @@ with tab_memo:
             if not _access_ok():
                 st.stop()
             settings = _settings()
+            if not _limit_ok(settings):
+                st.stop()
         except ConfigError as exc:
             st.error(str(exc))
             st.stop()
@@ -358,10 +364,7 @@ with tab_triage:
                                 [n for n, _ in files], default=[n for n, _ in files], key="triage_files")
         files = [f for f in files if f[0] in chosen]
     st.caption("Keine vertraulichen Unterlagen in diese öffentliche Demo laden (Hinweis in der Seitenleiste).")
-    hints = st.text_area("Zusätzliche Hinweise (optional)", key="triage_hints", height=100, placeholder=(
-        "Worauf soll das Tool achten? Zum Beispiel: Bei Filialketten prüfen, ob das EBITDA vor oder nach Miete ist."),
-        help="Das Tool sieht sich diese Punkte bei jeder Opportunität gezielt an und antwortet darauf. Wünsche zu Region oder "
-             "Größe gehören in die Buyer Box und ändern das Urteil nicht.")
+    hints = st.text_area("Zusätzliche Hinweise", key="triage_hints", height=100)
     job: TriageJob | None = st.session_state.get("triage_job")
     run_triage = st.button("Triage starten", type="primary", disabled=job is not None)
 
@@ -370,6 +373,8 @@ with tab_triage:
             if not _access_ok():
                 st.stop()
             t_settings = _settings()
+            if not _limit_ok(t_settings):
+                st.stop()
         except ConfigError as exc:
             st.error(str(exc))
             st.stop()
@@ -396,8 +401,3 @@ with tab_triage:
     t_result = st.session_state.get("triage_result")
     if t_result is not None:
         show_triage(t_result, st.session_state.get("triage_seconds"))
-
-    methodik = Path(__file__).parent / "docs" / "METHODIK.md"
-    if methodik.exists():
-        with st.expander("Wie rechnet das Tool die Rendite?"):
-            st.markdown(methodik.read_text(encoding="utf-8").replace("$", "\\$"))
