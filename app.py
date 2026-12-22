@@ -19,12 +19,13 @@ from deal_screener.models import Memo
 from deal_screener.render_md import render_markdown
 from deal_screener.render_pdf import render_pdf
 from deal_screener.roles import ROLES
-from deal_screener.triage import TriageItem, TriageResult, result_from_json, triage
-from deal_screener.triage_render import (ICON, reject_reason, render_triage_markdown, render_triage_pdf,
-                                         render_triage_xlsx, returns_line, number_note, RETURN_LEGEND, score_text)
+from deal_screener.triage import DEAL_TYPES, TriageResult, filter_items, result_from_json, triage
+from deal_screener.triage_render import (ICON, RETURN_LEGEND, SCORE_LEGEND, by_group, criteria_line, facts_line, kept, number_note,
+                                         reject_reason, render_triage_markdown, render_triage_pdf,
+                                         render_triage_xlsx, returns_line, score_text)
 
 EXAMPLES = Path(__file__).parent / "examples"
-EXAMPLE_TRIAGE = EXAMPLES / "triage" / "family_office.json"
+EXAMPLE_TRIAGE = EXAMPLES / "triage" / "beispiel.json"
 TEST_TEASERS = Path(__file__).parent / "testdata" / "triage" / "teaser"
 MODELS = {
     "Standard (Sonnet): Triage, günstiger": "claude-sonnet-5-5",
@@ -89,18 +90,35 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
         info.append(f"${result.cost_usd:.2f}")
     m[4].metric("Dauer · Kosten", " · ".join(info) or "–")
 
-    keep = [i for i in items if i.decision != "Aussortieren" and not i.error]
-    out = [i for i in items if i not in keep]
+    with st.expander("Ansicht filtern (ändert weder Urteil noch Score)"):
+        f = st.columns(4)
+        types = f[0].multiselect("Typ", [t for t in DEAL_TYPES if any(i.deal_type == t for i in items)],
+                                 placeholder="alle", key="f_types")
+        countries = f[1].multiselect("Land", sorted({i.country for i in items}), placeholder="alle", key="f_countries")
+        max_ticket = f[2].number_input("Ticket bis (Mio., 0 = egal)", min_value=0.0, step=1.0, key="f_ticket")
+        min_revenue = f[3].number_input("Umsatz ab (Mio., 0 = egal)", min_value=0.0, step=1.0, key="f_revenue")
+        st.caption("Beträge in der Währung des Dokuments. Anfragen ohne Angabe bleiben sichtbar.")
+    shown = filter_items(items, types, countries, max_ticket, min_revenue)
+    if len(shown) < len(items):
+        st.caption(f"Filter aktiv: {len(shown)} von {len(items)} Anfragen sichtbar. Die Downloads enthalten alle.")
+
+    keep = kept(shown)
+    out = [i for i in shown if i not in keep]
     st.subheader(f"Lohnt die Vertiefung ({len(keep)})")
-    st.caption("Ersteinschätzung, keine Investitionsentscheidung. Rangfolge: Mandat, Urteil, Score.")
-    for i in keep:
+    st.caption("Ersteinschätzung, keine Investitionsentscheidung. Jede Opportunity zählt für sich; der Rang gilt "
+               "innerhalb der Gruppe.", help=SCORE_LEGEND)
+    for group, i in [(g, i) for g, sub in by_group(keep) for i in sub]:
         with st.container(border=True):
-            st.markdown(f"**#{i.rank} {i.project}** · {i.deal_type} · {ICON[i.decision]} **{i.decision}** · "
-                        f"Score {score_text(i)} · Mandat: {i.mandate_fit}")
+            st.markdown(f"**{group} #{i.rank}: {i.project}** · {ICON[i.decision]} **{i.decision}** · "
+                        f"Score {score_text(i)}")
+            st.caption(_md(" · ".join(x for x in (i.deal_type, facts_line(i)) if x)))
             st.markdown(i.investment_case or i.pro)
             ret = returns_line(i)
             if ret:
                 st.markdown(f"📈 **Rendite-Check:** {ret}", help=RETURN_LEGEND)
+            if i.criteria_checks:
+                st.markdown(f"☑ **Ihre Kriterien:** {_md(criteria_line(i))}",
+                            help="Nur ein Abgleich. Ändert weder Urteil noch Score.")
             c1, c2 = st.columns(2)
             c1.markdown(f"**Contra:** {i.contra}")
             c2.markdown(f"**Nächste Frage:** {i.next_question}")
@@ -111,14 +129,19 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
                     rows = ["| Kriterium | Wert | Quelle | Begründung |", "|---|---|---|---|"]
                     rows += [f"| {label} | {c.value} | {c.source} | {_md(c.reason)} |" for label, c in i.scores.criteria()]
                     st.markdown("\n".join(rows))
-                    st.caption("Gesamt-Score = Mittelwert der Kriterien; bei Mandatsverstoß höchstens 2,0.")
+                    st.caption("Gesamt-Score = Mittelwert der Kriterien; ist Qualität oder Risiko 1, höchstens 2,0.")
+            if i.criteria_checks:
+                with st.expander(f"Kriterien im Detail ({len(i.criteria_checks)})"):
+                    rows = ["| Kriterium | Ergebnis | Fakt |", "|---|---|---|"]
+                    rows += [f"| {_md(c.name)} | {c.status} | {_md(c.note)} |" for c in i.criteria_checks]
+                    st.markdown("\n".join(rows))
             if i.warnings:
                 with st.expander(f"⚠ Prüfhinweise ({len(i.warnings)})"):
                     st.markdown("\n".join(f"- {w}" for w in i.warnings))
     st.subheader(f"Aussortiert ({len(out)})")
     if out:
-        rows = ["| # | Projekt | Typ | Grund |", "|---|---|---|---|"]
-        rows += [f"| {i.rank} | {_md(i.project)} | {i.deal_type} | {_md(reject_reason(i))} |" for i in out]
+        rows = ["| Projekt | Typ | Grund |", "|---|---|---|"]
+        rows += [f"| {_md(i.project)} | {i.deal_type} | {_md(reject_reason(i))} |" for i in out]
         st.markdown("\n".join(rows))
     c1, c2, _ = st.columns([1, 1, 4])
     c1.download_button("⬇ Excel", render_triage_xlsx(result), "triage.xlsx",
@@ -132,7 +155,7 @@ def show_triage(result: TriageResult, seconds: float | None = None) -> None:
 
 _load_secrets_into_env()
 st.title("📊 Deal Screener")
-st.caption("KI-Research-Agent für Family Offices: quellengeprüfte Investment-Screening-Memos und Deal-Flow-Triage.")
+st.caption("Viele Opportunities schnell einordnen, die guten vertiefen. Deal-Flow-Triage und quellengeprüfte Investment-Memos.")
 
 with st.sidebar:
     st.subheader("Beispiel-Memos")
@@ -142,7 +165,7 @@ with st.sidebar:
             st.session_state["result"] = Memo.model_validate_json(path.read_text(encoding="utf-8"))
     if EXAMPLE_TRIAGE.exists():
         st.subheader("Beispiel-Triage")
-        st.caption("16 fiktive Anfragen, Family Office. Ergebnis im Tab Deal-Flow-Triage.")
+        st.caption("16 fiktive Anfragen. Ergebnis im Tab Deal-Flow-Triage.")
         if st.button("Beispiel-Triage ansehen", width="stretch"):
             st.session_state["triage_result"] = result_from_json(EXAMPLE_TRIAGE.read_text(encoding="utf-8"))
             st.session_state["triage_seconds"] = None
@@ -217,14 +240,18 @@ with tab_memo:
 with tab_triage:
     st.markdown(
         "Deal-Flow einer Woche hochladen (ein Dokument pro Anfrage: Teaser, Info-Memorandum, Pitch-Deck, "
-        "Fonds-Unterlage). Das Tool prüft jede Anfrage gegen das Mandat und sortiert sie."
+        "Fonds-Unterlage). Das Tool bewertet jede Opportunity für sich und sortiert sie: Welche lohnen die "
+        "vertiefte Prüfung, und warum?"
     )
     role_label = st.radio("Ihre Rolle", [r.label for r in ROLES.values()], horizontal=True,
-                          help="Die Rolle legt fest, wie bewertet wird (z. B. Ausschüttung vs. Exit-Rendite).")
+                          help="Der Blickwinkel: Family Office denkt an Kapitalerhalt und 12 % ohne Kredit, "
+                               "Private Equity an den Verkauf und 20 % mit Kredit.")
     role = next(r for r in ROLES.values() if r.label == role_label)
     with st.form("triage"):
-        mandate = st.text_area(f"Mandat ({role.label}): Beispiel, bitte an Ihre Kriterien anpassen",
-                               value=role.load_example_mandate(), height=260, key=f"mandate_{role.key}")
+        criteria = st.text_area(f"Kriterien ({role.label}): Beispiel, bitte an Ihre Kriterien anpassen",
+                                value=role.example_criteria(), height=260, key=f"criteria_{role.key}",
+                                help="Einfach hineinkopieren. Jeder Deal wird zuerst für sich bewertet und danach mit "
+                                     "Ihren Kriterien abgeglichen. Leer lassen ist möglich.")
         triage_uploads = st.file_uploader("Anfragen (je eine Datei: PDF, Word, PowerPoint, Excel)", type=list(SUPPORTED_TYPES),
                                           accept_multiple_files=True, key="triage_uploads")
         use_test = st.checkbox(f"Fiktive Testdaten verwenden ({len(list(TEST_TEASERS.glob('*.pdf')))} Teaser, "
@@ -266,7 +293,8 @@ with tab_triage:
                     st.write(f"{ICON.get(verdict.split(' (')[0], '•')} {name}: {verdict}")
 
             try:
-                t_result = asyncio.run(triage(t_docs, mandate, t_settings, role=role, on_event=on_triage_event))
+                t_result = asyncio.run(triage(t_docs, t_settings, on_event=on_triage_event,
+                                              role=role, criteria=criteria))
             except Exception as exc:  # surface any failure in the UI instead of a stack trace
                 t_status.update(label="Triage fehlgeschlagen", state="error")
                 st.error(f"{type(exc).__name__}: {exc}")

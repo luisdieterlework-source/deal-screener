@@ -9,6 +9,12 @@
 - So kurz wie möglich, so ausführlich wie nötig.
 
 ## Strategie und Entscheidungen (vom Nutzer festgelegt)
+- **Was das Tool ist:** ein Effizienztool, das eine breite Masse an Opportunities qualitativ bewertet und
+  einsortiert, damit ein Mensch schneller und besser entscheidet.
+- **Was es nicht ist:** keine Mandatsprüfung, keine Asset Allocation, keine Anlageberatung. Jede Opportunity
+  wird geschlossen und losgelöst betrachtet; Region, Größe und Ticket sind nur Filter.
+- **Rollen und Kriterien bleiben:** Rolle (Family Office, Private Equity) = Blickwinkel. Der Nutzer kopiert seine
+  Kriterien ins Feld, lädt alles hoch, startet. Ein verfehltes Kriterium wird nur angezeigt, es sortiert nie aus.
 - **Fokus:** DACH-Mittelstand für Family Offices (nicht allgemeine Firmenprofile, nicht VC-Startups:
   dort sind PitchBook & Co. die vertrauenswürdigere Quelle).
 - **Hebel:** Spezialisierung + IC-Simulation (3 zum Fall passende Investoren-Sichten, nur auf Fakten
@@ -16,7 +22,8 @@
 - **Red Flags:** aktiv suchen, aber nur mit Quelle. Nichts gefunden = "gesucht, nichts gefunden".
   Keine Halluzinationen.
 - **Umfang:** maximal 2 Seiten inklusive Quellen. Jede Information nur einmal, kein Füllstoff.
-- **Kosten:** Qualität darf kosten, Wiederholung und unnötige Infos nicht.
+- **Kosten:** Qualität darf kosten, Wiederholung und unnötige Infos nicht. Mehr Kosten sind ok, wenn die
+  Einschätzung dadurch besser wird.
 - **Daten:** Bundesanzeiger/Handelsregister blockieren automatische Abfragen (Captcha). Keine Captchas
   umgehen. Stattdessen: Upload von Dokumenten (Jahresabschluss, Teaser) oder lizenzierte Datenanbieter.
 
@@ -24,7 +31,7 @@
 - Stärkster Einstieg bei potenziellen Kunden: ein fertiges Memo zu einer Firma aus deren Portfolio
   oder Branche mitschicken. Das zeigt den Nutzen sofort.
 - Kern-Use-Case: Deal-Flow-Triage für Family Offices. Viele gemischte Anfragen (Direktbeteiligung,
-  Seed, Fonds) rein, Rangliste raus; nur die interessanten werden vertieft. Details: docs/ZIELBILD.md.
+  Seed, Fonds) rein, Rangliste je Typ raus; nur die interessanten werden vertieft. Details: docs/ZIELBILD.md.
 - Lizenzierte Registerdaten (z. B. North Data) lohnen sich auch für Target- und Lead-Listen im
   M&A-Kontext des Nutzers.
 - Repo ist öffentlich: keine Namen von Kunden, Kontakten oder vertrauliche Infos in Dateien schreiben.

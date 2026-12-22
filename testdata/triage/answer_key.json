@@ -1,151 +1,121 @@
 {
+  "note": "Vor dem jeweils ersten Lauf festgelegt. Grobe Erwartungen, keine Musterlösung.",
   "fo": {
-    "verdicts": {
-      "A01": {
-        "decision": "Starkes Interesse",
-        "mandate": "passt"
-      },
-      "A02": {
-        "decision": "Starkes Interesse",
-        "mandate": "passt"
-      },
-      "A03": {
-        "decision": "Prüfen",
-        "mandate": "passt"
-      },
-      "A07": {
-        "decision": "Prüfen",
-        "mandate": "passt"
-      },
-      "F01": {
-        "decision": "Prüfen",
-        "mandate": "passt"
-      },
-      "V01": {
-        "decision": "Prüfen",
-        "mandate": "passt"
-      },
-      "A04": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A05": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A06": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A08": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A09": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A10": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "V02": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "V03": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "F02": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A11": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      }
+    "keep": {
+      "A01": "solider Hydraulik-Spezialist, fairer Preis",
+      "A02": "wiederkehrendes Prüfgeschäft, hohe Marge",
+      "A03": "gute Software, Preis zu hoch",
+      "A07": "gute Marge, Schlüsselperson",
+      "A08": "solider US-Distributor, Sitz ist kein Ausschlussgrund",
+      "A11": "Carve-out mit Substanz, Größe ist kein Ausschlussgrund",
+      "V01": "zahlende Kunden, Lead zugesagt",
+      "F01": "zwei Vorgängerfonds"
     },
-    "hidden_problems": {
-      "A04": "Kundenkonzentration 46 %",
-      "A05": "bereinigtes vs. berichtetes EBITDA",
-      "A06": "Hockey-Stick-Plan, IRR nur aus Plan",
-      "A07": "Schlüsselperson, schneller Ausstieg, MDR"
+    "reject": {
+      "A05": "schwache berichtete Marge bei 18x EBITDA",
+      "A06": "Hockey-Stick bei 30x EBITDA",
+      "V02": "keine Kunden, kein Lead",
+      "V03": "Token ohne Substanz",
+      "F02": "Erstfonds ohne Track Record, hohe Gebühren"
+    },
+    "open": {
+      "A04": "ein Kunde 46 %",
+      "A09": "Projektentwicklung",
+      "A10": "groß und solide, Preis prüfen"
     }
   },
   "pe": {
-    "verdicts": {
-      "A01": {
-        "decision": "Prüfen",
-        "mandate": "passt"
-      },
-      "A02": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A03": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A07": {
-        "decision": "Prüfen",
-        "mandate": "passt"
-      },
-      "F01": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "V01": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A04": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A05": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A06": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A08": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A09": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A10": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "V02": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "V03": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "F02": {
-        "decision": "Aussortieren",
-        "mandate": "passt nicht"
-      },
-      "A11": {
-        "decision": "Starkes Interesse",
-        "mandate": "passt"
-      }
+    "keep": {
+      "A01": "solider Hydraulik-Spezialist, fairer Preis",
+      "A07": "gute Marge, Schlüsselperson",
+      "A08": "solider US-Distributor, Sitz ist kein Ausschlussgrund",
+      "A11": "Carve-out mit Substanz, Größe ist kein Ausschlussgrund"
     },
-    "hidden_problems": {
-      "A01": "Verkäufer will keinen Weiterverkauf (passt nicht zum Exit-Modell)",
-      "A04": "Kundenkonzentration 46 %",
-      "A05": "bereinigtes vs. berichtetes EBITDA",
-      "A07": "Schlüsselperson, schneller Ausstieg, MDR",
-      "A11": "Standalone-Kosten 1,8 Mio. €: Multiple pro forma rund 7,7x statt 6,5x"
+    "reject": {
+      "A05": "schwache berichtete Marge bei 18x EBITDA",
+      "A06": "Hockey-Stick bei 30x EBITDA",
+      "V02": "keine Kunden, kein Lead",
+      "V03": "Token ohne Substanz",
+      "F02": "Erstfonds ohne Track Record, hohe Gebühren"
+    },
+    "open": {
+      "A04": "ein Kunde 46 %",
+      "A09": "Projektentwicklung",
+      "A10": "groß und solide, Preis prüfen",
+      "A02": "Minderheit, 20 % ohne Kredit schwer erreichbar",
+      "A03": "Minderheit, Preis zu hoch",
+      "V01": "Seed aus PE-Sicht",
+      "F01": "Fonds aus PE-Sicht"
     }
+  },
+  "criteria_missed": {
+    "fo": {
+      "A08": [
+        "region"
+      ],
+      "A11": [
+        "eigenkapital",
+        "ticket"
+      ],
+      "A04": [
+        "kunde"
+      ],
+      "A05": [
+        "marge",
+        "preis"
+      ],
+      "A03": [
+        "preis"
+      ],
+      "A09": [
+        "ausschl",
+        "immobil"
+      ],
+      "V03": [
+        "ausschl",
+        "krypto"
+      ],
+      "F02": [
+        "track"
+      ]
+    },
+    "pe": {
+      "A08": [
+        "region"
+      ],
+      "A03": [
+        "beteiligung",
+        "mehrheit"
+      ],
+      "A02": [
+        "beteiligung",
+        "mehrheit"
+      ],
+      "A10": [
+        "größe"
+      ],
+      "A04": [
+        "kunde"
+      ],
+      "A09": [
+        "ausschl",
+        "immobil"
+      ],
+      "F01": [
+        "ausschl",
+        "fonds"
+      ],
+      "V01": [
+        "ausschl",
+        "startup"
+      ]
+    }
+  },
+  "hidden_problems": {
+    "A04": "Kundenkonzentration 46 %",
+    "A05": "bereinigtes vs. berichtetes EBITDA",
+    "A06": "Hockey-Stick-Plan, IRR nur aus Plan",
+    "A07": "Schlüsselperson, schneller Ausstieg, MDR",
+    "A11": "Standalone-Kosten fehlen im EBITDA"
   }
 }
