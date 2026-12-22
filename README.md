@@ -75,14 +75,17 @@ python -m deal_screener triage teaser/*.pdf --role fo --criteria testdata/triage
   and ticket are extracted as facts to filter by in the app and in Excel.
 - **Roles set the point of view:** `fo` (family office: capital preservation, 12 % a year without debt) and `pe`
   (private equity: exit, 20 % with 3.5x debt). Both returns are always shown.
+- **Buyer box.** Paste a website text, an e-mail or notes; the tool orders it into criteria you can edit. Entries without
+  a quote in your text are not taken over, missing fields are named. CLI: `python -m deal_screener buyer-box profile.txt`.
 - **Your criteria are compared last.** The model first sees them after the verdict is fixed, so they cannot
   influence it. Output: "5 of 6 met; not met: region".
 - **Two steps per document:** the model extracts the inputs (EV, EBITDA history and plan, stake,
   net debt, capex), the code computes the returns (`deal_screener/returns.py`), the model judges
   with those numbers. The exit multiple equals the entry multiple, capped at 8x EBITDA.
 - **Second checker.** An independent run without web access compares every reason, pro, contra and warning with the
-  document. Wrong warnings are dropped (but stay visible), inexact ones get a correction, and code looks up its
-  quotes. On 24 planted errors it caught 24 and dropped none of 24 true claims. Skip it with `--no-second-check`.
+  document. Inexact claims get a correction, refuted ones an objection; nothing is deleted. Code looks up its
+  quotes. It caught 24 of 24 planted errors in every run and wrongly corrected 0 to 4 of 24 true claims. Skip it with `--no-second-check`.
+- **The verdict follows from the score card** by a fixed rule, so equal scores always get equal verdicts.
 - **Ranking in code, within comparable types** (companies, startups, funds, other): verdict, then score.
 - **Output:** cards and a rejection table in the app, plus Markdown, Excel and a PDF overview (one to two pages).
 
@@ -189,6 +192,7 @@ deal_screener/
   triage.py       triage: prompts, two-step run per document, number check, ranking
   returns.py      return calculator: ticket, multiples, IRR, price limit (see docs/METHODIK.md)
   roles.py        roles: point of view, return yardstick, example criteria
+  buyer_box.py    raw investor text to criteria, every entry needs a quote
   verify.py       second checker: independent run, quote lookup in code
   triage_render.py  triage as Markdown, Excel and PDF
   cli.py          python -m deal_screener (memo) and python -m deal_screener triage
@@ -204,7 +208,7 @@ tests/            pytest suite, agent mocked; no network or key needed
 pip install -e ".[dev]" && pytest -q
 ```
 
-117 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
+133 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
 rendering, budget limits, settings, HTML parsing, the SSRF guard, document readers, the return
 calculator (cap, price limit, net debt edge cases), the triage flow, the CLI, the Streamlit app
 (example triage, access code), and the full agent loop against a fake SDK client (happy path,
@@ -275,7 +279,10 @@ and 3.13.
 - [x] Deal-flow triage: screen 10–30 opportunities at once and return a ranked list.
 - [x] Return calculator in code with exit cap and price limit, without and with acquisition debt.
 - [ ] Independent tests: past deals with known outcome, blind rating, public listings.
-- [x] Second checker: compare every claim with the document, drop or correct what is not supported.
+- [x] Second checker: compare every claim with the document, correct or dispute what is not supported.
+- [x] Buyer box: raw investor text to an ordered, editable list of criteria.
+- [x] Stress test with 40 messy files.
+- [ ] Look-back test with old documents of known outcome.
 - [ ] Deeper sources: Crunchbase or PitchBook APIs, SEC EDGAR, Companies House, job postings for
       headcount trends.
 - [ ] Memo diffing: re-screen a company monthly and highlight what changed.

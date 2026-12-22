@@ -357,7 +357,7 @@ def build_triage_prompt(doc: Document) -> str:
 # --- checks done in code ---------------------------------------------------------------------
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
-_CHECKER_NOTE = re.compile(r"\s*\[Prüfer: .*?\]", re.S)   # already checked by the second run
+_CHECKER_NOTE = re.compile(r"\s*\[Prüfer[^:\]]*: .*?\]", re.S)   # already checked by the second run
 _PAGE_REF = re.compile(r"\bS\.\s*\d+(?:\s*[-–,]\s*\d+)*")
 _AMOUNT = re.compile(r"\d+(?:,\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?")   # no chapter numbers such as 2.2
 _YEAR = re.compile(r"(?:19|20)\d{2}")
@@ -433,21 +433,27 @@ def claims_of(item: TriageItem) -> list[tuple[str, str]]:
 
 
 def apply_claim_checks(item: TriageItem, checks: list[ClaimCheck]) -> None:
-    """Drop warnings the document refutes; append the checker's correction to everything else that is inexact.
+    """Append the checker's correction or objection to every claim that did not hold.
 
-    Verdict and score stay as they are: `verdict_doubt` tells the reader when their reasons did not hold.
+    Nothing is deleted: in the stress test most refuted warnings were right at the core, and a lost warning costs more
+    than a wrong one with a visible objection. Refuted warnings move to the end. Verdict and score stay as they are.
     """
     item.claim_checks = checks
     found = {(c.field, c.text): c for c in checks}
 
     def corrected(name: str, text: str) -> str:
         c = found.get((name, text))
-        return f"{text} [Prüfer: {c.note}]" if c and c.status in ("ungenau", "falsch") and c.note else text
+        if c is None or c.status not in ("ungenau", "falsch") or not c.note:
+            return text
+        return f"{text} [Prüfer{' widerspricht' if c.status == 'falsch' else ''}: {c.note}]"
+
+    def refuted(w: str) -> bool:
+        c = found.get(("Warnung", w))
+        return c is not None and c.status == "falsch"
 
     item.decision_reason = corrected("Grund", item.decision_reason)
     item.pro, item.contra = corrected("Pro", item.pro), corrected("Contra", item.contra)
-    item.warnings = [corrected("Warnung", w) for w in item.warnings
-                     if not ((c := found.get(("Warnung", w))) and c.status == "falsch")]
+    item.warnings = [corrected("Warnung", w) for w in sorted(item.warnings, key=refuted)]
 
 
 def verdict_doubt(item: TriageItem) -> list[ClaimCheck]:

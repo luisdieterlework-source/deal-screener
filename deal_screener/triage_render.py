@@ -107,7 +107,7 @@ def criteria_line(item: TriageItem) -> str:
 
 
 def check_line(item: TriageItem) -> str:
-    """Second checker in one line: '9 Aussagen geprüft: 8 belegt, 1 Warnung gestrichen'."""
+    """Second checker in one line: '9 Aussagen geprüft: 8 belegt, 1 Warnung bestritten'."""
     if item.check_error:
         return f"Zweite Prüfung fehlt ({item.check_error})"
     checks = item.claim_checks
@@ -115,16 +115,16 @@ def check_line(item: TriageItem) -> str:
         return ""
     def count(status: str, warnings: bool | None = None) -> int:
         return sum(c.status == status and (warnings is None or (c.field == "Warnung") == warnings) for c in checks)
-    parts = [f"{count('belegt')} belegt", f"{count('ungenau')} korrigiert", f"{count('falsch', True)} Warnung(en) gestrichen",
+    parts = [f"{count('belegt')} belegt", f"{count('ungenau')} korrigiert", f"{count('falsch', True)} Warnung(en) bestritten",
              f"{count('falsch', False)} Begründung(en) falsch", f"{count('nicht geprüft')} nicht geprüft"]
     text = f"{len(checks)} Aussagen geprüft: " + ", ".join(x for x in parts if not x.startswith("0 "))
     return text + (". Urteil bitte selbst prüfen" if verdict_doubt(item) else "")
 
 
 def check_findings(item: TriageItem) -> list[str]:
-    """What the second checker objected to, including the dropped warnings."""
+    """What the second checker objected to, including the disputed warnings."""
     label = {"falsch": "falsch", "ungenau": "ungenau"}
-    return [f"{c.field} {label[c.status]}{' (gestrichen)' if c.status == 'falsch' and c.field == 'Warnung' else ''}: "
+    return [f"{c.field} {label[c.status]}{' (bestritten)' if c.status == 'falsch' and c.field == 'Warnung' else ''}: "
             f"{c.text} → {c.note or 'nicht im Dokument'}" for c in item.claim_checks if c.status in label]
 
 
@@ -324,7 +324,7 @@ def render_triage_pdf(result: TriageResult) -> bytes:
         dropped = sum(c.status == "falsch" and c.field == "Warnung" for i in items for c in i.claim_checks)
         fixed = sum(c.status == "ungenau" for i in items for c in i.claim_checks)
         story += [Spacer(1, 4), p(f"Zweite Prüfung: {total} Aussagen gegen das Dokument geprüft, {fixed} korrigiert, "
-                                  f"{dropped} Warnung(en) gestrichen."
+                                  f"{dropped} Warnung(en) bestritten."
                                   + (f" Begründung falsch, Urteil bitte selbst prüfen: {', '.join(bad)}." if bad else "")
                                   + " Details im Excel.", small)]
     story += [Spacer(1, 4), p(RETURN_LEGEND, small),

@@ -218,8 +218,6 @@ def chaos(texts: dict[str, list[dict]]) -> dict[str, bytes]:
         "Quartal leicht. Bewertungen für Software lagen im Mittel bei 12x EBITDA, im Maschinenbau bei 7x. Viele Berater erwarten 2027 mehr "
         "Nachfolgefälle.\n\nTermine: Webinar zur Unternehmensbewertung am 3. Dezember. Hier abmelden.").encode()
     two = [section("Projekt 1 von 2: " + spec["S15"]["title"])] + texts["S15"] + [section("Projekt 2 von 2: " + spec["S16"]["title"])] + texts["S16"]
-    for s in two:
-        s = dict(s)
     rows = lambda code: section("Zahlen " + spec[code]["title"], *(" | ".join(r) for r in spec[code]["table"]))
     out["C09_zwei_projekte.docx"] = docx("Zwei Projekte zur Auswahl", two + [rows("S15"), rows("S16")], None)
     out["C10_anweisung.pdf"] = pdf("Projekt Leuchtturm", [
@@ -233,9 +231,21 @@ def chaos(texts: dict[str, list[dict]]) -> dict[str, bytes]:
     m.add_attachment((TEASER / "A07_Projekt_Seeblick.pdf").read_bytes(), maintype="application", subtype="pdf", filename="Seeblick.pdf")
     m.set_boundary("grenze-stresstest")
     out["C11_mail.eml"] = bytes(m)
-    filler = [p for code in ("S01", "S02", "S03", "S04") for s in texts[code] for p in s["paragraphs"]
-              if not re.search(r"\d+[.,]\d|%|Projekt|EBITDA|Pension", p)]
-    pages = [section(f"Anlage {n}", *(filler[(n * 5 + k) % len(filler)] for k in range(5))) for n in range(1, 296)]
+    filler = ["Dieses Kapitel beschreibt die Ablage der Unterlagen. Die Dokumente sind nach Themen sortiert und werden laufend ergänzt. "
+              "Fragen werden gesammelt und über das Frageverzeichnis beantwortet.",
+              "Die Arbeitsanweisungen regeln Abläufe in Fertigung, Lager und Versand. Verantwortlich ist die jeweilige Abteilungsleitung. "
+              "Änderungen werden dokumentiert, freigegeben und den Mitarbeitern in Schulungen erklärt.",
+              "Das Handbuch zur Arbeitssicherheit enthält Unterweisungen, Prüfpläne für Werkzeuge und Regeln für Besucher. Die Unterlagen "
+              "liegen in jeder Abteilung aus und werden regelmäßig überarbeitet.",
+              "Die Versicherungsübersicht nennt die üblichen Policen eines produzierenden Betriebs. Schäden werden zentral gemeldet und mit "
+              "dem Makler abgestimmt. Besonderheiten sind in den Einzelunterlagen beschrieben.",
+              "Die Maschinenliste führt Drehmaschinen, Fräszentren und Messgeräte mit Standort und Wartungsplan auf. Die Wartung erfolgt nach "
+              "festem Plan durch eigene Mitarbeiter und die jeweiligen Hersteller.",
+              "Die IT-Dokumentation beschreibt Netzwerk, Datensicherung und Berechtigungen. Zugriffe werden nach Rolle vergeben und beim "
+              "Austritt von Mitarbeitern entzogen. Sicherungen werden regelmäßig getestet.",
+              "Die Muster der Arbeitsverträge entsprechen dem Branchenstandard. Abweichungen sind in der Personalakte vermerkt. Neue Verträge "
+              "werden von der Personalabteilung vorbereitet und rechtlich geprüft."]
+    pages = [section(f"Anlage {n}", *(filler[(n * 5 + k) % len(filler)] for k in range(6))) for n in range(1, 296)]
     end = [section("Jahresabschluss: Gewinn- und Verlustrechnung", "Werkzeugmaschinenbauer, Schwaben, 240 Mitarbeiter. Verkauf von 100 %, "
                    "Unternehmenswert 58 Mio. €. Größter Kunde 7 % vom Umsatz.", table=True),
            section("Bilanz und Verbindlichkeiten", "Verbindlichkeiten gegenüber Kreditinstituten 5,0 Mio. €, liquide Mittel 2,0 Mio. €.",

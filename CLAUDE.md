@@ -15,6 +15,8 @@
   wird geschlossen und losgelöst betrachtet; Region, Größe und Ticket sind nur Filter.
 - **Rollen und Kriterien bleiben:** Rolle (Family Office, Private Equity) = Blickwinkel. Der Nutzer kopiert seine
   Kriterien ins Feld, lädt alles hoch, startet. Ein verfehltes Kriterium wird nur angezeigt, es sortiert nie aus.
+- **Buyer Box:** Rohtext reinkopieren, "Generate Buyer Box", prüfen, Triage starten. Sie ordnet nur die Kriterien, erfindet
+  nichts und ist kein Mandat. Bei Änderungen `testdata/buyer_box/evaluate.py` laufen lassen.
 - **Fokus:** DACH-Mittelstand für Family Offices (nicht allgemeine Firmenprofile, nicht VC-Startups:
   dort sind PitchBook & Co. die vertrauenswürdigere Quelle).
 - **Hebel:** Spezialisierung + IC-Simulation (3 zum Fall passende Investoren-Sichten, nur auf Fakten
@@ -23,6 +25,7 @@
   Keine Halluzinationen.
 - **Zweite Prüfung:** Eine unabhängige KI prüft jede Aussage der Triage gegen das Dokument. Bei Änderungen am
   Prompt immer `testdata/triage/evaluate_checker.py` laufen lassen.
+- **Stresstest:** 40 unordentliche Dateien in `testdata/stress/`. Nach größeren Änderungen an der Triage laufen lassen.
 - **Umfang:** maximal 2 Seiten inklusive Quellen. Jede Information nur einmal, kein Füllstoff.
 - **Kosten:** Qualität darf kosten, Wiederholung und unnötige Infos nicht. Mehr Kosten sind ok, wenn die
   Einschätzung dadurch besser wird.
