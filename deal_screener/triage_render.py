@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import io
 
-from deal_screener.triage import GROUPS, TriageItem, TriageResult, group_of, ticket_of, verdict_doubt
-
-ICON = {"Starkes Interesse": "🟢", "Prüfen": "🟡", "Aussortieren": "🔴"}
+from deal_screener.triage import DECISIONS, GROUPS, TriageItem, TriageResult, group_of, ticket_of, verdict_doubt
 
 
 def _round(x: float | None) -> float | None:
@@ -26,6 +24,7 @@ COLUMNS = [
     ("Renditerechnung (Code)", lambda i: i.returns.summary() if i.returns else ""),
     ("Rendite-Einordnung", lambda i: i.return_view),
     ("Pro", lambda i: i.pro), ("Contra", lambda i: i.contra), ("Warnungen", lambda i: "; ".join(i.warnings)),
+    ("Ihre Hinweise", lambda i: "\n".join(i.hint_notes)),
     ("Dublette", lambda i: duplicate_note(i)),
     ("Zweite Prüfung", lambda i: "\n".join([check_line(i), *check_findings(i)]).strip()),
     ("Nächste Frage", lambda i: i.next_question), ("Investment Case", lambda i: i.investment_case),
@@ -39,7 +38,8 @@ COLUMN_WIDTHS = {"Vergleichsgruppe": 16, "Rang": 6, "Projekt": 22, "Datei": 26, 
                  "Umsatz (Mio.)": 10, "Ticket (Mio.)": 10, "Urteil": 16, "Grund": 35,
                  "Score": 7, "Score-Matrix": 60, "Kriterien (nur Abgleich)": 30,
                  "Kriterien im Detail": 45, "Kernzahlen": 40, "Bewertung": 30, "Wachstumsstory": 35,
-                 "Renditerechnung (Code)": 50, "Rendite-Einordnung": 35, "Pro": 40, "Contra": 40, "Warnungen": 50, "Zweite Prüfung": 45,
+                 "Renditerechnung (Code)": 50, "Rendite-Einordnung": 35, "Pro": 40, "Contra": 40, "Warnungen": 50, "Ihre Hinweise": 40,
+                 "Zweite Prüfung": 45,
                  "Nächste Frage": 35, "Investment Case": 50, "Identität (unbestätigt)": 25,
                  "Zahlen nicht im Dokument": 20, "Fehler": 25}
 
@@ -159,21 +159,23 @@ def facts_line(item: TriageItem) -> str:
 
 def render_triage_markdown(result: TriageResult) -> str:
     items = result.items
-    counts = {d: sum(1 for i in items if i.decision == d) for d in ICON}
+    counts = {d: sum(1 for i in items if i.decision == d) for d in DECISIONS}
     out = [
         f"# Deal-Flow-Triage ({result.role})",
         "",
-        f"**{len(items)} Anfragen:** " + " · ".join(f"{ICON[d]} {n}× {d}" for d, n in counts.items()),
+        f"**{len(items)} Anfragen:** " + " · ".join(f"{n}× {d}" for d, n in counts.items()),
         "",
         "## Rangliste",
         "",
     ]
     if result.notes:
         out[4:4] = [f"**Nicht bewertet ({len(result.notes)}):**", "", *(f"- {_esc(n)}" for n in result.notes), ""]
+    if result.hints:
+        out[4:4] = [f"**Hinweise für diesen Lauf:** {_esc(result.hints)}", ""]
     for group, sub in by_group(items):
         out += [f"### {group}", "", "| # | Projekt | Fakten | Urteil | Score | Kriterien | Grund | Pro | Contra |",
                 "|---|---|---|---|---|---|---|---|---|"]
-        out += [f"| {i.rank} | **{_esc(i.project)}** | {_esc(facts_line(i))} | {ICON[i.decision]} {i.decision} | "
+        out += [f"| {i.rank} | **{_esc(i.project)}** | {_esc(facts_line(i))} | {i.decision} | "
                 f"{score_text(i)} | {_esc(criteria_line(i) or '–')} | {_esc(reject_reason(i))} | {_esc(i.pro)} | {_esc(i.contra)} |" for i in sub]
         out.append("")
     for i in kept(items):
@@ -187,6 +189,7 @@ def render_triage_markdown(result: TriageResult) -> str:
                 f"- **Einordnung:** {_esc(i.return_view)}"]
         if i.duplicate_of:
             out.append(f"- **Dublette:** {_esc(duplicate_note(i))}")
+        out += [f"- **Ihr Hinweis:** {_esc(h)}" for h in i.hint_notes]
         out += [f"- ⚠ {_esc(w)}" for w in i.warnings]
         if check_line(i):
             out.append(f"- **Zweite Prüfung:** {_esc(check_line(i))}")
@@ -215,7 +218,7 @@ def render_triage_markdown(result: TriageResult) -> str:
 
 def render_triage_xlsx(result: TriageResult) -> bytes:
     from openpyxl import Workbook
-    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.styles import Alignment, Font
 
     wb = Workbook()
     ws = wb.active
@@ -223,11 +226,10 @@ def render_triage_xlsx(result: TriageResult) -> bytes:
     ws.append([c for c, _ in COLUMNS])
     for item in result.items:
         ws.append([get(item) for _, get in COLUMNS])
-    fills = {"Starkes Interesse": "C6EFCE", "Prüfen": "FFEB9C", "Aussortieren": "FFC7CE"}
     for cell in ws[1]:
         cell.font = Font(bold=True)
     for row in ws.iter_rows(min_row=2):
-        row[URTEIL_COL].fill = PatternFill("solid", fgColor=fills.get(row[URTEIL_COL].value, "FFFFFF"))
+        row[URTEIL_COL].font = Font(bold=row[URTEIL_COL].value == "Starkes Interesse")
         for cell in row:
             cell.alignment = Alignment(wrap_text=True, vertical="top")
     if result.notes:
@@ -265,7 +267,6 @@ def render_triage_pdf(result: TriageResult) -> bytes:
     bold = ParagraphStyle("bb", parent=base, fontName="Helvetica-Bold")
     h2 = ParagraphStyle("h2", parent=base, fontName="Helvetica-Bold", fontSize=9, leading=11)
     title = ParagraphStyle("t", parent=base, fontName="Helvetica-Bold", fontSize=13, leading=16)
-    color = {"Starkes Interesse": "#2e7d32", "Prüfen": "#b26a00", "Aussortieren": "#c62828"}
     width = landscape(A4)[0] - 20 * mm
     style_cmds = [
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e8eef6")),
@@ -280,16 +281,19 @@ def render_triage_pdf(result: TriageResult) -> bytes:
                                      small)] + ([p(duplicate_note(i), small)] if i.duplicate_of else [])
 
     def verdict_cell(i: TriageItem) -> list:
-        return [Paragraph(f'<font color="{color[i.decision]}"><b>{i.decision}</b></font>', base),
+        return [p(i.decision, bold),
                 p(f"Score {score_text(i)}" + (f" ({i.scores.compact()})" if i.scores else ""), small)] + (
-                    [p(f"Kriterien: {criteria_line(i)}", small)] if i.criteria_checks else [])
+                    [p(f"Kriterien: {criteria_line(i)}", small)] if i.criteria_checks else []) + (
+                    [p(f"Ihre Hinweise: {' '.join(i.hint_notes)}", small)] if i.hint_notes else [])
 
     items = result.items
     keep = kept(items)
     out = [i for i in items if i not in keep]
-    counts = " · ".join(f"{sum(1 for i in items if i.decision == d)}× {d}" for d in color)
+    counts = " · ".join(f"{sum(1 for i in items if i.decision == d)}× {d}" for d in DECISIONS)
     story = [p(f"Deal-Flow-Triage ({result.role})", title), p(f"{len(items)} Anfragen: {counts}", base),
              Spacer(1, 4)]
+    if result.hints:
+        story += [p(f"Hinweise für diesen Lauf: {result.hints}", small), Spacer(1, 4)]
     if result.notes:
         story += [p("Nicht bewertet: " + " · ".join(result.notes), bold), Spacer(1, 4)]
     if keep:

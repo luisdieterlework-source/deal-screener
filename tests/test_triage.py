@@ -308,3 +308,37 @@ def test_roles_change_the_view_not_the_deal_types():
     assert "Kapitalerhalt" in fo and "12 % pro Jahr" in fo and "20 % pro Jahr" in pe
     assert all("schließt keinen Deal-Typ aus" in x for x in (fo, pe))
     assert all(r.example_criteria() for r in ROLES.values())
+
+
+async def test_hints_reach_the_verdict_turn_and_are_answered():
+    from deal_screener.triage import build_hints_block
+
+    clients = []
+
+    class Client(FakeClient):
+        async def query(self, prompt):
+            await super().query(prompt)
+            self.turns = [reply(item(hint_notes=["Miete steht nicht im Dokument"]))]
+
+    def make(options):
+        clients.append(Client(options, []))
+        return clients[-1]
+
+    res = await triage([Document("A.pdf", ["x"])], SETTINGS, client_factory=make, hints="Miete prüfen", second_check=False)
+    assert "Miete prüfen" not in clients[0].prompts[0] and "Miete prüfen" in clients[0].prompts[1]
+    assert res.items[0].hint_notes == ["Miete steht nicht im Dokument"]
+    assert "Ihr Hinweis" in render_triage_markdown(res) and "Miete prüfen" in render_triage_markdown(res)
+    assert render_triage_pdf(res).startswith(b"%PDF") and build_hints_block("  ") == ""
+
+
+async def test_one_crash_does_not_lose_the_finished_opportunities(monkeypatch):
+    from deal_screener import triage as t
+
+    async def one(doc, *args):
+        if doc.name == "B":
+            raise RuntimeError("kaputt")
+        return TriageItem(**item(file=doc.name)), t.Budget(1, 1), 0.1
+
+    monkeypatch.setattr(t, "triage_one", one)
+    res = await triage([Document("A", ["x"]), Document("B", ["x"])], SETTINGS, client_factory=object)
+    assert [i.file for i in res.items] == ["A"] and "kaputt" in res.notes[0]

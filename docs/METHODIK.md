@@ -90,6 +90,9 @@ wörtliches Zitat, das der Code im Rohtext sucht; ohne Zitat wird er nicht über
 **Eigene Kriterien:** Erst wenn das Urteil feststeht, bekommt das Modell die Kriterien und gleicht sie ab
 (erfüllt, nicht erfüllt, unklar). Das Ergebnis ändert weder Urteil noch Score noch Rang.
 
+**Zusätzliche Hinweise:** Freitext für einen Lauf ("Worauf soll das Tool achten?"). Das Modell sieht sich die Punkte vor dem
+Urteil gezielt an und beantwortet sie je Anfrage. Wünsche zu Region, Größe oder zu einem bestimmten Urteil ändern nichts.
+
 ## Zweite Prüfung (Triage)
 
 Eine zweite, unabhängige KI bekommt nur das Dokument, die Renditerechnung und die nackten Aussagen (Grund,

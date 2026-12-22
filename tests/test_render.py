@@ -9,7 +9,7 @@ def md(memo_dict):
 
 def test_markdown_has_verdict_and_all_sections(memo_dict):
     out = md(memo_dict)
-    assert "## Urteil: 🟡 Prüfen" in out
+    assert "## Urteil: Prüfen" in out
     for heading in [
         "## 1. Kennzahlen", "## 2. Geschäftsmodell", "## 3. Eigentümer", "## 4. Wettbewerb",
         "## 5. Investment-These", "## 6. Red Flags", "## 7. IC-Simulation", "## 8. Fragen",
@@ -34,7 +34,7 @@ def test_all_red_flag_categories_shown_with_status(memo_dict):
     out = md(memo_dict)
     for cat in RED_FLAG_CATEGORIES:
         assert cat in out
-    assert "🔴 gefunden" in out and "🟢 gesucht, nichts gefunden" in out and "⚪ nicht geprüft" in out
+    assert "**gefunden**" in out and "gesucht, nichts gefunden" in out and "nicht geprüft" in out
 
 
 def test_ic_simulation_and_scores_rendered(memo_dict):

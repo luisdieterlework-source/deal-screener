@@ -19,9 +19,8 @@ from deal_screener.render_md import DISCLAIMER
 ACCENT = colors.HexColor("#1f3a5f")
 LINK = "#1f5fa8"
 GRID = colors.HexColor("#dddddd")
-DECISION_COLOR = {"Aussortieren": "#b00020", "Prüfen": "#b26a00", "Starkes Interesse": "#1b7f3b"}
-STATUS_TEXT = {FOUND: '<font color="#b00020"><b>gefunden</b></font>',
-               NOTHING_FOUND: '<font color="#1b7f3b">gesucht, nichts gefunden</font>'}
+STATUS_TEXT = {FOUND: '<b>gefunden</b>',
+               NOTHING_FOUND: 'gesucht, nichts gefunden'}
 
 
 def _styles() -> dict[str, ParagraphStyle]:
@@ -45,7 +44,7 @@ def _cite(ids: list[int], memo: Memo) -> str:
 
 
 def _flag(item) -> str:
-    return ' <font color="#b00020"><i>(unbelegt)</i></font>' if is_uncited(item) else ""
+    return ' <i>(unbelegt)</i>' if is_uncited(item) else ""
 
 
 def _claim(claim: Claim, memo: Memo) -> str:
@@ -84,7 +83,6 @@ def render_pdf(memo: Memo) -> bytes:
         title=f"Screening: {memo.company_name}", author="Deal Screener", invariant=True,
     )
     v = memo.verdict
-    color = DECISION_COLOR.get(v.decision, "#333333")
     flow: list = [
         Paragraph(f"Screening: {escape(memo.company_name)}", st["title"]),
         Paragraph(f"{escape(memo.website)} · Stand {escape(memo.as_of)}", st["small"]),
@@ -92,7 +90,7 @@ def render_pdf(memo: Memo) -> bytes:
     if memo.one_liner:
         flow.append(Paragraph(f"<i>{escape(memo.one_liner)}</i>", st["body"]))
 
-    flow.append(Paragraph(f'Urteil: <font color="{color}">{escape(v.decision)}</font>', st["h2"]))
+    flow.append(Paragraph(f'Urteil: {escape(v.decision)}', st["h2"]))
     if v.reasons:
         flow.append(_bullets([_claim(c, memo) for c in v.reasons], st))
     if v.scores:
