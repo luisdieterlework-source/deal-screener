@@ -18,8 +18,9 @@ from deal_screener.parsing import audit_citations
 from deal_screener.render_md import render_markdown
 from deal_screener.render_pdf import render_pdf
 from deal_screener.tools import FetchError
+from deal_screener.uploads import expand_uploads
 
-ICONS = {"search": "🔎", "fetch": "📄", "blocked": "⛔", "parse": "🛠", "done": "✅", "start": "▶", "note": "•"}
+ICONS = {"search": "🔎", "fetch": "📄", "blocked": "■", "parse": "🛠", "done": "✔", "start": "▶", "note": "•"}
 
 
 def slugify(text: str) -> str:
@@ -59,9 +60,10 @@ def build_parser() -> argparse.ArgumentParser:
 def build_triage_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="deal_screener triage",
                                 description="Judge many opportunities on their own merits and rank them.")
-    p.add_argument("docs", nargs="+", type=Path, help="one document per opportunity (PDF/DOCX/PPTX/XLSX/TXT/MD/EML)")
+    p.add_argument("docs", nargs="+", type=Path, help="one document per opportunity (PDF/DOCX/PPTX/XLSX/TXT/MD/EML), or a ZIP with them")
     p.add_argument("--role", choices=["fo", "pe"], default="fo", help="point of view: fo (family office) or pe")
     p.add_argument("--criteria", type=Path, help="your criteria (Markdown/TXT); compared after the verdict, never decisive")
+    p.add_argument("--hints", default="", help="free text: what to look at in this run")
     p.add_argument("--no-second-check", action="store_true", help="skip the second checker (cheaper, less reliable)")
     p.add_argument("--out", default="triage", type=Path, help="output directory (default: triage/)")
     p.add_argument("--model", help="override DEAL_SCREENER_MODEL")
@@ -82,16 +84,17 @@ def triage_main(argv: list[str]) -> int:
         settings = Settings.from_env()
         if args.model:
             settings = dataclasses.replace(settings, model=args.model)
-        docs, unreadable = [], []
-        for f in args.docs:
+        docs = []
+        files, unreadable = expand_uploads([(f.name, f.read_bytes()) for f in args.docs])
+        for name, data in files:
             try:
-                docs.append(read_document(f.name, f.read_bytes()))
+                docs.append(read_document(name, data))
             except DocumentError as exc:      # one broken file must not stop the other opportunities
                 unreadable.append(str(exc))
         if not docs:
             raise DocumentError("; ".join(unreadable))
         criteria = args.criteria.read_text(encoding="utf-8") if args.criteria else ""
-        result = asyncio.run(triage(docs, settings, role=ROLES[args.role], criteria=criteria,
+        result = asyncio.run(triage(docs, settings, role=ROLES[args.role], criteria=criteria, hints=args.hints,
                                     second_check=not args.no_second_check,
                                     on_event=_print_event, parallel=args.parallel))
         result.notes = unreadable + result.notes

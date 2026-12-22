@@ -20,8 +20,8 @@ Daneben: Business Angels, Privatinvestoren, M&A-Boutiquen.
 
 | Use Case | Eingabe | Ergebnis |
 |---|---|---|
-| **A. Einzel-Memo** | 1 URL, optional Dokumente | Memo, max. 2 Seiten |
-| **B. Deal-Flow-Triage** (Hauptnutzen) | 10–30 Opportunities, gemischt (Direktbeteiligung, Seed, Wachstum, Fonds) | Rangliste je Typ mit Urteil, Score, Kernzahlen, Red Flags; Top-Kandidaten mit Einzel-Memo |
+| **A. Investment-Opportunität** | 1 URL, optional Dokumente | Memo, max. 2 Seiten |
+| **B. Dealflow-Triage** (Hauptnutzen) | 10–30 Opportunities, gemischt (Direktbeteiligung, Seed, Wachstum, Fonds) | Rangliste je Typ mit Urteil, Score, Kernzahlen, Red Flags; Top-Kandidaten mit Einzel-Memo |
 | **C. Dokument + Web** | Teaser, Info-Memorandum oder Jahresabschluss als PDF plus URL | Memo, das Dokument und Web-Recherche abgleicht; Widersprüche werden als Red Flag markiert |
 
 ## 3. Aufbau des Memos (max. 2 Seiten inkl. Quellen)
@@ -93,7 +93,7 @@ Für die Top-Kandidaten zusätzlich ein **Investment Case in 3 Sätzen:** warum 
 was schiefgehen kann, warum das Chance-Risiko-Verhältnis trotzdem stimmt.
 
 **Regeln**
-- Verglichen wird nur Vergleichbares: eigene Rangfolge für Unternehmen, Startups, Fonds und Sonstiges.
+- Verglichen wird nur Vergleichbares: eigene Rangfolge für Direktbeteiligungen, Venture Capital, Fondsbeteiligungen und Sonstige.
 - Score aus Qualität, Preis, Risiko und Datenlage. Preisgrenze je Rolle: Family Office
   12 % pro Jahr ohne Kredit, Private Equity 20 % mit Kredit.
 - Jede Aussage wird von einer zweiten, unabhängigen KI gegen das Dokument geprüft (docs/METHODIK.md).

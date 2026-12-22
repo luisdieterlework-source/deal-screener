@@ -10,8 +10,7 @@ DISCLAIMER = (
     "Zahlen vor Verwendung prüfen."
 )
 UNVERIFIED = " *(unbelegt)*"
-STATUS_ICON = {FOUND: "🔴 gefunden", NOTHING_FOUND: "🟢 gesucht, nichts gefunden"}
-DECISION_ICON = {"Aussortieren": "⛔", "Prüfen": "🟡", "Starkes Interesse": "🟢"}
+STATUS_ICON = {FOUND: "**gefunden**", NOTHING_FOUND: "gesucht, nichts gefunden"}
 
 
 def esc(text: str) -> str:
@@ -61,7 +60,7 @@ def render_markdown(memo: Memo) -> str:
     if memo.one_liner:
         lines += [f"> {esc(memo.one_liner)}", ""]
 
-    lines += [f"## Urteil: {DECISION_ICON.get(v.decision, '')} {v.decision}", ""]
+    lines += [f"## Urteil: {v.decision}", ""]
     lines += [f"- {claim_md(c, memo)}" for c in v.reasons]
     if v.scores:
         lines += ["", "| Kriterium | Score | Begründung |", "|---|---|---|"]
@@ -93,7 +92,7 @@ def render_markdown(memo: Memo) -> str:
 
     lines += ["## 6. Red Flags", "", "| Kategorie | Ergebnis | Befund |", "|---|---|---|"]
     for f in memo.red_flags:
-        status = STATUS_ICON.get(f.status, "⚪ nicht geprüft")
+        status = STATUS_ICON.get(f.status, "nicht geprüft")
         lines.append(f"| {cell(f.category)} | {status} | {cell(f.finding)}{cite(f.sources, memo)} |")
     lines.append("")
 

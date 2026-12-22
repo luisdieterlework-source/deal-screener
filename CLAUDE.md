@@ -28,6 +28,11 @@
 - **Stresstest:** 40 unordentliche Dateien in `testdata/stress/`. Nach größeren Änderungen an der Triage laufen lassen.
 - **Rückblick-Test:** 15 echte Fälle mit bekanntem Ausgang in `testdata/rueckblick/`, anonym und ohne Web-Suche. Nie mit
   Klarnamen testen: Das Modell kennt den Ausgang alter Fälle, das Ergebnis wäre wertlos.
+- **Oberfläche:** keine Ampelfarben, keine Testdaten in der App (Tests bleiben im Repo). ZIP-Upload, Pausieren, Beenden und
+  ein Feld für zusätzliche Hinweise. Hinweise lenken den Blick, ändern aber nie den Maßstab.
+- **Vokabular:** auf PE-/FO-Niveau, ohne Buzzwords. "Opportunität" statt "Anfrage" oder "Unternehmen", "Weiterverfolgen",
+  "Wesentliches Risiko", "Diligence-Frage". Reiter: "Investment-Opportunität" und "Dealflow-Triage".
+- **Software (SaaS):** nie am EBITDA messen, sondern an ARR, Wachstum, NRR, GRR, Rule of 40.
 - **Umfang:** maximal 2 Seiten inklusive Quellen. Jede Information nur einmal, kein Füllstoff.
 - **Kosten:** Qualität darf kosten, Wiederholung und unnötige Infos nicht. Mehr Kosten sind ok, wenn die
   Einschätzung dadurch besser wird.

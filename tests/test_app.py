@@ -1,4 +1,4 @@
-"""Smoke tests for the Streamlit app: example triage renders, access code blocks paid runs."""
+"""Smoke tests for the Streamlit app: triage renders, pause and stop work, access code blocks paid runs."""
 
 from pathlib import Path
 
@@ -7,6 +7,7 @@ import pytest
 pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
+EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "triage" / "beispiel.json"
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 
 
@@ -19,24 +20,80 @@ def _app(monkeypatch, code: str = "") -> AppTest:
     return AppTest.from_file(APP, default_timeout=60).run()
 
 
-def test_example_triage_renders(monkeypatch):
+def test_triage_result_renders_without_test_data_or_traffic_lights(monkeypatch):
+    from deal_screener.triage import result_from_json
+
     at = _app(monkeypatch)
-    [b for b in at.sidebar.button if b.label == "Beispiel-Triage ansehen"][0].click().run()
+    assert not at.checkbox and not any("Triage" in b.label for b in at.sidebar.button)    # no test data in the product
+    at.session_state["triage_result"] = result_from_json(EXAMPLE.read_text(encoding="utf-8"))
+    at.run()
     assert not at.exception
     headers = [s.value for s in at.subheader]
-    assert any(h.startswith("Lohnt die Vertiefung") for h in headers)
-    assert any(h.startswith("Aussortiert") for h in headers)
+    assert any(h.startswith("Weiterverfolgen") for h in headers)
+    assert any(h.startswith("Nicht weiterverfolgen") for h in headers)
     assert any("nicht im Dokument gefunden" in c.value for c in at.caption)
+    shown = " ".join([m.value for m in at.markdown] + [m.label for m in at.metric])
+    cards = [e.label for e in at.expander if "· Score" in e.label]
+    assert len(cards) == len(at.session_state["triage_result"].items)      # every opportunity folds on its own
+    assert {"Score-Matrix", "Investment-Opportunität", "Dealflow-Triage"} <= {t.label for t in at.tabs}
+    assert not set("🟢🟡🔴✅⛔") & set(shown)
 
 
-def test_access_code_blocks_runs_but_not_examples(monkeypatch):
+def _upload(at: AppTest, *files) -> AppTest:
+    return at.file_uploader(key="triage_uploads").set_value([(n, d, "application/octet-stream") for n, d in files]).run()
+
+
+def _start(at: AppTest) -> AppTest:
+    return [b for b in at.button if b.label == "Triage starten"][0].click().run()
+
+
+def test_access_code_blocks_runs(monkeypatch):
     at = _app(monkeypatch, code="geheim")
     assert [t.label for t in at.sidebar.text_input] == ["Zugangscode für eigene Läufe"]
-    at.checkbox[0].check().run()
-    [b for b in at.button if b.label == "Triage starten"][0].click().run()
+    _start(_upload(at, ("A.txt", b"Projekt A")))
     assert any("Zugangscode" in e.value for e in at.error)
-    [b for b in at.sidebar.button if b.label == "Beispiel-Triage ansehen"][0].click().run()
-    assert not at.exception
+    assert "triage_job" not in at.session_state
+
+
+def test_zip_upload_pause_and_stop_keep_finished_results(monkeypatch):
+    """ZIP in, one opportunity finishes, the run is stopped, the finished one is shown."""
+    import asyncio
+    import io
+    import time
+    import zipfile
+
+    from deal_screener import triage as t
+
+    started = []
+
+    async def fake_one(doc, settings, emit, *args):
+        started.append((doc.name, args[-1]))
+        if doc.name != "A.txt":
+            await asyncio.sleep(60)
+        emit(t.ProgressEvent("note", f"{doc.name}: Prüfen"))
+        return t.TriageItem(project="Projekt A", file=doc.name, deal_type="Fonds", decision="Prüfen"), t.Budget(1, 1), 0.1
+
+    monkeypatch.setattr(t, "triage_one", fake_one)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for n in "ABCDEFG":
+            z.writestr(f"ordner/{n}.txt", f"Projekt {n}")
+    at = _upload(_app(monkeypatch), ("paket.zip", buf.getvalue()))
+    assert len(at.multiselect(key="triage_files").value) == 7
+    at.text_area(key="triage_hints").set_value("Miete prüfen").run()
+    _start(at)
+    job = at.session_state["triage_job"]
+    at.button(key="job_pause").click().run()
+    assert job.control.paused and at.button(key="job_pause").label == "Fortsetzen"
+    time.sleep(0.5)
+    assert len(started) <= 4 and started[0] == ("A.txt", "Miete prüfen")      # paused: no new opportunity starts
+    at.button(key="job_stop").click().run()
+    job.join(5)
+    at.run()
+    result = at.session_state["triage_result"]
+    assert not at.exception and "triage_job" not in at.session_state
+    assert [i.file for i in result.items] == ["A.txt"] and result.hints == "Miete prüfen"
+    assert "6 von 7 Opportunitäten nicht bewertet" in result.notes[0]
 
 
 def test_buyer_box_fills_the_criteria_and_failure_keeps_them(monkeypatch):
@@ -50,7 +107,7 @@ def test_buyer_box_fills_the_criteria_and_failure_keeps_them(monkeypatch):
 
     monkeypatch.setattr(buyer_box, "generate_buyer_box", fake)
     at = _app(monkeypatch)
-    assert "Kriterien Family Office" in at.text_area(key="criteria_fo").value      # example is prefilled
+    assert at.text_area(key="criteria_fo").value == ""      # no invented criteria unless the user enters some
     for raw in ("nur Süddeutschland", "kaputt"):
         at.text_area(key="raw_fo").set_value(raw).run()
         at.button(key="make_box_fo").click().run()
@@ -58,7 +115,7 @@ def test_buyer_box_fills_the_criteria_and_failure_keeps_them(monkeypatch):
         assert "- Region: Süddeutschland" in at.text_area(key="criteria_fo").value
     assert any("bleiben stehen" in e.value for e in at.error)
     assert any("Eigenkapital pro Investment" in i.value for i in at.info)          # missing fields are named
-    assert any("Welche Größe?" in w.value for w in at.warning)
+    assert any("Welche Größe?" in w.value for w in at.info)
 
 
 def test_buyer_box_needs_the_access_code(monkeypatch):

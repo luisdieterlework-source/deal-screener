@@ -62,6 +62,12 @@ def test_filter_hides_rows_but_keeps_unknown_and_rank():
     assert filter_items(items) == items and before == [(i.project, i.rank, i.score) for i in items]
 
 
+def test_english_decimals_are_recognised():
+    doc = Document("a.txt", ["ARR is EUR 6.0m, EBITDA is EUR 1.1m. See chapter 7.3."])
+    item = TriageItem(project="P", deal_type="Wachstum", decision="Prüfen", key_figures=["ARR 6,0 Mio. €", "EBITDA 1,1 Mio. €"], pro="7,3 Mio. €")
+    assert find_unverified_numbers(item, doc) == ["7,3"]
+
+
 def test_unverified_numbers_flags_invented_values_only():
     doc = Document("t.pdf", ["Umsatz 42,3 Mio. €, EBITDA 7,1 Mio. €, 1.150 Mitarbeiter"])
     good = TriageItem(**item(key_figures=["Umsatz 42,3 Mio. € (S. 1)", "1.150 Mitarbeiter (S. 1)"],
@@ -88,7 +94,7 @@ async def test_triage_runs_each_document_and_ranks():
     assert res.items[0].returns is not None and not res.items[0].returns.applicable
     assert any("scan.pdf" in e.message for e in events)
     md = render_triage_markdown(res)
-    assert "| 1 | **Beta**" in md and "### Unternehmen" in md and "> Lohnt sich." in md
+    assert "| 1 | **Beta**" in md and "### Direktbeteiligungen" in md and "> Lohnt sich." in md
     assert render_triage_pdf(res).startswith(b"%PDF") and render_triage_xlsx(res)[:2] == b"PK"
 
 
@@ -149,9 +155,9 @@ def test_example_triage_pdf_has_at_most_two_pages():
     pdf = PdfReader(io.BytesIO(render_triage_pdf(result_from_json(example.read_text(encoding="utf-8")))))
     assert len(pdf.pages) <= 2
     first, text = pdf.pages[0].extract_text(), " ".join(p.extract_text() for p in pdf.pages)
-    assert text.index("Stadtquartier") < text.index("Aussortiert (")   # keepers first
+    assert text.index("Stadtquartier") < text.index("Nicht weiterverfolgen (")   # keepers first
     assert not first.rstrip().endswith("Sonstiges")   # no group title alone at the page end
-    assert "Preisgrenze für 12 %" in first and "Aussortiert" in text and "Projektname:" not in text
+    assert "Preisgrenze für 12 %" in first and "Nicht weiterverfolgen" in text and "Projektname:" not in text
 
 
 def test_fund_gets_self_reported_note():
@@ -308,3 +314,37 @@ def test_roles_change_the_view_not_the_deal_types():
     assert "Kapitalerhalt" in fo and "12 % pro Jahr" in fo and "20 % pro Jahr" in pe
     assert all("schließt keinen Deal-Typ aus" in x for x in (fo, pe))
     assert all(r.example_criteria() for r in ROLES.values())
+
+
+async def test_hints_reach_the_verdict_turn_and_are_answered():
+    from deal_screener.triage import build_hints_block
+
+    clients = []
+
+    class Client(FakeClient):
+        async def query(self, prompt):
+            await super().query(prompt)
+            self.turns = [reply(item(hint_notes=["Miete steht nicht im Dokument"]))]
+
+    def make(options):
+        clients.append(Client(options, []))
+        return clients[-1]
+
+    res = await triage([Document("A.pdf", ["x"])], SETTINGS, client_factory=make, hints="Miete prüfen", second_check=False)
+    assert "Miete prüfen" not in clients[0].prompts[0] and "Miete prüfen" in clients[0].prompts[1]
+    assert res.items[0].hint_notes == ["Miete steht nicht im Dokument"]
+    assert "Ihr Hinweis" in render_triage_markdown(res) and "Miete prüfen" in render_triage_markdown(res)
+    assert render_triage_pdf(res).startswith(b"%PDF") and build_hints_block("  ") == ""
+
+
+async def test_one_crash_does_not_lose_the_finished_opportunities(monkeypatch):
+    from deal_screener import triage as t
+
+    async def one(doc, *args):
+        if doc.name == "B":
+            raise RuntimeError("kaputt")
+        return TriageItem(**item(file=doc.name)), t.Budget(1, 1), 0.1
+
+    monkeypatch.setattr(t, "triage_one", one)
+    res = await triage([Document("A", ["x"]), Document("B", ["x"])], SETTINGS, client_factory=object)
+    assert [i.file for i in res.items] == ["A"] and "kaputt" in res.notes[0]

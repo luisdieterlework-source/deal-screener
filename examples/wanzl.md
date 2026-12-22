@@ -4,7 +4,7 @@
 
 > Familiengeführter Weltmarktführer für Einkaufs- und Gepäckwagen, der Handel, Logistik, Flughäfen und Hotels mit Systemlösungen und Service beliefert.
 
-## Urteil: 🟡 Prüfen
+## Urteil: Prüfen
 
 - Weltmarktführer mit rund 830 Mio. € Umsatz und breitem Produkt- und Servicoportfolio; die Marktposition ist ein belastbarer Ausgangspunkt. [[1]](https://www.wanzl.com/en_US)[[5]](https://www.wanzl.com/Downloads/Unternehmensbroschüren/1369_Daten_und_Fakten_DE.pdf)
 - Restrukturierung läuft: Werksbündelung bis 2030, 650 Stellen entfallen, laut einem Bericht vier Jahre Verluste in Deutschland. Ergebnisqualität ist ungeklärt. [[8]](https://lebensmittelpraxis.de/handel-aktuell/47050-einkaufswagenhersteller-wanzl-schliesst-zwei-werke-in-leipheim.html)[[9]](https://apps.eurofound.europa.eu/restructuring-events/detail/300774)[[14]](https://particlenews.pages.dev/story/wanzl-to-shut-two-leipheim-plants-consolidate-production-by-2030)
@@ -62,12 +62,12 @@
 
 | Kategorie | Ergebnis | Befund |
 |---|---|---|
-| Rechtsstreit / Klagen | 🟢 gesucht, nichts gefunden |  |
-| Insolvenz / Finanzprobleme | 🔴 gefunden | Ein Bericht (Dez. 2025) nennt vier Jahre Verluste in Deutschland und Überkapazitäten. Die Aussage stammt aus einer einzelnen, schwachen Quelle und ist nicht geprüft. [[14]](https://particlenews.pages.dev/story/wanzl-to-shut-two-leipheim-plants-consolidate-production-by-2030) |
-| Stellenabbau / Werksschließung | 🔴 gefunden | Dez. 2025 angekündigt, Mai 2026 auf 650 Stellen (520 Leipheim, 130 Kirchheim) bis 2030 reduziert; Werke 1 und 2 in Leipheim schließen; Abbau über Fluktuation. [[8]](https://lebensmittelpraxis.de/handel-aktuell/47050-einkaufswagenhersteller-wanzl-schliesst-zwei-werke-in-leipheim.html)[[9]](https://apps.eurofound.europa.eu/restructuring-events/detail/300774) |
-| Managementwechsel | 🔴 gefunden | 14.12.2026: CEO Allaart geht Ende Januar 2027, kein Nachfolger genannt; Udo Zimmer ab 1.1.2027 interimistisch in der Geschäftsführung. [[6]](https://lebensmittelpraxis.de/handel-aktuell/zentrale-management/50707-allaart-geht-handelsausruester-wanzl-sucht-einen-neuen-chef.html)[[7]](https://www.lebensmittelzeitung.net/handel/personalien/ladenbau-wanzl-baut-geschaeftsfuehrung-um-194895) |
-| Regulierung / ESG / Reputation | 🟢 gesucht, nichts gefunden |  |
-| Kunden- oder Lieferantenverlust | 🟢 gesucht, nichts gefunden |  |
+| Rechtsstreit / Klagen | gesucht, nichts gefunden |  |
+| Insolvenz / Finanzprobleme | **gefunden** | Ein Bericht (Dez. 2025) nennt vier Jahre Verluste in Deutschland und Überkapazitäten. Die Aussage stammt aus einer einzelnen, schwachen Quelle und ist nicht geprüft. [[14]](https://particlenews.pages.dev/story/wanzl-to-shut-two-leipheim-plants-consolidate-production-by-2030) |
+| Stellenabbau / Werksschließung | **gefunden** | Dez. 2025 angekündigt, Mai 2026 auf 650 Stellen (520 Leipheim, 130 Kirchheim) bis 2030 reduziert; Werke 1 und 2 in Leipheim schließen; Abbau über Fluktuation. [[8]](https://lebensmittelpraxis.de/handel-aktuell/47050-einkaufswagenhersteller-wanzl-schliesst-zwei-werke-in-leipheim.html)[[9]](https://apps.eurofound.europa.eu/restructuring-events/detail/300774) |
+| Managementwechsel | **gefunden** | 14.12.2026: CEO Allaart geht Ende Januar 2027, kein Nachfolger genannt; Udo Zimmer ab 1.1.2027 interimistisch in der Geschäftsführung. [[6]](https://lebensmittelpraxis.de/handel-aktuell/zentrale-management/50707-allaart-geht-handelsausruester-wanzl-sucht-einen-neuen-chef.html)[[7]](https://www.lebensmittelzeitung.net/handel/personalien/ladenbau-wanzl-baut-geschaeftsfuehrung-um-194895) |
+| Regulierung / ESG / Reputation | gesucht, nichts gefunden |  |
+| Kunden- oder Lieferantenverlust | gesucht, nichts gefunden |  |
 
 ## 7. IC-Simulation
 
@@ -144,4 +144,4 @@
 
 </details>
 
-*Automatisches Screening aus öffentlichen Quellen. Keine Anlageberatung. Zahlen vor Verwendung prüfen.*
+*Automatisches Screening aus öffentlichen Quellen und hochgeladenen Dokumenten. Keine Anlageberatung. Zahlen vor Verwendung prüfen.*

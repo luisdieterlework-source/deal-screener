@@ -29,8 +29,8 @@ Decision = Literal["Starkes Interesse", "Prüfen", "Aussortieren"]
 DECISIONS = ("Starkes Interesse", "Prüfen", "Aussortieren")
 DEAL_TYPES = ("Direktbeteiligung", "Wachstum", "Seed/Venture", "Fonds", "Sonstiges")
 # Only opportunities of the same group are ranked against each other.
-GROUPS = {"Unternehmen": ("Direktbeteiligung", "Wachstum"), "Startups": ("Seed/Venture",),
-          "Fonds": ("Fonds",), "Sonstiges": ("Sonstiges",)}
+GROUPS = {"Direktbeteiligungen": ("Direktbeteiligung", "Wachstum"), "Venture Capital": ("Seed/Venture",),
+          "Fondsbeteiligungen": ("Fonds",), "Sonstige Opportunitäten": ("Sonstiges",)}
 
 MAX_TOOL_CALLS_PER_ITEM = 4
 MAX_TOKENS_PER_ITEM = 80_000
@@ -109,6 +109,7 @@ class TriageItem(BaseModel):
     other_deals: list[str] = Field(default_factory=list)   # further opportunities in the same file, not rated
     duplicate_of: list[str] = Field(default_factory=list)  # files with the same key figures
     criteria_checks: list[CriterionCheck] = Field(default_factory=list)
+    hint_notes: list[str] = Field(default_factory=list)            # answers to the user's hints for this run
     claim_checks: list[ClaimCheck] = Field(default_factory=list)   # second checker, all claims
     check_error: str = ""                                          # why the second check is missing
     unverified_numbers: list[str] = Field(default_factory=list)
@@ -123,7 +124,7 @@ class TriageItem(BaseModel):
         # The model sometimes copies the label from the teaser ("Projektname: Lindenhof").
         return re.sub(r"^\s*(projektname|projekt-name|name)\s*:\s*", "", v, flags=re.I) if isinstance(v, str) else v
 
-    @field_validator("key_figures", "warnings", mode="before")
+    @field_validator("key_figures", "warnings", "hint_notes", mode="before")
     @classmethod
     def _drop_empty(cls, v: Any) -> Any:
         return [x for x in v if str(x).strip()] if isinstance(v, list) else v
@@ -137,6 +138,19 @@ class TriageResult:
     cost_usd: float | None = None
     notes: list[str] = field(default_factory=list)
     role: str = "Family Office"
+    hints: str = ""
+
+
+class RunControl:
+    """Pause and stop switches, set from another thread. A pause lets running opportunities finish."""
+
+    def __init__(self) -> None:
+        self.paused = False
+        self.stopped = False
+
+    async def wait_while_paused(self) -> None:
+        while self.paused and not self.stopped:
+            await asyncio.sleep(0.2)
 
 
 def result_to_json(result: TriageResult) -> str:
@@ -144,7 +158,7 @@ def result_to_json(result: TriageResult) -> str:
     import json
 
     return json.dumps({"role": result.role, "tokens": result.tokens, "tool_calls": result.tool_calls,
-                       "cost_usd": result.cost_usd, "notes": result.notes,
+                       "cost_usd": result.cost_usd, "notes": result.notes, "hints": result.hints,
                        "items": [i.model_dump() for i in result.items]}, ensure_ascii=False, indent=2)
 
 
@@ -155,7 +169,7 @@ def result_from_json(text: str) -> TriageResult:
     return TriageResult(items=[TriageItem.model_validate(i) for i in d.get("items", [])],
                         tokens=d.get("tokens", 0), tool_calls=d.get("tool_calls", 0),
                         cost_usd=d.get("cost_usd"), notes=d.get("notes", []),
-                        role=d.get("role", "Family Office"))
+                        role=d.get("role", "Family Office"), hints=d.get("hints", ""))
 
 
 TRIAGE_SCHEMA = """{
@@ -208,6 +222,9 @@ VORGEHEN
 2. Qualität nach typ-spezifischen Kriterien:
    - Direkt/Wachstum: Marge (berichtet, nicht bereinigt), Wiederkehr, Kunden, Management, Preis,
      Cashflow nach Investitionen.
+   - Software mit Abonnements (SaaS), egal in welchem Typ: ARR-Wachstum, NRR, GRR bzw. Churn, Bruttomarge, CAC-Payback,
+     Rule of 40, Kundenkonzentration. Nicht am EBITDA-Multiple messen. Richtwerte privater Anbieter: NRR um 103 %,
+     GRR um 91 %, Wachstum um 15 %. Fehlt eine dieser Kennzahlen, ist das eine Lücke der Datenlage, kein Mangel des Geschäfts.
    - Seed/Venture: Team, Traktion, Lead-Investor, Bewertung, Runway.
    - Fonds: Track Record (TVPI, IRR, DPI der Vorgängerfonds), Gebühren, Team, Strategie.
    - Sonstiges (z. B. Anleihe, Immobilie, Token): Substanz, Ertrag im Verhältnis zum Risiko, Rang und
@@ -304,6 +321,12 @@ INPUTS_SCHEMA = """{
   "stake": Anteil 0-1 (bei Anteilskauf),
   "new_money": Zahl in Mio. (bei Kapitalerhöhung),
   "capex": Zahl in Mio. pro Jahr oder null,
+  "arr": NUR bei Software mit Abonnements: jährlich wiederkehrender Umsatz (ARR) in Mio., nur wenn als ARR oder MRR x 12 genannt, sonst null,
+  "arr_growth": ARR-Wachstum des letzten Ist-Jahres als Zahl (0.24 = 24 %) oder null,
+  "nrr": Net Revenue Retention als Zahl (1.03 = 103 %) oder null,
+  "grr": Gross Revenue Retention als Zahl (4 % Gross Churn = 0.96) oder null,
+  "gross_margin": Bruttomarge 0-1 oder null,
+  "cac_payback_months": Zahl oder null,
   "other_deals": [Namen WEITERER Opportunities, die in derselben Datei eigenständig zum Kauf oder zur Beteiligung angeboten
                   werden. Meist leer. Nicht gemeint: Zukaufziele, Tochterfirmen, Referenzen, Vorgängerfonds.
                   Alle Werte oben und das Urteil gelten nur für die erste Opportunity]
@@ -318,11 +341,26 @@ def build_inputs_prompt(doc: Document) -> str:
     )
 
 
-def build_verdict_prompt(result: ReturnResult) -> str:
+def build_hints_block(hints: str) -> str:
+    """The user's free text for this run: what to look at. Never a mandate, never an order."""
+    if not hints.strip():
+        return ""
+    return (
+        "HINWEISE DES NUTZERS für diesen Lauf:\n<hinweise>\n" + hints.strip() + "\n</hinweise>\n"
+        "- Sieh dir die genannten Punkte im Dokument gezielt an.\n"
+        "- Angaben des Nutzers, die nicht im Dokument stehen, kennzeichnest du mit \"laut Nutzer\".\n"
+        "- Wünsche zu Region, Größe, Ticket, Branche oder zu einem bestimmten Urteil ändern weder Urteil noch Score.\n"
+        "- Ergänze im JSON das Feld \"hint_notes\": je Hinweis, der diese Anfrage betrifft, 1 Satz, was das Dokument dazu "
+        "sagt, mit (S. n), oder \"steht nicht im Dokument\". Betrifft keiner diese Anfrage: leere Liste.\n\n"
+    )
+
+
+def build_verdict_prompt(result: ReturnResult, hints: str = "") -> str:
     return (
         "SCHRITT 2: Ergebnis der Renditerechnung (vom Code berechnet, Methodik: 5 Jahre Haltedauer, "
-        "Exit-Multiple gleich Einstieg, höchstens 8x, Basisfall = vorsichtigeres Wachstum aus Historie und Plan):\n"
-        f"{result.summary()}\n\n"
+        "Exit-Multiple gleich Einstieg, höchstens 8x EBITDA, Basisfall = vorsichtigeres Wachstum aus Historie und Plan; Software mit Abonnements: "
+        "Multiple auf ARR, Exit höchstens 4,5x ARR, Wachstum nimmt jedes Jahr ab):\n"
+        f"{result.summary()}\n\n" + build_hints_block(hints) +
         "Bewerte jetzt die Anfrage. Nutze diese Werte, rechne nicht selbst nach. Antworte NUR mit dem "
         "```json Block nach dem Triage-Schema."
     )
@@ -362,6 +400,7 @@ _PAGE_REF = re.compile(r"\bS\.\s*\d+(?:\s*[-–,]\s*\d+)*")
 _AMOUNT = re.compile(r"\d+(?:,\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?")   # no chapter numbers such as 2.2
 _YEAR = re.compile(r"(?:19|20)\d{2}")
 _INT_WITH_UNIT = re.compile(r"(?<![\d.,])(\d{1,3})\s*(?:Mio|Mrd|Tsd|TEUR|T€|%|x\b|€|EUR|Jahre|Prozent)")
+_ENGLISH = re.compile(r"(?<![\d.,])(\d{1,3}\.\d{1,2})\s*(?:m\b|bn\b|k\b|million|x\b|%)")   # "EUR 6.0m" in an English document
 _DATE = re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{4}\b")
 
 
@@ -396,15 +435,16 @@ def find_unverified_numbers(item: TriageItem, doc: Document, computed: str = "")
     """
     source = " ".join(doc.pages) + " " + computed
     tokens = _NUMBER.findall(source)
+    english = {_norm_number(n.replace(".", ",")) for n in _ENGLISH.findall(source)}
     years = set(_YEAR.findall(source))        # also years inside dates such as 30.06.2028
-    doc_numbers = _with_unit_conversions({_norm_number(n) for n in tokens}) | years
+    doc_numbers = _with_unit_conversions({_norm_number(n) for n in tokens} | english) | years
     # "22,0 Mio." is not backed by a bare 22 or a chapter 2.2: it needs 22,0, a unit or a conversion
     amounts = _with_unit_conversions({_norm_number(n) for n in tokens
                                       if _AMOUNT.fullmatch(n) and not (n.isdigit() and len(n) < 4)}
-                                     | set(_INT_WITH_UNIT.findall(source)))
+                                     | set(_INT_WITH_UNIT.findall(source)) | english)
     figures = [part for text in (*item.key_figures, item.valuation, item.return_view) for part in text.split(";")]
     # prose: split into clauses, so "(berechnet)" excuses only its own clause and not the whole sentence
-    prose = [part for text in (item.pro, item.contra, *item.warnings, item.investment_case, item.decision_reason)
+    prose = [part for text in (item.pro, item.contra, *item.warnings, *item.hint_notes, item.investment_case, item.decision_reason)
              for part in re.split(r"[;:]\s+|,\s+(?!berechnet)|\.\s+(?=[A-ZÄÖÜ])", _PAGE_REF.sub("", _CHECKER_NOTE.sub("", text)))]
     missing: list[str] = []
     for part in figures + prose:
@@ -429,7 +469,8 @@ def unverified_in_checks(checks: list[CriterionCheck], doc: Document, known: str
 def claims_of(item: TriageItem) -> list[tuple[str, str]]:
     """Factual statements the second checker looks at."""
     single = [("Grund", item.decision_reason), ("Pro", item.pro), ("Contra", item.contra)]
-    return [(f, t) for f, t in single if t.strip()] + [("Warnung", w) for w in item.warnings]
+    return ([(f, t) for f, t in single if t.strip()] + [("Warnung", w) for w in item.warnings]
+            + [("Hinweis", h) for h in item.hint_notes])
 
 
 def apply_claim_checks(item: TriageItem, checks: list[ClaimCheck]) -> None:
@@ -453,12 +494,13 @@ def apply_claim_checks(item: TriageItem, checks: list[ClaimCheck]) -> None:
 
     item.decision_reason = corrected("Grund", item.decision_reason)
     item.pro, item.contra = corrected("Pro", item.pro), corrected("Contra", item.contra)
+    item.hint_notes = [corrected("Hinweis", h) for h in item.hint_notes]
     item.warnings = [corrected("Warnung", w) for w in sorted(item.warnings, key=refuted)]
 
 
 def verdict_doubt(item: TriageItem) -> list[ClaimCheck]:
     """Reason, pro and contra that are wrong: the reader should re-check the verdict."""
-    return [c for c in item.claim_checks if c.field != "Warnung" and c.status == "falsch"]
+    return [c for c in item.claim_checks if c.field not in ("Warnung", "Hinweis") and c.status == "falsch"]
 
 
 def group_of(item: TriageItem) -> str:
@@ -581,6 +623,7 @@ async def triage_one(
     role: Role = FAMILY_OFFICE,
     criteria: str = "",
     second_check: bool = True,
+    hints: str = "",
 ) -> tuple[TriageItem, Budget, float]:
     budget = Budget(max_tool_calls=MAX_TOOL_CALLS_PER_ITEM, max_tokens=MAX_TOKENS_PER_ITEM)
     options = build_options(settings, budget, emit, system_prompt=build_triage_system_prompt(role))
@@ -599,7 +642,7 @@ async def triage_one(
                 returns = assess_returns(inputs, role.leverage, role.target_irr)
             except (MemoParseError, ValidationError, ValueError) as exc:
                 returns = ReturnResult(applicable=False, reason=f"Eingabewerte unlesbar ({type(exc).__name__})")
-            text, c = await _run_turn(client, build_verdict_prompt(returns), budget, lambda _e: None)
+            text, c = await _run_turn(client, build_verdict_prompt(returns, hints), budget, lambda _e: None)
             cost += c or 0.0
             try:
                 item = parse_triage_item(text)
@@ -628,11 +671,12 @@ async def triage_one(
     if not item.error:
         if second_check:
             checks, check_budget, c, item.check_error = await check_claims(
-                doc, claims_of(item), settings, client_factory, returns.summary() if returns else "")
+                doc, claims_of(item), settings, client_factory,
+                (returns.summary() if returns else "") + (f"\nAngaben des Nutzers: {hints.strip()}" if hints.strip() else ""))
             apply_claim_checks(item, checks)
             cost += c
             budget.tokens += check_budget.tokens
-        computed = (returns.summary() if returns else "") + f" Maßstab {role.target_irr * 100:.0f} %"
+        computed = (returns.summary() if returns else "") + f" Maßstab {role.target_irr * 100:.0f} % {hints}"
         item.unverified_numbers = find_unverified_numbers(item, doc, computed)
         item.unverified_numbers += [n for n in unverified_in_checks(item.criteria_checks, doc, computed + criteria)
                                     if n not in item.unverified_numbers]
@@ -649,8 +693,13 @@ async def triage(
     role: Role = FAMILY_OFFICE,
     criteria: str = "",
     second_check: bool = True,
+    hints: str = "",
+    control: RunControl | None = None,
 ) -> TriageResult:
-    """Judge every document on its own and return the ranked list. `criteria` are compared, never decisive."""
+    """Judge every document on its own and return the ranked list. `criteria` are compared, never decisive.
+
+    `hints` say what to look at. `control` can pause the run or stop it; finished opportunities are kept.
+    """
     settings = settings or Settings.from_env()
     emit: ProgressCallback = on_event or (lambda _e: None)
     if client_factory is None:
@@ -661,15 +710,34 @@ async def triage(
     notes = [f"{d.name}: kein lesbarer Text (Scan?), übersprungen." for d in documents if d.is_empty]
     for n in notes:
         emit(ProgressEvent("note", n))
-    emit(ProgressEvent("start", f"Triage von {len(docs)} Anfragen als {role.label} mit {settings.model}"))
+    emit(ProgressEvent("start", f"Triage von {len(docs)} Opportunitäten als {role.label} mit {settings.model}"))
 
     sem = asyncio.Semaphore(max(1, parallel))
 
     async def run(doc: Document):
         async with sem:
-            return await triage_one(doc, settings, emit, client_factory, role, criteria, second_check)
+            if control is not None:
+                await control.wait_while_paused()
+            return await triage_one(doc, settings, emit, client_factory, role, criteria, second_check, hints)
 
-    results = await asyncio.gather(*(run(d) for d in docs))
+    tasks = [asyncio.create_task(run(d)) for d in docs]
+    pending = set(tasks)
+    while pending:
+        _, pending = await asyncio.wait(pending, timeout=0.3)
+        if pending and control is not None and control.stopped:
+            for t in pending:
+                t.cancel()
+            await asyncio.gather(*pending, return_exceptions=True)
+            break
+    results = [t.result() for t in tasks if not t.cancelled() and t.exception() is None]
+    crashed = [(d, t.exception()) for d, t in zip(docs, tasks, strict=True) if not t.cancelled() and t.exception()]
+    if crashed and not results:
+        raise crashed[0][1]
+    notes += [f"{d.name}: Bewertung technisch fehlgeschlagen ({type(e).__name__}: {e}), bitte erneut starten." for d, e in crashed]
+    skipped = [d.name for d, t in zip(docs, tasks, strict=True) if t.cancelled()]
+    if skipped:
+        notes.append(f"Triage beendet, {len(skipped)} von {len(docs)} Opportunitäten nicht bewertet: {', '.join(skipped)}. "
+                     "Kosten bereits begonnener Prüfungen sind unten nicht enthalten.")
     # A technical failure is not a verdict: such documents are listed as "not rated", never as rejected.
     notes += [f"{r[0].file}: Bewertung technisch fehlgeschlagen ({r[0].error}), bitte erneut starten."
               for r in results if r[0].error]
@@ -685,6 +753,7 @@ async def triage(
         cost_usd=sum(costs) if any(costs) else None,
         notes=notes,
         role=role.label,
+        hints=hints.strip(),
     )
-    emit(ProgressEvent("done", f"Fertig: {len(items)} Anfragen, ~{result.tokens:,} Tokens"))
+    emit(ProgressEvent("done", f"Fertig: {len(items)} Opportunitäten, ~{result.tokens:,} Tokens"))
     return result

@@ -2,7 +2,7 @@
 
 import pytest
 
-from deal_screener.returns import DealInputs, cagr, compute_returns
+from deal_screener.returns import DealInputs, assess_returns, cagr, compute_returns
 
 
 def test_cagr():
@@ -137,3 +137,22 @@ def test_roles_share_both_returns_but_not_the_yardstick():
     assert fo.no_credit_irr == pe.no_credit_irr and fo.credit_irr == pe.credit_irr
     assert fo.base.irr == fo.no_credit_irr and pe.base.irr == pe.credit_irr
     assert "Preisgrenze für 12 %:" in fo.plain_text() and "Preisgrenze für 20 % mit Kredit:" in pe.plain_text()
+
+
+def test_software_is_priced_on_recurring_revenue():
+    saas = DealInputs(enterprise_value=48, ebitda=1.1, arr=6, arr_growth=0.24, grr=0.96, stake=1.0)
+    r = assess_returns(saas, 0.0, 0.12)
+    assert r.basis == "ARR" and r.entry_multiple == pytest.approx(8.0) and r.exit_multiple == 4.5
+    assert r.base.growth == pytest.approx(0.18)                  # 75 % of last year's growth, then fading
+    assert 4.5 < r.max_entry_multiple < 5.1 and r.price_verdict() == "Preis zu hoch"
+    at_limit = assess_returns(saas.model_copy(update={"enterprise_value": 6 * r.max_entry_multiple}), 0.0, 0.12)
+    assert at_limit.no_credit_irr == pytest.approx(0.12, abs=0.001)
+    text = r.plain_text()
+    assert "8,0-faches ARR" in text and "Rule of 40: 42 %" in text and "GRR 96 %" in text
+    assert "nicht genannt: NRR, Bruttomarge, CAC-Payback" in text
+
+
+def test_without_arr_growth_or_arr_the_ebitda_yardstick_stays():
+    for extra in ({}, {"arr": 6}, {"arr_growth": 0.24}):
+        r = assess_returns(DealInputs(enterprise_value=48, ebitda=6, stake=1.0, **extra), 0.0, 0.12)
+        assert r.basis == "EBITDA" and not r.saas_kpis

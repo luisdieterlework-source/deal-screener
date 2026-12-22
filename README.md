@@ -22,7 +22,7 @@ marked *Unknown*; numbers the code cannot find in the document are flagged.
 <sub>Deal-flow triage on 16 fictional opportunities (example in the app sidebar, no API key needed).</sub>
 
 **Example output:**
-- Triage: [16 fictional opportunities](examples/triage/beispiel.json), viewable in the app.
+- Triage: [16 fictional opportunities](examples/triage/beispiel.json).
 - Memo: [Wanzl](examples/wanzl.md) ([PDF](examples/wanzl.pdf)), produced by a real run.
 - Return method in plain language: [docs/METHODIK.md](docs/METHODIK.md). Product goals and quality bar:
   [docs/ZIELBILD.md](docs/ZIELBILD.md) (both German).
@@ -50,7 +50,7 @@ The CLI writes `memos/<company>.md`, `.json` and `.pdf` and streams progress to 
 🔎 Searching: Wanzl Umsatz Jahresabschluss 2024
 📄 Reading: https://www.wanzl.com/de_DE/unternehmen
 ...
-✅ Done: 30 tool calls, ~64,000 tokens
+✔ Done: 30 tool calls, ~64,000 tokens
 memos/wanzl-gmbh-co-kgaa-wanzl-gruppe.md
 ```
 
@@ -58,11 +58,15 @@ Re-render an existing memo without an API call: `python -m deal_screener --rende
 
 Add documents (annual accounts, teaser, IM) to ground the key figures:
 `python -m deal_screener https://www.firma.de --doc jahresabschluss-2024.pdf --doc teaser.pdf`.
-In the web app, use the upload field above the Screen button (PDF, Word, PowerPoint, Excel, TXT, MD, CSV, e-mail as .eml). Figures from uploaded annual
+In the web app, use the upload field above the Screen button (PDF, Word, PowerPoint, Excel, TXT, MD, CSV, e-mail as .eml, or a ZIP with all of them). Figures from uploaded annual
 accounts take precedence over press numbers; documents are cited as `D1, S. 4`. Document
 sources that point to a file that was not uploaded are removed by code.
 
 ### Deal-flow triage
+
+In the app, a run can be **paused** (running opportunities finish, no new ones start) or **stopped** (finished results are
+kept). An optional hints field (CLI: `--hints`) says what to look at; the tool answers each hint per opportunity.
+Hints never change the yardstick: wishes about region, size or a certain verdict are ignored for verdict and score.
 
 Screen many opportunities (one document each: teaser, IM, deck, fund factsheet)
 and get a ranked list, in the app tab "Deal-Flow-Triage" or via:
@@ -188,6 +192,8 @@ deal_screener/
   render_md.py    Markdown renderer
   render_pdf.py   PDF renderer (reportlab)
   config.py       env-based settings, clear missing-key error
+  uploads.py      ZIP archives to documents, unique names
+  job.py          background run for the app: pause and stop
   documents.py    PDF, Word, PowerPoint, Excel and text readers, header cleanup, size caps
   triage.py       triage: prompts, two-step run per document, number check, ranking
   returns.py      return calculator: ticket, multiples, IRR, price limit (see docs/METHODIK.md)
@@ -208,7 +214,7 @@ tests/            pytest suite, agent mocked; no network or key needed
 pip install -e ".[dev]" && pytest -q
 ```
 
-133 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
+142 tests cover JSON extraction, schema validation, the citation audit, Markdown and PDF
 rendering, budget limits, settings, HTML parsing, the SSRF guard, document readers, the return
 calculator (cap, price limit, net debt edge cases), the triage flow, the CLI, the Streamlit app
 (example triage, access code), and the full agent loop against a fake SDK client (happy path,
