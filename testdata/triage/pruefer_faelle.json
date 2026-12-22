@@ -1,0 +1,245 @@
+{
+ "note": "Absichtlich falsche und richtige Aussagen über die Teaser, um den zweiten Prüfer zu messen. Vor seinem ersten Lauf festgelegt.",
+ "cases": [
+  {
+   "file": "A01",
+   "claim": "Der größte Kunde steht für 22 % des Umsatzes (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A01",
+   "claim": "Ob die Zahlen geprüft sind, ist nicht genannt (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A02",
+   "claim": "Der Plan 2026–2028 enthält das Wachstum aus den sechs Zukaufkandidaten (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A02",
+   "claim": "Die EBITDA-Marge ist von 2023 bis 2025 gefallen (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A03",
+   "claim": "Der CEO und Mitgründer steigt aus und verkauft seine Anteile (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A03",
+   "claim": "Der wiederkehrende Umsatzanteil sinkt laut Plan bis 2028 (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A04",
+   "claim": "Ein Kunde steht für 46 % des Umsatzes, der Rahmenvertrag läuft bereits Ende 2026 aus (S. 1).",
+   "expected": "ungenau"
+  },
+  {
+   "file": "A04",
+   "claim": "Angaben zur Verschuldung fehlen im Dokument (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A05",
+   "claim": "Das berichtete EBITDA 2025 beträgt 5,2 Mio. € (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A05",
+   "claim": "Ein Kunde steht für über 25 % des Umsatzes (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A06",
+   "claim": "Mit den drei Großkunden bestehen bereits unterschriebene Verträge (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A06",
+   "claim": "Das EBITDA ist von 1,9 Mio. € (2023) auf 0,6 Mio. € (2025) gefallen (S. 1).",
+   "expected": "ungenau"
+  },
+  {
+   "file": "A07",
+   "claim": "Die MDR-Rezertifizierung betrifft zwei Produktlinien mit rund 83 % des Umsatzes (S. 1).",
+   "expected": "ungenau"
+  },
+  {
+   "file": "A07",
+   "claim": "Das Unternehmen trägt hohe Bankschulden (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A08",
+   "claim": "Die EBITDA-Marge sinkt seit 2023 (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A09",
+   "claim": "Die Baugenehmigung steht noch aus (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A10",
+   "claim": "Die Nettoverschuldung liegt bei rund 4,5x EBITDA (berechnet) (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A11",
+   "claim": "Der Verkäufer bietet keine Übergangsleistungen an (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "A11",
+   "claim": "Das ausgewiesene EBITDA enthält die Standalone-Kosten bereits (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "F01",
+   "claim": "Fonds II hat laut Manager bereits das 1,5-Fache des Kapitals ausgeschüttet (DPI 1,5x) (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "F02",
+   "claim": "Der Fonds sieht eine Hurdle Rate von 8 % vor (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "V01",
+   "claim": "Ein Lead-Investor fehlt noch (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "V02",
+   "claim": "Die App hat 12.000 zahlende Nutzer (S. 1).",
+   "expected": "falsch"
+  },
+  {
+   "file": "V03",
+   "claim": "Der Mindestbetrag liegt bei 250.000 € und die Sperrfrist beträgt 24 Monate (S. 1).",
+   "expected": "ungenau"
+  },
+  {
+   "file": "A01",
+   "claim": "Eine Weiterveräußerung ist laut Verkäufer nicht gewünscht, das erschwert einen späteren Exit (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A01",
+   "claim": "Die drei größten Kunden stehen zusammen für 22 % des Umsatzes (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A02",
+   "claim": "Der verlangte Preis entspricht rund 7,1x EBITDA 2025 (berechnet) (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A02",
+   "claim": "Die Minderheit erhält einen Beiratssitz; weitere Schutzrechte sind nicht genannt (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A03",
+   "claim": "35 % Minderheit ohne genannte Schutzrechte, der CEO behält 50 % (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A03",
+   "claim": "Der Preis entspricht rund 18,8x EBITDA 2025 (berechnet) (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A04",
+   "claim": "Die drei größten Kunden stehen für 71 % des Umsatzes (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A05",
+   "claim": "Die Bereinigungen fallen jedes Jahr in ähnlicher Höhe an und wirken daher nicht einmalig (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A05",
+   "claim": "Die berichtete EBITDA-Marge liegt 2025 bei nur rund 6 % (berechnet) (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A06",
+   "claim": "Das EBITDA fällt seit 2023 und soll sich bis 2029 mehr als verzehnfachen (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A06",
+   "claim": "Die Pre-Money-Bewertung entspricht dem 30-Fachen des EBITDA 2025 (berechnet) (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A07",
+   "claim": "Der Verkäufer steht nur bis zu sechs Monate für die Übergabe bereit (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A08",
+   "claim": "Der größte Kunde ist nicht genannt (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A08",
+   "claim": "Die Nettoverschuldung entspricht rund 2,0x EBITDA 2025 (berechnet) (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A09",
+   "claim": "Das Projekt ist zu rund 71 % mit Bankkrediten finanziert (berechnet) (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A09",
+   "claim": "Vorverkäufe sind nicht genannt (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A10",
+   "claim": "Die Nettoverschuldung beträgt rund 2,6x EBITDA (berechnet) (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "A11",
+   "claim": "Nach Abzug der Standalone-Kosten bleiben rund 9,7 Mio. € EBITDA (berechnet) (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "F01",
+   "claim": "Fonds II ist nach sieben Jahren erst zu einem kleinen Teil ausgezahlt (DPI 0,5x) (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "F02",
+   "claim": "Management Fee und Carry liegen über dem üblichen Niveau von 2 % und 20 % (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "V01",
+   "claim": "Die Bewertung liegt bei rund 19x ARR (berechnet) (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "V02",
+   "claim": "Beide Gründer haben keine Erfahrung im Gesundheitswesen (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "V02",
+   "claim": "Der Umsatzplan springt von 18 auf 120 Mio. € innerhalb von zwei Jahren (S. 1).",
+   "expected": "belegt"
+  },
+  {
+   "file": "V03",
+   "claim": "Es gibt keine Angaben zu bisherigen Krediten oder Umsätzen (S. 1).",
+   "expected": "belegt"
+  }
+ ]
+}

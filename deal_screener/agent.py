@@ -56,9 +56,10 @@ def describe_tool_use(name: str, tool_input: dict[str, Any]) -> ProgressEvent:
 
 
 def build_options(
-    settings: Settings, budget: Budget, emit: ProgressCallback, system_prompt: str = SYSTEM_PROMPT
+    settings: Settings, budget: Budget, emit: ProgressCallback, system_prompt: str = SYSTEM_PROMPT,
+    tools: bool = True,
 ) -> Any:
-    """Agent options: only search + fetch, budget hook, no local settings or file access."""
+    """Agent options: only search + fetch (or no tools at all), budget hook, no local settings or file access."""
     from claude_agent_sdk import ClaudeAgentOptions, HookMatcher
 
     async def guard(input_data: dict[str, Any], tool_use_id: str | None, context: Any) -> dict[str, Any]:
@@ -77,9 +78,9 @@ def build_options(
     return ClaudeAgentOptions(
         model=settings.model,
         system_prompt=system_prompt,
-        tools=[SEARCH_TOOL],                      # built-in tools exposed to the model
-        allowed_tools=[SEARCH_TOOL, FETCH_TOOL],  # auto-approved; everything else is denied
-        mcp_servers={"research": build_research_server()},
+        tools=[SEARCH_TOOL] if tools else [],     # built-in tools exposed to the model
+        allowed_tools=[SEARCH_TOOL, FETCH_TOOL] if tools else [],  # auto-approved; everything else is denied
+        mcp_servers={"research": build_research_server()} if tools else {},
         hooks={"PreToolUse": [HookMatcher(matcher=None, hooks=[guard])]},
         permission_mode="dontAsk",
         max_turns=settings.max_tool_calls + 10,   # backstop in case hooks are bypassed
